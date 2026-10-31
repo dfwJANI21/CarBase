@@ -103,7 +103,7 @@ if (hasGSAP && !prefersReducedMotion) {
       gsap.from(element, {
         y: 42,
         opacity: 0,
-        duration: 0.8,
+        duration: 2,
         ease: 'power3.out',
         scrollTrigger: {
           trigger: element,
@@ -117,12 +117,12 @@ if (hasGSAP && !prefersReducedMotion) {
     gsap.from('.flavour-card', {
       y: 72,
       opacity: 0,
-      duration: 0.85,
+      duration: 2,
       ease: 'power3.out',
       stagger: 0.16,
       scrollTrigger: {
         trigger: '.flavour-grid',
-        start: 'top 82%',
+        start: 'top 80%',
         once: true,
       },
     });
@@ -141,7 +141,7 @@ if (hasGSAP && !prefersReducedMotion) {
       .from('.manifesto__visual .orbit', {
         scale: 0.65,
         opacity: 0,
-        duration: 0.9,
+        duration: 2,
         stagger: 0.13,
       })
       .from('.manifesto-stamp', {
