@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f0e6">
+  <meta name="description" content="Crunch Cult — bold little snacks for people with big flavour energy.">
+  <title>Crunch Cult — Snacks with main-character energy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <!-- GSAP core + ScrollTrigger: loaded before our own animation code. -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="topline" aria-label="Brand message">
+    <div class="topline__inner">
+      <span>GOOD SNACKS. QUESTIONABLE VOLUME.</span>
+      <span class="topline__dot" aria-hidden="true">✳</span>
+      <span>MADE FOR THE MUNCHIES</span>
+      <span class="topline__dot" aria-hidden="true">✳</span>
+      <span>GOOD SNACKS. QUESTIONABLE VOLUME.</span>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <a class="wordmark" href="#home" aria-label="Crunch Cult home">crunch<span>cult</span><i aria-hidden="true">®</i></a>
+    <button class="menu-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Open navigation"><span></span><span></span></button>
+    <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+      <a href="#flavours">THE FLAVOURS</a>
+      <a href="#manifesto">OUR MANIFESTO</a>
+      <a class="nav-cta" href="#flavours">GET CRUNCHING <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="home">
+      <div class="hero__copy">
+        <p class="eyebrow reveal"><span class="eyebrow__mark" aria-hidden="true">✳</span> SNACKS WITH MAIN-CHARACTER ENERGY</p>
+        <h1 class="hero__title reveal">BOLD<br>BY <span class="title-sticker">NATURE<span aria-hidden="true">✳</span></span></h1>
+        <div class="hero__bottom reveal">
+          <p>Big flavour. Proper crunch. Absolutely no interest in being the quiet snack at the table.</p>
+          <a class="round-link" href="#flavours" aria-label="Explore the flavours"><span>MEET<br>THE CREW</span><b aria-hidden="true">↓</b></a>
+        </div>
+      </div>
+      <div class="hero__art" aria-label="Illustration of three colourful Crunch Cult snack bags">
+        <div class="burst burst--one">LOUD<br>FLAVOUR</div>
+        <div class="burst burst--two" aria-hidden="true">CRUNCH<br>TIME!</div>
+        <div class="spark spark--one" aria-hidden="true">✳</div>
+        <div class="spark spark--two" aria-hidden="true">✳</div>
+        <div class="bag bag--lime">
+          <div class="bag__seal"></div><div class="bag__brand">crunch<br><strong>cult</strong></div>
+          <div class="bag__graphic bag__graphic--lime" aria-hidden="true"><span></span><i></i><b></b></div>
+          <p class="bag__flavour">TANGY<br><strong>LIME</strong></p><p class="bag__foot">SNACK LOUD · 100% GOOD VIBES</p>
+        </div>
+        <div class="bag bag--chilli">
+          <div class="bag__seal"></div><div class="bag__brand">crunch<br><strong>cult</strong></div>
+          <div class="bag__graphic bag__graphic--chilli" aria-hidden="true"><span></span><i></i><b></b></div>
+          <p class="bag__flavour">SMOKY<br><strong>CHILLI</strong></p><p class="bag__foot">SNACK LOUD · 100% GOOD VIBES</p>
+        </div>
+        <div class="bag bag--cheese">
+          <div class="bag__seal"></div><div class="bag__brand">crunch<br><strong>cult</strong></div>
+          <div class="bag__graphic bag__graphic--cheese" aria-hidden="true"><span></span><i></i><b></b></div>
+          <p class="bag__flavour">LOUD<br><strong>CHEESE</strong></p><p class="bag__foot">SNACK LOUD · 100% GOOD VIBES</p>
+        </div>
+        <div class="art-caption"><span>01 / THE SNACK SQUAD</span><span>SMALL BAG. BIG PERSONALITY.</span></div>
+      </div>
+      <div class="hero__side-note" aria-hidden="true">THIS WAY<br>TO FLAVOUR ↘</div>
+    </section>
+
+    <div class="ticker" aria-label="Crunch Cult brand phrases">
+      <div class="ticker__track">
+        <span>BIG CRUNCH</span><b>✳</b><span>LOUD FLAVOUR</span><b>✳</b><span>NO BORING BITES</span><b>✳</b><span>SNACK A LITTLE DIFFERENT</span><b>✳</b>
+        <span>BIG CRUNCH</span><b>✳</b><span>LOUD FLAVOUR</span><b>✳</b><span>NO BORING BITES</span><b>✳</b><span>SNACK A LITTLE DIFFERENT</span><b>✳</b>
+      </div>
+    </div>
+
+    <section class="flavours section-pad" id="flavours">
+      <div class="section-heading reveal">
+        <p class="eyebrow">02 / THE LINE-UP</p>
+        <div class="section-heading__row"><h2>MEET YOUR<br><span>NEW CRUSH.</span></h2><p>Three personalities.<br>One very snackable situation.</p></div>
+      </div>
+      <div class="flavour-grid">
+        <article class="flavour-card flavour-card--lime reveal">
+          <div class="flavour-card__top"><span>01 — ZINGY</span><span>↗</span></div>
+          <div class="mini-bag mini-bag--lime"><span class="mini-bag__logo">crunch<br><b>cult</b></span><span class="mini-bag__fruit">◉</span><span class="mini-bag__name">TANGY<br><b>LIME</b></span></div>
+          <div class="flavour-card__bottom"><h3>TANGY LIME</h3><p>Bright, punchy and not here to play it safe.</p><span class="flavour-card__number">CC / 001</span></div>
+        </article>
+        <article class="flavour-card flavour-card--chilli reveal">
+          <div class="flavour-card__top"><span>02 — FIERY</span><span>↗</span></div>
+          <div class="mini-bag mini-bag--chilli"><span class="mini-bag__logo">crunch<br><b>cult</b></span><span class="mini-bag__fruit">✳</span><span class="mini-bag__name">SMOKY<br><b>CHILLI</b></span></div>
+          <div class="flavour-card__bottom"><h3>SMOKY CHILLI</h3><p>Smoky first. Then a little plot twist.</p><span class="flavour-card__number">CC / 002</span></div>
+        </article>
+        <article class="flavour-card flavour-card--cheese reveal">
+          <div class="flavour-card__top"><span>03 — BOLD</span><span>↗</span></div>
+          <div class="mini-bag mini-bag--cheese"><span class="mini-bag__logo">crunch<br><b>cult</b></span><span class="mini-bag__fruit">✹</span><span class="mini-bag__name">LOUD<br><b>CHEESE</b></span></div>
+          <div class="flavour-card__bottom"><h3>LOUD CHEESE</h3><p>For the days when subtle is not the assignment.</p><span class="flavour-card__number">CC / 003</span></div>
+        </article>
+      </div>
+      <p class="section-footnote reveal"><span>✳</span> THESE ARE ORIGINAL CONCEPT FLAVOURS FOR THIS DEMO. NO PRODUCTS FOR SALE.</p>
+    </section>
+
+    <section class="manifesto" id="manifesto">
+      <div class="manifesto__visual reveal">
+        <div class="orbit orbit--outer"></div><div class="orbit orbit--inner"></div>
+        <div class="manifesto-stamp"><span>THE</span><strong>CRUNCH<br>CODE</strong><span>EST. WHENEVER</span></div>
+        <span class="manifesto__scribble manifesto__scribble--one">GOOD MOOD<br>INCOMING ↗</span>
+        <span class="manifesto__scribble manifesto__scribble--two">✳ KEEP IT CRUNCHY</span>
+      </div>
+      <div class="manifesto__copy">
+        <p class="eyebrow reveal">03 / THE WAY WE SNACK</p>
+        <h2 class="reveal">WE TAKE<br>OUR <span>CRUNCH</span><br>SERIOUSLY.<br><em>OURSELVES?</em><br>NOT SO MUCH.</h2>
+        <p class="manifesto__body reveal">A good snack doesn't need a backstory longer than a movie. It needs a little character, a lot of crunch, and the confidence to be the last thing left in the bowl.</p>
+        <a class="text-link reveal" href="#good-stuff">THE GOOD STUFF <span aria-hidden="true">↘</span></a>
+      </div>
+    </section>
+
+    <section class="good-stuff section-pad" id="good-stuff">
+      <div class="section-heading reveal">
+        <p class="eyebrow">04 / OUR VERY SERIOUS PRINCIPLES</p>
+        <div class="section-heading__row"><h2>NO BIG SPEECH.<br><span>JUST GOOD ENERGY.</span></h2><p>Our rules are simple.<br>Mostly because we wrote them.</p></div>
+      </div>
+      <div class="principles">
+        <article class="principle reveal"><span class="principle__num">01</span><span class="principle__icon" aria-hidden="true">↗</span><h3>BRING THE FLAVOUR.</h3><p>A snack should wake up your taste buds, not ask them to sit through a meeting.</p></article>
+        <article class="principle reveal"><span class="principle__num">02</span><span class="principle__icon" aria-hidden="true">✳</span><h3>KEEP IT PLAYFUL.</h3><p>Life is serious enough. Your snack doesn't have to be.</p></article>
+        <article class="principle reveal"><span class="principle__num">03</span><span class="principle__icon" aria-hidden="true">◎</span><h3>MAKE SOME NOISE.</h3><p>Good things deserve a little attention. Especially the crunchy ones.</p></article>
+      </div>
+    </section>
+
+    <section class="closing">
+      <div class="closing__scribble" aria-hidden="true">SNACK<br>ATTACK!</div>
+      <p class="eyebrow reveal">YOU MADE IT THIS FAR</p>
+      <h2 class="reveal">GO ON.<br><span>GET CRUNCHY.</span></h2>
+      <a class="closing__button reveal" href="#home">BACK TO THE TOP <span aria-hidden="true">↑</span></a>
+      <p class="closing__note">A little demo website made for fun. No snacks were harmed in the making of these CSS bags.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer"><a class="wordmark" href="#home">crunch<span>cult</span><i aria-hidden="true">®</i></a><p>BIG PERSONALITY. SMALL CRUMBS.</p><a href="#home" class="footer-top">BACK UP ↑</a><span class="footer-copy">© 2026 CRUNCH CULT — CONCEPT DEMO</span></footer>
+</body>
+</html>
