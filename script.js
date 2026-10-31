@@ -141,14 +141,14 @@ if (hasGSAP && !prefersReducedMotion) {
       .from('.manifesto__visual .orbit', {
         scale: 0.65,
         opacity: 0,
-        duration: 2,
+        duration: 1,
         stagger: 0.13,
       })
       .from('.manifesto-stamp', {
         scale: 0.62,
         rotation: -28,
         opacity: 0,
-        duration: 0.9,
+        duration: .4,
         ease: 'back.out(1.5)',
       }, '-=0.5')
       .from('.manifesto__scribble', {
