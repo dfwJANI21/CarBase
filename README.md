@@ -37,3 +37,17 @@ The animations are skipped when the visitor has enabled `prefers-reduced-motion`
 - The snack packs are original CSS illustrations, not real products.
 - This is a frontend animation demo, not a shop or nutrition product.
 - GSAP and ScrollTrigger are loaded from the official GSAP distribution on jsDelivr. See the [GSAP installation guide](https://gsap.com/docs/v3/Installation/) and [ScrollTrigger documentation](https://gsap.com/docs/v3/Plugins/ScrollTrigger/).
+
+
+## Photo-led editorial update
+
+The flavour story now includes two responsive food-photography frames with scroll reveal and gentle image parallax. Images are loaded from the Unsplash CDN, with photographer/source links shown in the captions.
+
+- Chilli-lime fries: [Zayed Ahmed Zadu on Unsplash](https://unsplash.com/photos/french-fries-with-ketchup-and-a-lime-wedge-of-lime-mlrrKFtQyug)
+- Cheese popcorn: [Samuel Ramos on Unsplash](https://unsplash.com/photos/a-close-up-of-cheese-popcorn-Qvpr-20V46E)
+
+The ticker now uses two matched groups so the GSAP loop is seamless while the duplicate group is hidden from assistive technology. The ticker pauses on pointer hover, keyboard focus and when the browser tab is hidden. The mobile menu can also be closed with Escape.
+
+## Image/network note
+
+The two photographs are external Unsplash CDN assets rather than committed image files. An internet connection is required to load them. Each image has descriptive alt text, intrinsic dimensions, lazy loading and an on-page source credit.
