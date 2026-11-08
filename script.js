@@ -20,6 +20,16 @@ if (menuToggle && siteNav) {
       siteNav.classList.remove('is-open');
     });
   });
+
+  // Escape closes the mobile menu and returns focus to its toggle button.
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && siteNav.classList.contains('is-open')) {
+      menuToggle.setAttribute('aria-expanded', 'false');
+      menuToggle.setAttribute('aria-label', 'Open navigation');
+      siteNav.classList.remove('is-open');
+      menuToggle.focus();
+    }
+  });
 }
 
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -164,7 +174,40 @@ if (hasGSAP && !prefersReducedMotion) {
         stagger: 0.12,
       }, '-=0.65');
 
-    // 6) GSAP.FROMTO + SCRUB: the closing headline gently grows with the scroll.
+    // 6) PHOTO REVEALS + PARALLAX: reveal the food photography, then let the image
+    // drift gently inside its frame as the visitor scrolls past it.
+    gsap.from('.photo-frame', {
+      clipPath: 'inset(10% 8% 10% 8%)',
+      opacity: 0,
+      duration: 1.1,
+      stagger: 0.16,
+      ease: 'power3.out',
+      scrollTrigger: {
+        trigger: '.photo-break__gallery',
+        start: 'top 82%',
+        once: true,
+      },
+    });
+
+    gsap.utils.toArray('.photo-frame img').forEach((image) => {
+      const frame = image.closest('.photo-frame');
+      gsap.fromTo(image,
+        { scale: 1.13, yPercent: -3 },
+        {
+          scale: 1,
+          yPercent: 4,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: frame,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 0.8,
+          },
+        }
+      );
+    });
+
+    // 7) GSAP.FROMTO + SCRUB: the closing headline gently grows with the scroll.
     gsap.fromTo('.closing h2',
       { yPercent: 22, scale: 0.9 },
       {
@@ -197,7 +240,7 @@ if (hasGSAP && !prefersReducedMotion) {
     );
   }
 
-  // 7) INFINITE TICKER: GSAP replaces the old CSS keyframe animation.
+  // 9) INFINITE TICKER: GSAP replaces the old CSS keyframe animation.
   const tickerTrack = document.querySelector('.ticker__track');
   const tickerContainer = tickerTrack?.closest('.ticker');
   let tickerTween;
@@ -211,10 +254,17 @@ if (hasGSAP && !prefersReducedMotion) {
     });
 
     // Pause on hover/focus so the moving text is easier to read.
-    tickerContainer.addEventListener('mouseenter', () => tickerTween.pause());
-    tickerContainer.addEventListener('mouseleave', () => tickerTween.play());
+    tickerContainer.addEventListener('pointerenter', () => tickerTween.pause());
+    tickerContainer.addEventListener('pointerleave', () => tickerTween.play());
     tickerContainer.addEventListener('focusin', () => tickerTween.pause());
     tickerContainer.addEventListener('focusout', () => tickerTween.play());
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        tickerTween.pause();
+      } else if (!tickerContainer.matches(':hover')) {
+        tickerTween.play();
+      }
+    });
   }
 
   // Recalculate trigger positions after web fonts have finished loading.
