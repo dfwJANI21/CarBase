@@ -131,7 +131,7 @@ if (gsapAvailable && !reduceMotion) {
         scrollTrigger: {
           trigger: story,
           pin: story.querySelector(".drive-story__pin"),
-          start: "top top",
+          start: () => `top top+=${document.querySelector(".site-header").offsetHeight}`,
           end: "+=1900",
           scrub: 1,
           anticipatePin: 1,
