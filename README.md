@@ -34,7 +34,7 @@ No build step, package manager or framework is required.
 ## Responsive and accessibility behaviour
 
 - The navigation becomes a keyboard-operable mobile menu and closes with Escape.
-- The engineering story pins only on wider screens; on small screens it returns to normal document flow.
+- The engineering story pins only on wider screens; on small screens and when motion is reduced, its three image/text steps remain in normal document flow.
 - The site respects prefers-reduced-motion and leaves content readable when motion is disabled.
 - Images include descriptive alt text, intrinsic dimensions and lazy loading where appropriate.
 - Focus-visible styles and a skip link are included.
@@ -44,7 +44,7 @@ No build step, package manager or framework is required.
 All photographs below are served from the Unsplash CDN. Their source pages identify them as free to use under the Unsplash License; source links are also present beside the relevant images in the page.
 
 - Mountain-road sports car — Zieben VH: https://unsplash.com/photos/a-black-sports-car-driving-down-a-mountain-road-NDXM7GMtsk8
-- Studio sports car render — Cash Macanaya: https://unsplash.com/photos/a-black-sports-car-is-posing-in-the-studio-CJ4zmQnIQ5s
+- Studio sports car render (Nissan Skyline GT-R R34 concept render) — Cash Macanaya: https://unsplash.com/photos/a-black-sports-car-is-posing-in-the-studio-CJ4zmQnIQ5s
 - Racing car at Silverstone — Grant Sams: https://unsplash.com/photos/race-car-speeds-across-the-track-with-motion-blur-cxCGzRIK-uk
 - Supercar cockpit — Michael Pointner: https://unsplash.com/photos/the-interior-of-a-car-with-a-steering-wheel-and-dashboard-mNnBfTUkzek
 
