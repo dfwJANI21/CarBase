@@ -1,53 +1,56 @@
-# Crunch Cult — GSAP scrolling website demo
+# NORTHLINE — Automotive Motion Concept
 
-An original, one-page snack-brand concept inspired by expressive editorial food websites. The site uses GSAP for the entrance sequence, scroll reveals, staggered product cards, parallax-style movement and the moving ticker. It is not a copy of Henrietta Said.
+An original automotive editorial website built with semantic HTML, CSS and vanilla JavaScript. GSAP and ScrollTrigger power the hero entrance, scroll reveals, image parallax, pinned engineering story and continuous ticker.
 
-## Run it
+This is a fictional design concept, not a vehicle manufacturer, dealership or product catalogue. It is not affiliated with Porsche, Lamborghini, Nissan or any other manufacturer.
 
-1. Extract the ZIP.
-2. Open `index.html` in a modern browser.
-3. Keep an internet connection available so the GSAP CDN and Google Fonts can load.
+## Run locally
 
-No build tools or package installation are required. If GSAP cannot load, the page content remains visible and the mobile navigation still works; GSAP effects simply won't run.
+1. Clone or download the repository.
+2. Open index.html in a modern browser, or use VS Code with Live Server.
+3. Keep an internet connection available for GSAP, Google Fonts and the Unsplash image CDN.
+
+No build step, package manager or framework is required.
 
 ## Files
 
-- `index.html` — semantic page structure and GSAP CDN scripts.
-- `style.css` — layout, colour system, responsive design and CSS-made snack packaging.
-- `script.js` — mobile navigation and GSAP animations.
+- index.html — page structure, navigation, image content and GSAP script imports.
+- style.css — design tokens, layouts, responsive breakpoints, image treatments and reduced-motion styles.
+- script.js — mobile navigation, gallery filters, GSAP timelines, ScrollTrigger scenes, ticker and magnetic CTA.
 
-## GSAP techniques used
+## Motion and interaction map
 
-| Technique | Where it appears | What it does |
+| Effect | Implementation | Where |
 |---|---|---|
-| `gsap.timeline()` | Hero and manifesto | Sequences multiple animations. |
-| `gsap.from()` | Hero, cards and scroll reveals | Animates elements from an initial state into their natural layout. |
-| `gsap.to()` | Floating snack bags and ticker | Animates elements toward a target state. |
-| `gsap.fromTo()` | Closing headline and scribble | Defines both the starting and ending states. |
-| `stagger` | Hero snack packs, flavour cards and manifesto | Delays items slightly so they enter in sequence. |
-| `ScrollTrigger` | Flavour cards, manifesto and closing section | Starts animations or links their progress to page scrolling. |
-| `scrub` | Closing headline and scribble | Connects animation progress to scroll position. |
+| Hero intro | gsap.timeline() | Headline, copy and background image |
+| Scroll reveal | gsap.from() + ScrollTrigger | Editorial headings and image sections |
+| Image parallax | gsap.fromTo() + scrub | Machine photo and closing image |
+| Pinned storytelling | gsap.timeline() + pinned ScrollTrigger | Three-stage engineering story on desktop |
+| Marquee | Repeating gsap.to() | Motion ticker |
+| Gallery filters | Vanilla JavaScript + GSAP transition | All / Road / Track / Cockpit |
+| Magnetic CTA | Pointer events + GSAP | Closing action |
+| Mobile menu | Vanilla JavaScript | Responsive navigation |
 
-## Reduced motion and fallback
+## Responsive and accessibility behaviour
 
-The animations are skipped when the visitor has enabled `prefers-reduced-motion`. GSAP is loaded from jsDelivr. If the CDN is unavailable, the content remains visible rather than being hidden behind an animation state.
+- The navigation becomes a keyboard-operable mobile menu and closes with Escape.
+- The engineering story pins only on wider screens; on small screens and when motion is reduced, its three image/text steps remain in normal document flow.
+- The site respects prefers-reduced-motion and leaves content readable when motion is disabled.
+- Images include descriptive alt text, intrinsic dimensions and lazy loading where appropriate.
+- Focus-visible styles and a skip link are included.
+
+## Image credits
+
+All photographs below are served from the Unsplash CDN. Their source pages identify them as free to use under the Unsplash License; source links are also present beside the relevant images in the page.
+
+- Mountain-road sports car — Zieben VH: https://unsplash.com/photos/a-black-sports-car-driving-down-a-mountain-road-NDXM7GMtsk8
+- Studio sports car render (Nissan Skyline GT-R R34 concept render) — Cash Macanaya: https://unsplash.com/photos/a-black-sports-car-is-posing-in-the-studio-CJ4zmQnIQ5s
+- Racing car at Silverstone — Grant Sams: https://unsplash.com/photos/race-car-speeds-across-the-track-with-motion-blur-cxCGzRIK-uk
+- Supercar cockpit — Michael Pointner: https://unsplash.com/photos/the-interior-of-a-car-with-a-steering-wheel-and-dashboard-mNnBfTUkzek
 
 ## Notes
 
-- The snack packs are original CSS illustrations, not real products.
-- This is a frontend animation demo, not a shop or nutrition product.
-- GSAP and ScrollTrigger are loaded from the official GSAP distribution on jsDelivr. See the [GSAP installation guide](https://gsap.com/docs/v3/Installation/) and [ScrollTrigger documentation](https://gsap.com/docs/v3/Plugins/ScrollTrigger/).
-
-
-## Photo-led editorial update
-
-The flavour story now includes two responsive food-photography frames with scroll reveal and gentle image parallax. Images are loaded from the Unsplash CDN, with photographer/source links shown in the captions.
-
-- Chilli-lime fries: [Zayed Ahmed Zadu on Unsplash](https://unsplash.com/photos/french-fries-with-ketchup-and-a-lime-wedge-of-lime-mlrrKFtQyug)
-- Cheese popcorn: [Samuel Ramos on Unsplash](https://unsplash.com/photos/a-close-up-of-cheese-popcorn-Qvpr-20V46E)
-
-The ticker now uses two matched groups so the GSAP loop is seamless while the duplicate group is hidden from assistive technology. The ticker pauses on pointer hover, keyboard focus and when the browser tab is hidden. The mobile menu can also be closed with Escape.
-
-## Image/network note
-
-The two photographs are external Unsplash CDN assets rather than committed image files. An internet connection is required to load them. Each image has descriptive alt text, intrinsic dimensions, lazy loading and an on-page source credit.
+- Vehicle descriptions and headings are editorial concept copy, not manufacturer specifications.
+- No pricing, performance figures, inventory or sales functionality is represented.
+- If an external image or CDN is unavailable, the text content remains present; replace remote images with locally licensed assets before production use.
+- This is a frontend demonstration, not a production automotive commerce platform.

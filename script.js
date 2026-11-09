@@ -1,274 +1,231 @@
-// Crunch Cult — GSAP animation demo.
-// The page remains readable if GSAP cannot load or the visitor requests reduced motion.
+// NORTHLINE — automotive concept site interactions and GSAP motion.
+// Content remains visible if GSAP is unavailable or reduced motion is enabled.
 
-const menuToggle = document.querySelector('.menu-toggle');
-const siteNav = document.querySelector('.site-nav');
+const menuToggle = document.querySelector(".menu-toggle");
+const siteNav = document.querySelector(".site-nav");
 
-// Keep the mobile navigation independent from the animation library.
+// Mobile navigation: open, close after navigation, and support Escape.
 if (menuToggle && siteNav) {
-  menuToggle.addEventListener('click', () => {
-    const isOpen = menuToggle.getAttribute('aria-expanded') === 'true';
-    menuToggle.setAttribute('aria-expanded', String(!isOpen));
-    menuToggle.setAttribute('aria-label', isOpen ? 'Open navigation' : 'Close navigation');
-    siteNav.classList.toggle('is-open', !isOpen);
+  const closeMenu = () => {
+    menuToggle.setAttribute("aria-expanded", "false");
+    menuToggle.setAttribute("aria-label", "Open navigation");
+    siteNav.classList.remove("is-open");
+  };
+
+  menuToggle.addEventListener("click", () => {
+    const isOpen = menuToggle.getAttribute("aria-expanded") === "true";
+    menuToggle.setAttribute("aria-expanded", String(!isOpen));
+    menuToggle.setAttribute("aria-label", isOpen ? "Open navigation" : "Close navigation");
+    siteNav.classList.toggle("is-open", !isOpen);
   });
 
-  siteNav.querySelectorAll('a').forEach((link) => {
-    link.addEventListener('click', () => {
-      menuToggle.setAttribute('aria-expanded', 'false');
-      menuToggle.setAttribute('aria-label', 'Open navigation');
-      siteNav.classList.remove('is-open');
-    });
+  siteNav.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", closeMenu);
   });
 
-  // Escape closes the mobile menu and returns focus to its toggle button.
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && siteNav.classList.contains('is-open')) {
-      menuToggle.setAttribute('aria-expanded', 'false');
-      menuToggle.setAttribute('aria-label', 'Open navigation');
-      siteNav.classList.remove('is-open');
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && siteNav.classList.contains("is-open")) {
+      closeMenu();
       menuToggle.focus();
     }
   });
+
+  window.addEventListener("resize", () => {
+    if (window.innerWidth > 820) closeMenu();
+  });
 }
 
-const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const hasGSAP = typeof window.gsap !== 'undefined';
+// Gallery filters work with or without GSAP.
+const filterButtons = document.querySelectorAll("[data-filter]");
+const machineCards = document.querySelectorAll(".machine-card");
 
-if (hasGSAP && !prefersReducedMotion) {
+filterButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    const filter = button.dataset.filter;
+
+    filterButtons.forEach((item) => {
+      const active = item === button;
+      item.classList.toggle("is-active", active);
+      item.setAttribute("aria-pressed", String(active));
+    });
+
+    machineCards.forEach((card) => {
+      card.hidden = filter !== "all" && card.dataset.category !== filter;
+    });
+
+    if (window.gsap && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const visibleCards = Array.from(machineCards).filter((card) => !card.hidden);
+      window.gsap.fromTo(
+        visibleCards,
+        { autoAlpha: 0, y: 22 },
+        { autoAlpha: 1, y: 0, duration: 0.55, stagger: 0.08, ease: "power3.out", clearProps: "opacity,visibility,transform" }
+      );
+    }
+  });
+});
+
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const gsapAvailable = typeof window.gsap !== "undefined";
+const scrollTriggerAvailable = typeof window.ScrollTrigger !== "undefined";
+
+if (gsapAvailable && !reduceMotion) {
   const { gsap } = window;
   const { ScrollTrigger } = window;
 
-  // ScrollTrigger is an optional GSAP plugin, so verify it loaded before registering it.
+  if (ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
+
+  // HERO: a short sequence. The car image moves more slowly than the copy.
+  const heroTimeline = gsap.timeline({ defaults: { ease: "power3.out" } });
+  heroTimeline
+    .from(".hero__image", { scale: 1.16, duration: 1.8, ease: "power2.out" })
+    .from(".hero__eyebrow", { y: 18, autoAlpha: 0, duration: 0.55 }, "-=1.1")
+    .from(".hero__title > span", { yPercent: 115, autoAlpha: 0, duration: 0.9, stagger: 0.12, ease: "power4.out" }, "-=0.35")
+    .from(".hero__bottom", { y: 24, autoAlpha: 0, duration: 0.65 }, "-=0.45")
+    .from(".hero__index, .hero__credit, .hero__scroll", { autoAlpha: 0, duration: 0.5, stagger: 0.08 }, "-=0.2");
+
   if (ScrollTrigger) {
-    gsap.registerPlugin(ScrollTrigger);
-  }
-
-  // 1) HERO INTRO: one timeline sequences the headline, copy and snack packs.
-  const heroIntro = gsap.timeline({ defaults: { ease: 'power3.out' } });
-  heroIntro
-    .from('.hero .eyebrow', { y: 24, opacity: 0, duration: 0.65 })
-    .from('.hero__title', { y: 78, opacity: 0, duration: 0.95, ease: 'power4.out' }, '-=0.24')
-    .from('.hero__bottom', { y: 24, opacity: 0, duration: 0.65 }, '-=0.42')
-    // STAGGER: each package enters a fraction after the previous one.
-    .from('.hero__art .bag', {
-      y: 100,
-      opacity: 0,
-      rotation: 0,
-      duration: 1,
-      ease: 'back.out(1.45)',
-      stagger: 0.16,
-    }, '-=0.62')
-    .from('.hero__art .burst, .hero__art .spark', {
-      scale: 0,
-      opacity: 0,
-      rotation: 35,
-      duration: 0.55,
-      ease: 'back.out(2)',
-      stagger: 0.1,
-    }, '-=0.58')
-    .from('.art-caption, .hero__side-note', { y: 14, opacity: 0, duration: 0.45 }, '-=0.25');
-
-  // 2) GSAP.TO: start the gentle floating only after the entrance timeline,
-  // so two animations never compete for the same transform properties.
-  const startFloatingPacks = () => {
-    gsap.to('.bag--lime', {
-      y: -11,
-      rotation: -12,
-      duration: 2.5,
-      repeat: -1,
-      yoyo: true,
-      ease: 'sine.inOut',
+    // Global progress line at the top of the viewport.
+    gsap.to(".scroll-progress__fill", {
+      scaleX: 1,
+      ease: "none",
+      scrollTrigger: { trigger: document.documentElement, start: "top top", end: "bottom bottom", scrub: true },
     });
-    gsap.to('.bag--chilli', {
-      y: 12,
-      rotation: 10,
-      duration: 3.1,
-      repeat: -1,
-      yoyo: true,
-      ease: 'sine.inOut',
-    });
-    gsap.to('.bag--cheese', {
-      y: -9,
-      rotation: 15,
-      duration: 2.8,
-      repeat: -1,
-      yoyo: true,
-      ease: 'sine.inOut',
-    });
-  };
-  heroIntro.call(startFloatingPacks);
 
-  // 3) SCROLLTRIGGER: fade and lift editorial elements as they enter the viewport.
-  if (ScrollTrigger) {
-    gsap.utils.toArray('.reveal').forEach((element) => {
-      // These groups get their own sequenced animation below.
-      if (
-        element.closest('.hero') ||
-        element.closest('.flavour-grid') ||
-        element.closest('.manifesto') ||
-        element.closest('.principles')
-      ) return;
-
+    // Editorial reveals for text and image blocks.
+    gsap.utils.toArray("[data-reveal]").forEach((element) => {
       gsap.from(element, {
-        y: 42,
-        opacity: 0,
-        duration: 2,
-        ease: 'power3.out',
-        scrollTrigger: {
-          trigger: element,
-          start: 'top 88%',
-          once: true,
-        },
+        y: 48,
+        autoAlpha: 0,
+        duration: 0.9,
+        ease: "power3.out",
+        scrollTrigger: { trigger: element, start: "top 88%", once: true },
       });
     });
 
-    // 4) STAGGER + SCROLLTRIGGER: the flavour cards arrive as a coordinated group.
-    gsap.from('.flavour-card', {
-      y: 72,
-      opacity: 0,
-      duration: 2,
-      ease: 'power3.out',
-      stagger: 0.16,
-      scrollTrigger: {
-        trigger: '.flavour-grid',
-        start: 'top 80%',
-        once: true,
-      },
+    // A gentle image drift gives the feature photograph depth while scrolling.
+    gsap.fromTo(".machine__image-frame img",
+      { yPercent: -5, scale: 1.08 },
+      {
+        yPercent: 5,
+        scale: 1,
+        ease: "none",
+        scrollTrigger: { trigger: ".machine__visual", start: "top bottom", end: "bottom top", scrub: 0.8 },
+      }
+    );
+
+    // Pin the engineering story on wide screens. Each scroll segment changes
+    // both the photograph and the matching explanation.
+    const story = document.querySelector(".drive-story");
+    const shots = gsap.utils.toArray(".story-shot");
+    const steps = gsap.utils.toArray(".story-step");
+    const motionQueries = gsap.matchMedia();
+
+    motionQueries.add("(min-width: 821px)", () => {
+      if (!story || shots.length !== 3 || steps.length !== 3) return;
+
+      story.classList.add("is-enhanced");
+      gsap.set(shots.slice(1), { autoAlpha: 0, scale: 1.08 });
+      gsap.set(steps.slice(1), { autoAlpha: 0, y: 28 });
+
+      const storyTimeline = gsap.timeline({
+        scrollTrigger: {
+          trigger: story,
+          pin: story.querySelector(".drive-story__pin"),
+          start: "top top",
+          end: "+=1900",
+          scrub: 1,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+        },
+      });
+
+      storyTimeline.to(".story-progress__fill", { scaleX: 1, duration: 3, ease: "none" }, 0);
+
+      for (let index = 0; index < 2; index += 1) {
+        const position = index + 0.85;
+        storyTimeline
+          .to(shots[index], { autoAlpha: 0, scale: 1.04, duration: 0.7 }, position)
+          .to(shots[index + 1], { autoAlpha: 1, scale: 1, duration: 0.7 }, position)
+          .to(steps[index], { autoAlpha: 0, y: -22, duration: 0.45 }, position)
+          .to(steps[index + 1], { autoAlpha: 1, y: 0, duration: 0.45 }, position);
+      }
+
+      return () => story.classList.remove("is-enhanced");
     });
 
-    // 5) TIMELINE + SCROLLTRIGGER: the manifesto section tells its story in sequence.
-    const manifestoTimeline = gsap.timeline({
-      scrollTrigger: {
-        trigger: '.manifesto',
-        start: 'top 72%',
-        toggleActions: 'play none none reverse',
-      },
-      defaults: { ease: 'power3.out' },
-    });
-
-    manifestoTimeline
-      .from('.manifesto__visual .orbit', {
-        scale: 0.65,
-        opacity: 0,
-        duration: 1,
-        stagger: 0.13,
-      })
-      .from('.manifesto-stamp', {
-        scale: 0.62,
-        rotation: -28,
-        opacity: 0,
-        duration: .4,
-        ease: 'back.out(1.5)',
-      }, '-=0.5')
-      .from('.manifesto__scribble', {
-        y: 18,
-        opacity: 0,
-        duration: 0.45,
+    // On smaller screens, keep the story in normal flow rather than pinning it.
+    motionQueries.add("(max-width: 820px)", () => {
+      gsap.from(".story-shot", {
+        y: 24,
+        autoAlpha: 0,
+        duration: 0.7,
         stagger: 0.12,
-      }, '-=0.55')
-      .from('.manifesto__copy .eyebrow, .manifesto__copy h2, .manifesto__copy .manifesto__body, .manifesto__copy .text-link', {
-        y: 38,
-        opacity: 0,
+        scrollTrigger: { trigger: ".drive-story__visual", start: "top 85%", once: true },
+      });
+      gsap.from(".story-step", {
+        y: 20,
+        autoAlpha: 0,
         duration: 0.65,
         stagger: 0.12,
-      }, '-=0.65');
-
-    // 6) PHOTO REVEALS + PARALLAX: reveal the food photography, then let the image
-    // drift gently inside its frame as the visitor scrolls past it.
-    gsap.from('.photo-frame', {
-      clipPath: 'inset(10% 8% 10% 8%)',
-      opacity: 0,
-      duration: 1.1,
-      stagger: 0.16,
-      ease: 'power3.out',
-      scrollTrigger: {
-        trigger: '.photo-break__gallery',
-        start: 'top 82%',
-        once: true,
-      },
+        scrollTrigger: { trigger: ".drive-story__steps", start: "top 88%", once: true },
+      });
     });
 
-    gsap.utils.toArray('.photo-frame img').forEach((image) => {
-      const frame = image.closest('.photo-frame');
-      gsap.fromTo(image,
-        { scale: 1.13, yPercent: -3 },
-        {
-          scale: 1,
-          yPercent: 4,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: frame,
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub: 0.8,
-          },
-        }
-      );
+    // Gallery cards rise in with a slight stagger.
+    gsap.from(".machine-card", {
+      y: 54,
+      autoAlpha: 0,
+      duration: 0.85,
+      stagger: 0.14,
+      ease: "power3.out",
+      scrollTrigger: { trigger: ".machine-grid", start: "top 82%", once: true },
     });
 
-    // 7) GSAP.FROMTO + SCRUB: the closing headline gently grows with the scroll.
-    gsap.fromTo('.closing h2',
-      { yPercent: 22, scale: 0.9 },
+    // Closing image parallax.
+    gsap.fromTo(".closing__image img",
+      { yPercent: -7, scale: 1.1 },
       {
-        yPercent: 0,
+        yPercent: 7,
         scale: 1,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: '.closing',
-          start: 'top bottom',
-          end: 'center center',
-          scrub: 1,
-        },
-      }
-    );
-
-    // A small parallax movement on the decorative closing scribble.
-    gsap.fromTo('.closing__scribble',
-      { y: -24, rotation: 7 },
-      {
-        y: 28,
-        rotation: 14,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: '.closing',
-          start: 'top bottom',
-          end: 'bottom top',
-          scrub: 1,
-        },
+        ease: "none",
+        scrollTrigger: { trigger: ".closing", start: "top bottom", end: "bottom top", scrub: 0.8 },
       }
     );
   }
 
-  // 9) INFINITE TICKER: GSAP replaces the old CSS keyframe animation.
-  const tickerTrack = document.querySelector('.ticker__track');
-  const tickerContainer = tickerTrack?.closest('.ticker');
+  // The duplicate ticker group creates a seamless continuous marquee.
+  const ticker = document.querySelector(".motion-ticker");
+  const tickerTrack = document.querySelector(".motion-ticker__track");
   let tickerTween;
 
-  if (tickerTrack && tickerContainer) {
-    tickerTween = gsap.to(tickerTrack, {
-      xPercent: -50,
-      duration: 25,
-      ease: 'none',
-      repeat: -1,
-    });
-
-    // Pause on hover/focus so the moving text is easier to read.
-    tickerContainer.addEventListener('pointerenter', () => tickerTween.pause());
-    tickerContainer.addEventListener('pointerleave', () => tickerTween.play());
-    tickerContainer.addEventListener('focusin', () => tickerTween.pause());
-    tickerContainer.addEventListener('focusout', () => tickerTween.play());
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) {
-        tickerTween.pause();
-      } else if (!tickerContainer.matches(':hover')) {
-        tickerTween.play();
-      }
+  if (ticker && tickerTrack) {
+    tickerTween = gsap.to(tickerTrack, { xPercent: -50, duration: 26, ease: "none", repeat: -1 });
+    ticker.addEventListener("pointerenter", () => tickerTween.pause());
+    ticker.addEventListener("pointerleave", () => tickerTween.play());
+    ticker.addEventListener("focusin", () => tickerTween.pause());
+    ticker.addEventListener("focusout", () => tickerTween.play());
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) tickerTween.pause();
+      else if (!ticker.matches(":hover")) tickerTween.play();
     });
   }
 
-  // Recalculate trigger positions after web fonts have finished loading.
-  if (ScrollTrigger && document.fonts?.ready) {
-    document.fonts.ready.then(() => ScrollTrigger.refresh());
+  // Small magnetic response on the closing CTA. Disabled for touch devices.
+  const magneticButton = document.querySelector(".magnetic");
+  if (magneticButton && window.matchMedia("(pointer: fine)").matches) {
+    magneticButton.addEventListener("pointermove", (event) => {
+      const bounds = magneticButton.getBoundingClientRect();
+      const x = event.clientX - bounds.left - bounds.width / 2;
+      const y = event.clientY - bounds.top - bounds.height / 2;
+      gsap.to(magneticButton, { x: x * 0.12, y: y * 0.18, duration: 0.35, ease: "power2.out" });
+    });
+    magneticButton.addEventListener("pointerleave", () => {
+      gsap.to(magneticButton, { x: 0, y: 0, duration: 0.55, ease: "elastic.out(1, 0.45)" });
+    });
   }
+
+  // Recalculate scroll positions after images and web fonts have settled.
+  window.addEventListener("load", () => {
+    if (ScrollTrigger) ScrollTrigger.refresh();
+  });
 }

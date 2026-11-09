@@ -3,187 +3,229 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f0e6">
-  <meta name="description" content="Crunch Cult — bold little snacks for people with big flavour energy.">
-  <title>Crunch Cult — Snacks with main-character energy</title>
+  <meta name="theme-color" content="#101211">
+  <meta name="description" content="NORTHLINE — an independent automotive design and performance concept.">
+  <title>NORTHLINE — Built around the drive</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://images.unsplash.com">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <!-- GSAP core + ScrollTrigger: loaded before our own animation code. -->
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <div class="topline" aria-label="Brand message">
-    <div class="topline__inner">
-      <span>GOOD SNACKS. QUESTIONABLE VOLUME.</span>
-      <span class="topline__dot" aria-hidden="true">✳</span>
-      <span>MADE FOR THE MUNCHIES</span>
-      <span class="topline__dot" aria-hidden="true">✳</span>
-      <span>GOOD SNACKS. QUESTIONABLE VOLUME.</span>
+  <div class="scroll-progress" aria-hidden="true"><span class="scroll-progress__fill"></span></div>
+
+  <div class="announcement" aria-label="NORTHLINE brand statement">
+    <div class="announcement__inner">
+      <span>DESIGN THAT MOVES YOU</span><i aria-hidden="true">✳</i>
+      <span>ENGINEERED AROUND THE DRIVER</span><i aria-hidden="true">✳</i>
+      <span>THE ROAD IS THE REASON</span><i aria-hidden="true">✳</i>
+      <span>DESIGN THAT MOVES YOU</span><i aria-hidden="true">✳</i>
     </div>
   </div>
 
   <header class="site-header">
-    <a class="wordmark" href="#home" aria-label="Crunch Cult home">crunch<span>cult</span><i aria-hidden="true">®</i></a>
-    <button class="menu-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Open navigation"><span></span><span></span></button>
+    <a class="brand" href="#top" aria-label="Northline home">
+      <span class="brand__mark" aria-hidden="true">N</span>
+      <span class="brand__word">NORTHLINE<small>MOTORING / EST. MMXXVI</small></span>
+    </a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open navigation">
+      <span></span><span></span>
+    </button>
     <nav class="site-nav" id="site-nav" aria-label="Main navigation">
-      <a href="#flavours">THE FLAVOURS</a>
-      <a href="#crunch-closeup">THE CRUNCH</a>
-      <a href="#manifesto">OUR MANIFESTO</a>
-      <a class="nav-cta" href="#flavours">GET CRUNCHING <span aria-hidden="true">↗</span></a>
+      <a href="#machine">THE MACHINE</a>
+      <a href="#engineering">ENGINEERING</a>
+      <a href="#lineup">THE LINE-UP</a>
+      <a class="nav-cta" href="#lineup">EXPLORE THE LINE-UP <span aria-hidden="true">↗</span></a>
     </nav>
   </header>
 
   <main id="main">
-    <section class="hero" id="home">
-      <div class="hero__copy">
-        <p class="eyebrow reveal"><span class="eyebrow__mark" aria-hidden="true">✳</span> SNACKS WITH MAIN-CHARACTER ENERGY</p>
-        <h1 class="hero__title reveal">BOLD<br>BY <span class="title-sticker">NATURE<span aria-hidden="true">✳</span></span></h1>
-        <div class="hero__bottom reveal">
-          <p>Big flavour. Proper crunch. Absolutely no interest in being the quiet snack at the table.</p>
-          <a class="round-link" href="#flavours" aria-label="Explore the flavours"><span>MEET<br>THE CREW</span><b aria-hidden="true">↓</b></a>
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="hero__image-wrap">
+        <img class="hero__image"
+          src="https://images.unsplash.com/photo-1696421509653-b5c3e441d85c?auto=format&amp;fit=crop&amp;w=2400&amp;q=88"
+          alt="Dark performance sports car driving along a winding mountain road"
+          width="2400" height="1600" fetchpriority="high" decoding="async">
+      </div>
+      <div class="hero__shade"></div>
+      <div class="hero__content">
+        <p class="eyebrow hero__eyebrow"><span class="eyebrow__line"></span> NORTHLINE / PERFORMANCE STUDY 001</p>
+        <h1 class="hero__title" id="hero-title">
+          <span>THE ROAD</span>
+          <span>IS THE</span>
+          <span class="hero__title-accent">REASON<span class="hero__period">.</span></span>
+        </h1>
+        <div class="hero__bottom">
+          <p>For the feeling between the first turn and the last mile. A study in form, focus and forward motion.</p>
+          <a class="circle-link" href="#machine" aria-label="Discover the Northline design philosophy">
+            <span>DISCOVER<br>THE DRIVE</span><b aria-hidden="true">↓</b>
+          </a>
         </div>
       </div>
-      <div class="hero__art" aria-label="Illustration of three colourful Crunch Cult snack bags">
-        <div class="burst burst--one">LOUD<br>FLAVOUR</div>
-        <div class="burst burst--two" aria-hidden="true">CRUNCH<br>TIME!</div>
-        <div class="spark spark--one" aria-hidden="true">✳</div>
-        <div class="spark spark--two" aria-hidden="true">✳</div>
-        <div class="bag bag--lime">
-          <div class="bag__seal"></div><div class="bag__brand">crunch<br><strong>cult</strong></div>
-          <div class="bag__graphic bag__graphic--lime" aria-hidden="true"><span></span><i></i><b></b></div>
-          <p class="bag__flavour">TANGY<br><strong>LIME</strong></p><p class="bag__foot">SNACK LOUD · 100% GOOD VIBES</p>
-        </div>
-        <div class="bag bag--chilli">
-          <div class="bag__seal"></div><div class="bag__brand">crunch<br><strong>cult</strong></div>
-          <div class="bag__graphic bag__graphic--chilli" aria-hidden="true"><span></span><i></i><b></b></div>
-          <p class="bag__flavour">SMOKY<br><strong>CHILLI</strong></p><p class="bag__foot">SNACK LOUD · 100% GOOD VIBES</p>
-        </div>
-        <div class="bag bag--cheese">
-          <div class="bag__seal"></div><div class="bag__brand">crunch<br><strong>cult</strong></div>
-          <div class="bag__graphic bag__graphic--cheese" aria-hidden="true"><span></span><i></i><b></b></div>
-          <p class="bag__flavour">LOUD<br><strong>CHEESE</strong></p><p class="bag__foot">SNACK LOUD · 100% GOOD VIBES</p>
-        </div>
-        <div class="art-caption"><span>01 / THE SNACK SQUAD</span><span>SMALL BAG. BIG PERSONALITY.</span></div>
-      </div>
-      <div class="hero__side-note" aria-hidden="true">THIS WAY<br>TO FLAVOUR ↘</div>
+      <div class="hero__index"><span>01 / 05</span><span>FORM FOLLOWS FEELING</span></div>
+      <a class="hero__credit" href="https://unsplash.com/photos/a-black-sports-car-driving-down-a-mountain-road-NDXM7GMtsk8" target="_blank" rel="noopener noreferrer">IMAGE: ZIEBEN VH / UNSPLASH ↗</a>
+      <div class="hero__scroll" aria-hidden="true"><span></span> SCROLL TO EXPLORE</div>
     </section>
 
-    <div class="ticker" aria-label="Crunch Cult brand phrases">
-      <div class="ticker__track">
-        <div class="ticker__group">
-          <span>BIG CRUNCH</span><b aria-hidden="true">✳</b><span>LOUD FLAVOUR</span><b aria-hidden="true">✳</b><span>NO BORING BITES</span><b aria-hidden="true">✳</b><span>SNACK A LITTLE DIFFERENT</span><b aria-hidden="true">✳</b>
+    <div class="motion-ticker" aria-label="Northline design principles">
+      <div class="motion-ticker__track">
+        <div class="motion-ticker__group">
+          <span>PRECISION</span><b aria-hidden="true">✳</b><span>FEELING</span><b aria-hidden="true">✳</b><span>CONTROL</span><b aria-hidden="true">✳</b><span>FORWARD</span><b aria-hidden="true">✳</b>
         </div>
-        <div class="ticker__group" aria-hidden="true">
-          <span>BIG CRUNCH</span><b>✳</b><span>LOUD FLAVOUR</span><b>✳</b><span>NO BORING BITES</span><b>✳</b><span>SNACK A LITTLE DIFFERENT</span><b>✳</b>
+        <div class="motion-ticker__group" aria-hidden="true">
+          <span>PRECISION</span><b>✳</b><span>FEELING</span><b>✳</b><span>CONTROL</span><b>✳</b><span>FORWARD</span><b>✳</b>
         </div>
       </div>
     </div>
 
-    <section class="flavours section-pad" id="flavours">
-      <div class="section-heading reveal">
-        <p class="eyebrow">02 / THE LINE-UP</p>
-        <div class="section-heading__row"><h2>MEET YOUR<br><span>NEW CRUSH.</span></h2><p>Three personalities.<br>One very snackable situation.</p></div>
+    <section class="machine section-pad" id="machine" aria-labelledby="machine-title">
+      <div class="machine__intro">
+        <p class="eyebrow eyebrow--dark" data-reveal>02 / A DIFFERENT POINT OF VIEW</p>
+        <h2 class="display-heading" id="machine-title" data-reveal>FORM FOLLOWS<br><em>FEELING.</em></h2>
+        <div class="machine__copy" data-reveal>
+          <span class="machine__rule"></span>
+          <p>Good design does more than turn heads. It creates a connection between the machine, the road and the person behind the wheel.</p>
+          <a class="text-link" href="#engineering">EXPLORE OUR THINKING <span aria-hidden="true">↘</span></a>
+        </div>
       </div>
-      <div class="flavour-grid">
-        <article class="flavour-card flavour-card--lime reveal">
-          <div class="flavour-card__top"><span>01 — ZINGY</span><span>↗</span></div>
-          <div class="mini-bag mini-bag--lime"><span class="mini-bag__logo">crunch<br><b>cult</b></span><span class="mini-bag__fruit">◉</span><span class="mini-bag__name">TANGY<br><b>LIME</b></span></div>
-          <div class="flavour-card__bottom"><h3>TANGY LIME</h3><p>Bright, punchy and not here to play it safe.</p><span class="flavour-card__number">CC / 001</span></div>
+      <figure class="machine__visual" data-reveal>
+        <div class="machine__image-frame">
+          <img src="https://images.unsplash.com/photo-1744265568329-04d4edecff47?auto=format&amp;fit=crop&amp;w=1800&amp;q=86"
+            alt="Dark Nissan Skyline GT-R R34 concept render in a bright studio"
+            width="1200" height="1500" loading="lazy" decoding="async">
+        </div>
+        <figcaption><span>DESIGN STUDY / N-01</span><a href="https://unsplash.com/photos/a-black-sports-car-is-posing-in-the-studio-CJ4zmQnIQ5s" target="_blank" rel="noopener noreferrer">PHOTO: CASH MACANAYA / UNSPLASH ↗</a></figcaption>
+        <span class="machine__vertical" aria-hidden="true">PROPORTION / PURPOSE / PRESENCE</span>
+      </figure>
+    </section>
+
+    <section class="drive-story" id="engineering" aria-labelledby="story-title">
+      <div class="drive-story__pin">
+        <div class="drive-story__heading">
+          <div>
+            <p class="eyebrow" data-reveal>03 / WHAT MAKES THE FEELING</p>
+            <h2 class="display-heading display-heading--light" id="story-title">THREE PARTS.<br><em>ONE INSTINCT.</em></h2>
+          </div>
+          <p class="drive-story__hint"><span class="hint-dot"></span> KEEP SCROLLING TO EXPLORE</p>
+        </div>
+
+        <div class="drive-story__stage">
+          <div class="drive-story__visual" aria-label="Automotive design details">
+            <figure class="story-shot story-shot--one">
+              <img src="https://images.unsplash.com/photo-1696421509653-b5c3e441d85c?auto=format&amp;fit=crop&amp;w=1500&amp;q=84" alt="Performance car moving through an alpine road" width="1500" height="1100" loading="lazy" decoding="async">
+              <figcaption><span>01 / AERODYNAMIC FORM</span><a href="https://unsplash.com/photos/a-black-sports-car-driving-down-a-mountain-road-NDXM7GMtsk8" target="_blank" rel="noopener noreferrer">PHOTO: ZIEBEN VH ↗</a></figcaption>
+            </figure>
+            <figure class="story-shot story-shot--two">
+              <img src="https://images.unsplash.com/photo-1740764120585-45df816e72b4?auto=format&amp;fit=crop&amp;w=1500&amp;q=84" alt="White racing car moving quickly around a circuit" width="1500" height="1100" loading="lazy" decoding="async">
+              <figcaption><span>02 / RESPONSE IN MOTION</span><a href="https://unsplash.com/photos/race-car-speeds-across-the-track-with-motion-blur-cxCGzRIK-uk" target="_blank" rel="noopener noreferrer">PHOTO: GRANT SAMS ↗</a></figcaption>
+            </figure>
+            <figure class="story-shot story-shot--three">
+              <img src="https://images.unsplash.com/photo-1736482582949-da714b927791?auto=format&amp;fit=crop&amp;w=1500&amp;q=84" alt="Close view of a supercar steering wheel and driver cockpit" width="1500" height="1100" loading="lazy" decoding="async">
+              <figcaption><span>03 / DRIVER CONNECTION</span><a href="https://unsplash.com/photos/the-interior-of-a-car-with-a-steering-wheel-and-dashboard-mNnBfTUkzek" target="_blank" rel="noopener noreferrer">PHOTO: MICHAEL POINTNER ↗</a></figcaption>
+            </figure>
+          </div>
+
+          <div class="drive-story__steps">
+            <article class="story-step story-step--one">
+              <span class="story-step__number">01 — FORM</span>
+              <h3>EVERY LINE<br>HAS A PURPOSE.</h3>
+              <p>Proportion, airflow and surface. The shape should feel inevitable before the engine even starts.</p>
+            </article>
+            <article class="story-step story-step--two">
+              <span class="story-step__number">02 — RESPONSE</span>
+              <h3>MAKE EVERY<br>INPUT COUNT.</h3>
+              <p>A good machine feels composed, direct and ready. The connection should be immediate, never complicated.</p>
+            </article>
+            <article class="story-step story-step--three">
+              <span class="story-step__number">03 — CONNECTION</span>
+              <h3>THE DRIVER<br>COMES FIRST.</h3>
+              <p>Every control, surface and detail has one job: make the person behind the wheel feel part of the machine.</p>
+            </article>
+          </div>
+        </div>
+
+        <div class="drive-story__footer">
+          <span>DESIGN / DYNAMICS / HUMANITY</span>
+          <div class="story-progress" aria-hidden="true"><span class="story-progress__fill"></span></div>
+          <span>SCROLL SEQUENCE / 03</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="lineup section-pad" id="lineup" aria-labelledby="lineup-title">
+      <div class="lineup__heading">
+        <div>
+          <p class="eyebrow eyebrow--dark" data-reveal>04 / THE NORTHLINE ARCHIVE</p>
+          <h2 class="display-heading" id="lineup-title" data-reveal>BUILT AROUND<br><em>THE DRIVE.</em></h2>
+        </div>
+        <p data-reveal>Different perspectives on performance. One shared obsession with the details.</p>
+      </div>
+
+      <div class="lineup__filters" role="group" aria-label="Filter the automotive gallery">
+        <button class="filter-button is-active" type="button" data-filter="all" aria-pressed="true">ALL STUDIES <span>03</span></button>
+        <button class="filter-button" type="button" data-filter="road" aria-pressed="false">ROAD</button>
+        <button class="filter-button" type="button" data-filter="track" aria-pressed="false">TRACK</button>
+        <button class="filter-button" type="button" data-filter="cockpit" aria-pressed="false">COCKPIT</button>
+      </div>
+
+      <div class="machine-grid">
+        <article class="machine-card" data-category="road" data-reveal>
+          <a class="machine-card__link" href="https://unsplash.com/photos/a-black-sports-car-driving-down-a-mountain-road-NDXM7GMtsk8" target="_blank" rel="noopener noreferrer" aria-label="View the mountain-road automotive photograph on Unsplash">
+            <div class="machine-card__image">
+              <img src="https://images.unsplash.com/photo-1696421509653-b5c3e441d85c?auto=format&amp;fit=crop&amp;w=1200&amp;q=84" alt="Dark sports car on a winding mountain road" width="1200" height="900" loading="lazy" decoding="async">
+              <span class="machine-card__index">NL / 001</span><span class="machine-card__arrow" aria-hidden="true">↗</span>
+            </div>
+            <div class="machine-card__meta"><div><span>ROAD / GRAND TOURING</span><h3>THE OPEN ROAD</h3></div><span class="machine-card__number">01</span></div>
+          </a>
         </article>
-        <article class="flavour-card flavour-card--chilli reveal">
-          <div class="flavour-card__top"><span>02 — FIERY</span><span>↗</span></div>
-          <div class="mini-bag mini-bag--chilli"><span class="mini-bag__logo">crunch<br><b>cult</b></span><span class="mini-bag__fruit">✳</span><span class="mini-bag__name">SMOKY<br><b>CHILLI</b></span></div>
-          <div class="flavour-card__bottom"><h3>SMOKY CHILLI</h3><p>Smoky first. Then a little plot twist.</p><span class="flavour-card__number">CC / 002</span></div>
+
+        <article class="machine-card" data-category="track" data-reveal>
+          <a class="machine-card__link" href="https://unsplash.com/photos/race-car-speeds-across-the-track-with-motion-blur-cxCGzRIK-uk" target="_blank" rel="noopener noreferrer" aria-label="View the racing photograph on Unsplash">
+            <div class="machine-card__image">
+              <img src="https://images.unsplash.com/photo-1740764120585-45df816e72b4?auto=format&amp;fit=crop&amp;w=1200&amp;q=84" alt="White race car in motion on a circuit" width="1200" height="900" loading="lazy" decoding="async">
+              <span class="machine-card__index">NL / 002</span><span class="machine-card__arrow" aria-hidden="true">↗</span>
+            </div>
+            <div class="machine-card__meta"><div><span>TRACK / DYNAMIC STUDY</span><h3>BUILT FOR THE LINE</h3></div><span class="machine-card__number">02</span></div>
+          </a>
         </article>
-        <article class="flavour-card flavour-card--cheese reveal">
-          <div class="flavour-card__top"><span>03 — BOLD</span><span>↗</span></div>
-          <div class="mini-bag mini-bag--cheese"><span class="mini-bag__logo">crunch<br><b>cult</b></span><span class="mini-bag__fruit">✹</span><span class="mini-bag__name">LOUD<br><b>CHEESE</b></span></div>
-          <div class="flavour-card__bottom"><h3>LOUD CHEESE</h3><p>For the days when subtle is not the assignment.</p><span class="flavour-card__number">CC / 003</span></div>
+
+        <article class="machine-card" data-category="cockpit" data-reveal>
+          <a class="machine-card__link" href="https://unsplash.com/photos/the-interior-of-a-car-with-a-steering-wheel-and-dashboard-mNnBfTUkzek" target="_blank" rel="noopener noreferrer" aria-label="View the automotive cockpit photograph on Unsplash">
+            <div class="machine-card__image">
+              <img src="https://images.unsplash.com/photo-1736482582949-da714b927791?auto=format&amp;fit=crop&amp;w=1200&amp;q=84" alt="Performance car steering wheel and cockpit details" width="1200" height="900" loading="lazy" decoding="async">
+              <span class="machine-card__index">NL / 003</span><span class="machine-card__arrow" aria-hidden="true">↗</span>
+            </div>
+            <div class="machine-card__meta"><div><span>COCKPIT / DRIVER FOCUS</span><h3>THE HUMAN ELEMENT</h3></div><span class="machine-card__number">03</span></div>
+          </a>
         </article>
       </div>
-      <p class="section-footnote reveal"><span>✳</span> THESE ARE ORIGINAL CONCEPT FLAVOURS FOR THIS DEMO. NO PRODUCTS FOR SALE.</p>
+      <p class="lineup__note" data-reveal>AN INDEPENDENT DESIGN CONCEPT. VEHICLE PHOTOGRAPHY IS CREDITED TO ITS RESPECTIVE CREATORS.</p>
     </section>
 
-    <section class="photo-break section-pad" id="crunch-closeup" aria-labelledby="photo-break-title">
-      <div class="photo-break__intro">
-        <p class="eyebrow reveal">03 / THE CRUNCH, UP CLOSE</p>
-        <h2 class="reveal" id="photo-break-title">A LITTLE<br><span>MESS IS GOOD.</span></h2>
-        <p class="photo-break__body reveal">The best part of a snack is rarely the packaging. It's the texture, the seasoning, the tiny details that make you reach for one more.</p>
-        <a class="text-link reveal" href="#manifesto">THE WAY WE SNACK <span aria-hidden="true">↘</span></a>
+    <section class="closing" id="contact">
+      <div class="closing__image" aria-hidden="true">
+        <img src="https://images.unsplash.com/photo-1740764120585-45df816e72b4?auto=format&amp;fit=crop&amp;w=2000&amp;q=82" alt="" width="2000" height="1200" loading="lazy" decoding="async">
       </div>
-
-      <div class="photo-break__gallery" aria-label="Snack photography">
-        <figure class="photo-frame photo-frame--main">
-          <img
-            src="https://images.unsplash.com/photo-1761545832967-556acd6b6c2b?auto=format&amp;fit=crop&amp;w=1500&amp;q=85"
-            alt="Golden fries with chilli seasoning and fresh lime on a dark surface"
-            width="1500"
-            height="1900"
-            loading="lazy"
-            decoding="async">
-          <figcaption>
-            <span>01 / TANGY HEAT</span>
-            <a href="https://unsplash.com/photos/french-fries-with-ketchup-and-a-lime-wedge-of-lime-mlrrKFtQyug" target="_blank" rel="noopener noreferrer">PHOTO: ZAYED AHMED ZADU / UNSPLASH ↗</a>
-          </figcaption>
-        </figure>
-
-        <figure class="photo-frame photo-frame--detail">
-          <img
-            src="https://images.unsplash.com/photo-1766728905192-08b98e5a5c26?auto=format&amp;fit=crop&amp;w=1100&amp;q=85"
-            alt="Close-up of golden cheese popcorn in a warmer"
-            width="1100"
-            height="1100"
-            loading="lazy"
-            decoding="async">
-          <figcaption>
-            <span>02 / MOVIE-NIGHT CRUNCH</span>
-            <a href="https://unsplash.com/photos/a-close-up-of-cheese-popcorn-Qvpr-20V46E" target="_blank" rel="noopener noreferrer">PHOTO: SAMUEL RAMOS / UNSPLASH ↗</a>
-          </figcaption>
-        </figure>
+      <div class="closing__shade"></div>
+      <div class="closing__content">
+        <p class="eyebrow">NORTHLINE / END OF TRANSMISSION</p>
+        <h2 class="closing__title">FIND YOUR<br><em>FORWARD.</em></h2>
+        <a class="closing__button magnetic" href="#lineup">EXPLORE THE LINE-UP <span aria-hidden="true">↗</span></a>
       </div>
-    </section>
-
-    <section class="manifesto" id="manifesto">
-      <div class="manifesto__visual reveal">
-        <div class="orbit orbit--outer"></div><div class="orbit orbit--inner"></div>
-        <div class="manifesto-stamp"><span>THE</span><strong>CRUNCH<br>CODE</strong><span>EST. WHENEVER</span></div>
-        <span class="manifesto__scribble manifesto__scribble--one">GOOD MOOD<br>INCOMING ↗</span>
-        <span class="manifesto__scribble manifesto__scribble--two">✳ KEEP IT CRUNCHY</span>
-      </div>
-      <div class="manifesto__copy">
-        <p class="eyebrow reveal">04 / THE WAY WE SNACK</p>
-        <h2 class="reveal">WE TAKE<br>OUR <span>CRUNCH</span><br>SERIOUSLY.<br><em>OURSELVES?</em><br>NOT SO MUCH.</h2>
-        <p class="manifesto__body reveal">A good snack doesn't need a backstory longer than a movie. It needs a little character, a lot of crunch, and the confidence to be the last thing left in the bowl.</p>
-        <a class="text-link reveal" href="#good-stuff">THE GOOD STUFF <span aria-hidden="true">↘</span></a>
-      </div>
-    </section>
-
-    <section class="good-stuff section-pad" id="good-stuff">
-      <div class="section-heading reveal">
-        <p class="eyebrow">05 / OUR VERY SERIOUS PRINCIPLES</p>
-        <div class="section-heading__row"><h2>NO BIG SPEECH.<br><span>JUST GOOD ENERGY.</span></h2><p>Our rules are simple.<br>Mostly because we wrote them.</p></div>
-      </div>
-      <div class="principles">
-        <article class="principle reveal"><span class="principle__num">01</span><span class="principle__icon" aria-hidden="true">↗</span><h3>BRING THE FLAVOUR.</h3><p>A snack should wake up your taste buds, not ask them to sit through a meeting.</p></article>
-        <article class="principle reveal"><span class="principle__num">02</span><span class="principle__icon" aria-hidden="true">✳</span><h3>KEEP IT PLAYFUL.</h3><p>Life is serious enough. Your snack doesn't have to be.</p></article>
-        <article class="principle reveal"><span class="principle__num">03</span><span class="principle__icon" aria-hidden="true">◎</span><h3>MAKE SOME NOISE.</h3><p>Good things deserve a little attention. Especially the crunchy ones.</p></article>
-      </div>
-    </section>
-
-    <section class="closing">
-      <div class="closing__scribble" aria-hidden="true">SNACK<br>ATTACK!</div>
-      <p class="eyebrow reveal">YOU MADE IT THIS FAR</p>
-      <h2 class="reveal">GO ON.<br><span>GET CRUNCHY.</span></h2>
-      <a class="closing__button reveal" href="#home">BACK TO THE TOP <span aria-hidden="true">↑</span></a>
-      <p class="closing__note">A little demo website made for fun. No snacks were harmed in the making of these CSS bags.</p>
+      <span class="closing__credit"><a href="https://unsplash.com/photos/race-car-speeds-across-the-track-with-motion-blur-cxCGzRIK-uk" target="_blank" rel="noopener noreferrer">PHOTO: GRANT SAMS / UNSPLASH ↗</a></span>
     </section>
   </main>
 
-  <footer class="site-footer"><a class="wordmark" href="#home">crunch<span>cult</span><i aria-hidden="true">®</i></a><p>BIG PERSONALITY. SMALL CRUMBS.</p><a href="#home" class="footer-top">BACK UP ↑</a><span class="footer-copy">© 2026 CRUNCH CULT — CONCEPT DEMO</span></footer>
+  <footer class="site-footer">
+    <a class="brand brand--footer" href="#top" aria-label="Northline home"><span class="brand__mark" aria-hidden="true">N</span><span class="brand__word">NORTHLINE<small>MOTORING / EST. MMXXVI</small></span></a>
+    <p>AN INDEPENDENT AUTOMOTIVE DESIGN CONCEPT.<br>NOT AFFILIATED WITH ANY VEHICLE MANUFACTURER.</p>
+    <a class="footer-top" href="#top">BACK TO TOP ↑</a>
+    <span class="footer-copy">© 2026 NORTHLINE / ALL IMAGES CREDITED TO THEIR CREATORS</span>
+  </footer>
 </body>
 </html>
