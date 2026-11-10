@@ -10,9 +10,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://images.unsplash.com">
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/lenis@1.3.26/dist/lenis.css">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js" defer></script>
+  <script src="https://unpkg.com/lenis@1.3.26/dist/lenis.min.js" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body>
@@ -173,7 +175,8 @@
         <button class="filter-button" type="button" data-filter="cockpit" aria-pressed="false">COCKPIT</button>
       </div>
 
-      <div class="machine-grid">
+      <div class="lineup__viewport" role="region" aria-label="Northline automotive archive. Scroll to explore the collection.">
+        <div class="machine-grid">
         <article class="machine-card" data-category="road">
           <a class="machine-card__link" href="https://unsplash.com/photos/a-black-sports-car-driving-down-a-mountain-road-NDXM7GMtsk8" target="_blank" rel="noopener noreferrer" aria-label="View the mountain-road automotive photograph on Unsplash">
             <div class="machine-card__image">
@@ -203,6 +206,7 @@
             <div class="machine-card__meta"><div><span>COCKPIT / DRIVER FOCUS</span><h3>THE HUMAN ELEMENT</h3></div><span class="machine-card__number">03</span></div>
           </a>
         </article>
+        </div>
       </div>
       <p class="lineup__note" data-reveal>AN INDEPENDENT DESIGN CONCEPT. VEHICLE PHOTOGRAPHY IS CREDITED TO ITS RESPECTIVE CREATORS.</p>
     </section>
