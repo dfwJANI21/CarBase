@@ -1,6 +1,6 @@
 # NORTHLINE — Automotive Motion Concept
 
-An original automotive editorial website built with semantic HTML, CSS and vanilla JavaScript. GSAP and ScrollTrigger power the hero entrance, scroll reveals, image parallax, pinned engineering story and continuous ticker.
+An original automotive editorial website built with semantic HTML, CSS and vanilla JavaScript. GSAP, ScrollTrigger and Lenis power the cinematic hero, synchronized smooth scrolling, image reveals, pinned engineering chapter, horizontal archive, parallax and micro-interactions.
 
 This is a fictional design concept, not a vehicle manufacturer, dealership or product catalogue. It is not affiliated with Porsche, Lamborghini, Nissan or any other manufacturer.
 
@@ -8,7 +8,7 @@ This is a fictional design concept, not a vehicle manufacturer, dealership or pr
 
 1. Clone or download the repository.
 2. Open index.html in a modern browser, or use VS Code with Live Server.
-3. Keep an internet connection available for GSAP, Google Fonts and the Unsplash image CDN.
+3. Keep an internet connection available for GSAP, ScrollTrigger, Lenis, Google Fonts and the Unsplash image CDN.
 
 No build step, package manager or framework is required.
 
@@ -22,7 +22,11 @@ No build step, package manager or framework is required.
 
 | Effect | Implementation | Where |
 |---|---|---|
-| Hero intro | gsap.timeline() | Headline, copy and background image |
+| Smooth scrolling | Lenis + GSAP ticker | Desktop wheel/trackpad scroll; touch remains native |
+| Hero intro + exit | gsap.timeline() + ScrollTrigger | Layered headline entrance and multi-speed camera drift |
+| Image aperture | clip-path + GSAP timeline | Feature car image reveal |
+| Horizontal archive | ScrollTrigger pin + scrub | Three automotive studies travel across the viewport |
+| Card response | Pointer events + GSAP | Subtle 3D tilt and image zoom on desktop |
 | Scroll reveal | gsap.from() + ScrollTrigger | Editorial headings and image sections |
 | Image parallax | gsap.fromTo() + scrub | Machine photo and closing image |
 | Pinned storytelling | gsap.timeline() + pinned ScrollTrigger | Three-stage engineering story on desktop |
@@ -34,7 +38,8 @@ No build step, package manager or framework is required.
 ## Responsive and accessibility behaviour
 
 - The navigation becomes a keyboard-operable mobile menu and closes with Escape.
-- The engineering story pins only on wider screens; on small screens and when motion is reduced, its three image/text steps remain in normal document flow.
+- The engineering story and horizontal archive pin only on wider screens; on small screens the story and archive return to a natural vertical layout.
+- Lenis is synchronized to GSAP's ticker for desktop wheel/trackpad motion. Touch scrolling stays native, and Lenis respects reduced-motion preferences.
 - The site respects prefers-reduced-motion and leaves content readable when motion is disabled.
 - Images include descriptive alt text, intrinsic dimensions and lazy loading where appropriate.
 - Focus-visible styles and a skip link are included.
