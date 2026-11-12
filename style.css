@@ -68,11 +68,6 @@ img { display: block; max-width: 100%; }
 .hero__scroll span { display: block; width: 1px; height: 3rem; background: linear-gradient(var(--red), transparent); }
 
 /* MOTION TICKER */
-.motion-ticker { overflow: hidden; padding: 1.1rem 0; border-bottom: 1px solid var(--line-light); background: var(--acid); color: var(--night); }
-.motion-ticker__track { display: flex; width: max-content; align-items: center; gap: 0; will-change: transform; }
-.motion-ticker__group { display: flex; flex: 0 0 auto; align-items: center; gap: 2rem; padding-right: 2rem; }
-.motion-ticker__group span { font: 800 clamp(1.55rem, 3.2vw, 3rem)/.9 var(--display); letter-spacing: .015em; white-space: nowrap; }
-.motion-ticker__group b { color: var(--red); font-size: 1.2rem; }
 
 /* DESIGN INTRO */
 .section-pad { padding: clamp(5rem, 9vw, 9rem) var(--page-pad); }
@@ -277,9 +272,6 @@ margin: 0;}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-  .motion-ticker__group[aria-hidden="true"] { display: none; }
-  .motion-ticker__track { width: 100%; justify-content: center; }
-  .motion-ticker__group { flex-wrap: wrap; justify-content: center; }
 }
 @media (min-width: 821px) and (max-height: 850px) {
   .drive-story__pin { padding-top: 3rem; padding-bottom: 1rem; }
