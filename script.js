@@ -347,26 +347,6 @@ if (gsapAvailable) {
       }
     }
 
-    // Continuous ticker, paused when it is hovered or the tab is not visible.
-    const ticker = document.querySelector(".motion-ticker");
-    const tickerTrack = document.querySelector(".motion-ticker__track");
-    if (ticker && tickerTrack) {
-      const tickerTween = gsap.to(tickerTrack, {
-        xPercent: -50,
-        duration: 26,
-        ease: "none",
-        repeat: -1,
-      });
-      ticker.addEventListener("pointerenter", () => tickerTween.pause());
-      ticker.addEventListener("pointerleave", () => tickerTween.play());
-      ticker.addEventListener("focusin", () => tickerTween.pause());
-      ticker.addEventListener("focusout", () => tickerTween.play());
-      document.addEventListener("visibilitychange", () => {
-        if (document.hidden) tickerTween.pause();
-        else if (!ticker.matches(":hover")) tickerTween.play();
-      });
-    }
-
     // Subtle 3D card response and magnetic actions are enabled only for precise pointers.
     const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
     if (canHover) {
