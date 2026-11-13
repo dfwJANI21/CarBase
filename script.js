@@ -191,11 +191,11 @@ if (gsapAvailable) {
           if (queuedFrame) return;
 
           const applySeek = (now) => {
-            if (now - lastSeekAt < 1000 / 12) {
+            if (now - lastSeekAt < 1000 / 24) {
               queuedFrame = requestAnimationFrame(applySeek);
               return;
             }
-            if (Math.abs(heroVideo.currentTime - pendingTime) > 0.045) {
+            if (Math.abs(heroVideo.currentTime - pendingTime) > 0.02) {
               heroVideo.currentTime = pendingTime;
             }
             lastSeekAt = now;
@@ -244,6 +244,7 @@ if (gsapAvailable) {
         heroVideo.addEventListener("loadeddata", buildHeroFilm, { once: true });
         heroVideo.addEventListener("error", () => hero.classList.remove("has-film"));
         if (heroVideo.readyState >= 2) buildHeroFilm();
+        else heroVideo.load();
       }
       // Image reveal: a vertical aperture opens as the feature car enters view.
       const featureFrame = document.querySelector(".machine__image-frame");
