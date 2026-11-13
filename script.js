@@ -184,6 +184,7 @@ if (gsapAvailable) {
         const buildHeroFilm = () => {
           if (!Number.isFinite(heroVideo.duration) || heroVideo.duration <= 0) return;
           const duration = heroVideo.duration;
+          hero.classList.add("has-film");
           heroVideo.pause();
           heroVideo.currentTime = 0;
 
