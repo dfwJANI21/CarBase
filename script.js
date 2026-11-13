@@ -155,21 +155,73 @@ if (gsapAvailable) {
         });
       });
 
-      // A cinematic exit from the hero: image and typography travel at different speeds.
+      // HERO FILM: scroll scrubs the selected driving sequence; captions track the frame.
       const hero = document.querySelector(".hero");
-      if (hero) {
-        const heroExit = gsap.timeline({
-          scrollTrigger: {
-            trigger: hero,
-            start: "top top",
-            end: "bottom top",
-            scrub: 0.9,
-          },
-        });
-        heroExit
-          .to(".hero__image", { scale: 1.2, yPercent: 10, ease: "none" }, 0)
-          .to(".hero__content", { yPercent: 17, autoAlpha: 0.18, ease: "none" }, 0)
-          .to(".hero__shade", { opacity: 0.78, ease: "none" }, 0);
+      const heroVideo = hero && hero.querySelector("[data-hero-video]");
+      const heroMoment = hero && hero.querySelector(".hero__moment");
+      const momentIndex = heroMoment && heroMoment.querySelector(".hero__moment-index");
+      const momentTitle = heroMoment && heroMoment.querySelector(".hero__moment-title");
+
+      if (hero && heroVideo && heroMoment && momentIndex && momentTitle) {
+        const moments = [
+          { at: 0.04, title: "THE FIRST IMPRESSION" },
+          { at: 0.31, title: "BUILT TO BREATHE" },
+          { at: 0.59, title: "THE ROAD OPENS UP" },
+          { at: 0.84, title: "PURE MOMENTUM" },
+        ];
+        const setMoment = (index) => {
+          const moment = moments[index];
+          gsap.to(heroMoment, {
+            autoAlpha: 0, y: 10, duration: 0.18, overwrite: true,
+            onComplete: () => {
+              momentIndex.textContent = String(index + 1).padStart(2, "0") + " / 04";
+              momentTitle.textContent = moment.title;
+              gsap.to(heroMoment, { autoAlpha: 1, y: 0, duration: 0.42, ease: "power3.out" });
+            },
+          });
+        };
+
+        const buildHeroFilm = () => {
+          if (!Number.isFinite(heroVideo.duration) || heroVideo.duration <= 0) return;
+          const duration = heroVideo.duration;
+          heroVideo.pause();
+          heroVideo.currentTime = 0;
+
+          const film = gsap.timeline({
+            scrollTrigger: {
+              trigger: hero,
+              start: "top top",
+              end: "+=2200",
+              pin: true,
+              scrub: 0.65,
+              anticipatePin: 1,
+              invalidateOnRefresh: true,
+            },
+          });
+
+          film.to(heroVideo, {
+            currentTime: duration,
+            duration: 1,
+            ease: "none",
+            onUpdate: () => {
+              const progress = heroVideo.currentTime / duration;
+              const active = moments.reduce((found, moment, index) =>
+                progress >= moment.at ? index : found, 0);
+              if (heroMoment.dataset.active !== String(active)) {
+                heroMoment.dataset.active = String(active);
+                setMoment(active);
+              }
+            },
+          }, 0);
+          film.to(".hero__content", { yPercent: -7, autoAlpha: 0.28, ease: "none" }, 0.72);
+          film.to(".hero__shade", { opacity: 0.82, ease: "none" }, 0.72);
+        };
+
+        if (heroVideo.readyState >= 1) {
+          buildHeroFilm();
+        } else {
+          heroVideo.addEventListener("loadedmetadata", buildHeroFilm, { once: true });
+        }
       }
 
       // Image reveal: a vertical aperture opens as the feature car enters view.
