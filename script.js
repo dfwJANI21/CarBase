@@ -154,84 +154,96 @@ if (gsapAvailable) {
         });
       });
 
-      // HERO FILM: let the browser play decoded frames normally; scrolling only controls visibility.
+      // HERO FILM: pin the opening scene and map scroll progress to decoded video frames.
       const hero = document.querySelector(".hero");
       const heroVideo = hero && hero.querySelector("[data-hero-video]");
       const heroMoment = hero && hero.querySelector(".hero__moment");
       const momentIndex = heroMoment && heroMoment.querySelector(".hero__moment-index");
       const momentTitle = heroMoment && heroMoment.querySelector(".hero__moment-title");
 
-      if (hero && heroVideo && heroMoment && momentIndex && momentTitle) {
+      if (hero && heroVideo && heroMoment && momentIndex && momentTitle && ScrollTrigger) {
         const moments = [
           { at: 0.04, title: "THE FIRST IMPRESSION" },
           { at: 0.31, title: "BUILT TO BREATHE" },
           { at: 0.59, title: "THE ROAD OPENS UP" },
           { at: 0.84, title: "PURE MOMENTUM" },
         ];
-        let activeMoment = -1;
-        let playbackRequested = false;
+        let activeMoment = 0;
+        let lastSeekAt = 0;
+        let queuedFrame = 0;
+        let pendingTime = 0;
 
         const setMoment = (index) => {
           if (index === activeMoment) return;
           activeMoment = index;
           gsap.to(heroMoment, {
-            autoAlpha: 0, y: 8, duration: 0.16, overwrite: true,
+            autoAlpha: 0, y: 8, duration: 0.14, overwrite: true,
             onComplete: () => {
               momentIndex.textContent = String(index + 1).padStart(2, "0") + " / 04";
               momentTitle.textContent = moments[index].title;
-              gsap.to(heroMoment, { autoAlpha: 1, y: 0, duration: 0.34, ease: "power3.out" });
+              gsap.to(heroMoment, { autoAlpha: 1, y: 0, duration: 0.3, ease: "power3.out" });
             },
           });
         };
 
-        const syncCaption = () => {
-          if (!Number.isFinite(heroVideo.duration) || heroVideo.duration <= 0) return;
-          const progress = heroVideo.currentTime / heroVideo.duration;
-          const index = moments.reduce((found, moment, i) => progress >= moment.at ? i : found, 0);
-          setMoment(index);
+        const queueVideoSeek = (time) => {
+          pendingTime = Math.max(0, Math.min(time, heroVideo.duration || 0));
+          if (queuedFrame) return;
+
+          const applySeek = (now) => {
+            if (now - lastSeekAt < 1000 / 12) {
+              queuedFrame = requestAnimationFrame(applySeek);
+              return;
+            }
+            if (Math.abs(heroVideo.currentTime - pendingTime) > 0.045) {
+              heroVideo.currentTime = pendingTime;
+            }
+            lastSeekAt = now;
+            queuedFrame = 0;
+          };
+          queuedFrame = requestAnimationFrame(applySeek);
+        };
+
+        const buildHeroFilm = () => {
+          if (!Number.isFinite(heroVideo.duration) || heroVideo.duration <= 0 || hero.dataset.filmReady === "true") return;
+          hero.dataset.filmReady = "true";
+          heroVideo.pause();
+          heroVideo.currentTime = 0;
+          hero.classList.add("has-film");
+
+          const filmProgress = { value: 0 };
+          gsap.to(filmProgress, {
+            value: 1,
+            duration: 1,
+            ease: "none",
+            onUpdate: () => {
+              const progress = filmProgress.value;
+              const active = moments.reduce((found, moment, index) =>
+                progress >= moment.at ? index : found, 0);
+              setMoment(active);
+              queueVideoSeek(progress * heroVideo.duration);
+            },
+            scrollTrigger: {
+              trigger: hero,
+              start: "top top",
+              end: "+=1800",
+              pin: true,
+              scrub: 0.45,
+              anticipatePin: 1,
+              invalidateOnRefresh: true,
+            },
+          });
+          ScrollTrigger.refresh();
         };
 
         heroVideo.pause();
         heroVideo.removeAttribute("autoplay");
-        heroVideo.preload = "metadata";
-        heroVideo.loop = true;
+        heroVideo.preload = "auto";
         heroVideo.muted = true;
         heroVideo.playsInline = true;
-        heroVideo.addEventListener("timeupdate", syncCaption);
-        heroVideo.addEventListener("seeked", syncCaption);
-        heroVideo.addEventListener("playing", () => hero.classList.add("has-film"));
-
-        const setPlayback = (shouldPlay) => {
-          playbackRequested = shouldPlay;
-          if (shouldPlay) {
-            const playRequest = heroVideo.play();
-            if (playRequest && typeof playRequest.catch === "function") {
-              playRequest.catch(() => {
-                hero.classList.remove("has-film");
-                playbackRequested = false;
-              });
-            }
-          } else {
-            heroVideo.pause();
-          }
-        };
-
-        if ("IntersectionObserver" in window) {
-          const heroObserver = new IntersectionObserver((entries) => {
-            const entry = entries[0];
-            setPlayback(Boolean(entry && entry.isIntersecting && entry.intersectionRatio >= 0.35));
-          }, { threshold: [0, 0.35, 0.6] });
-          heroObserver.observe(hero);
-        } else {
-          setPlayback(true);
-        }
-
-        document.addEventListener("visibilitychange", () => {
-          if (document.hidden) setPlayback(false);
-          else if (hero.getBoundingClientRect().bottom > 0 && hero.getBoundingClientRect().top < window.innerHeight) {
-            setPlayback(true);
-          }
-        });
+        heroVideo.addEventListener("loadeddata", buildHeroFilm, { once: true });
+        heroVideo.addEventListener("error", () => hero.classList.remove("has-film"));
+        if (heroVideo.readyState >= 2) buildHeroFilm();
       }
       // Image reveal: a vertical aperture opens as the feature car enters view.
       const featureFrame = document.querySelector(".machine__image-frame");
