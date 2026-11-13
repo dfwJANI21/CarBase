@@ -1,10 +1,9 @@
-// NORTHLINE — cinematic scroll and interaction system.
+// NORTHLINE — cinematic motion and interaction system.
 // All motion is optional: content stays visible without GSAP or when reduced motion is requested.
 
 const menuToggle = document.querySelector(".menu-toggle");
 const siteNav = document.querySelector(".site-nav");
-const siteHeader = document.querySelector(".site-header");
-const headerOffset = () => (siteHeader ? siteHeader.offsetHeight : 0);
+const headerOffset = () => 0;
 
 // Mobile navigation: open, close after navigation, and support Escape.
 if (menuToggle && siteNav) {
@@ -155,7 +154,7 @@ if (gsapAvailable) {
         });
       });
 
-      // HERO FILM: scroll scrubs the selected driving sequence; captions track the frame.
+      // HERO FILM: let the browser play decoded frames normally; scrolling only controls visibility.
       const hero = document.querySelector(".hero");
       const heroVideo = hero && hero.querySelector("[data-hero-video]");
       const heroMoment = hero && hero.querySelector(".hero__moment");
@@ -169,62 +168,71 @@ if (gsapAvailable) {
           { at: 0.59, title: "THE ROAD OPENS UP" },
           { at: 0.84, title: "PURE MOMENTUM" },
         ];
+        let activeMoment = -1;
+        let playbackRequested = false;
+
         const setMoment = (index) => {
-          const moment = moments[index];
+          if (index === activeMoment) return;
+          activeMoment = index;
           gsap.to(heroMoment, {
-            autoAlpha: 0, y: 10, duration: 0.18, overwrite: true,
+            autoAlpha: 0, y: 8, duration: 0.16, overwrite: true,
             onComplete: () => {
               momentIndex.textContent = String(index + 1).padStart(2, "0") + " / 04";
-              momentTitle.textContent = moment.title;
-              gsap.to(heroMoment, { autoAlpha: 1, y: 0, duration: 0.42, ease: "power3.out" });
+              momentTitle.textContent = moments[index].title;
+              gsap.to(heroMoment, { autoAlpha: 1, y: 0, duration: 0.34, ease: "power3.out" });
             },
           });
         };
 
-        const buildHeroFilm = () => {
+        const syncCaption = () => {
           if (!Number.isFinite(heroVideo.duration) || heroVideo.duration <= 0) return;
-          const duration = heroVideo.duration;
-          hero.classList.add("has-film");
-          heroVideo.pause();
-          heroVideo.currentTime = 0;
-
-          const film = gsap.timeline({
-            scrollTrigger: {
-              trigger: hero,
-              start: "top top",
-              end: "+=2200",
-              pin: true,
-              scrub: 0.65,
-              anticipatePin: 1,
-              invalidateOnRefresh: true,
-            },
-          });
-
-          film.to(heroVideo, {
-            currentTime: duration,
-            duration: 1,
-            ease: "none",
-            onUpdate: () => {
-              const progress = heroVideo.currentTime / duration;
-              const active = moments.reduce((found, moment, index) =>
-                progress >= moment.at ? index : found, 0);
-              if (heroMoment.dataset.active !== String(active)) {
-                heroMoment.dataset.active = String(active);
-                setMoment(active);
-              }
-            },
-          }, 0);
-          film.to(".hero__content", { yPercent: -7, autoAlpha: 0.28, ease: "none" }, 0.72);
-          film.to(".hero__shade", { opacity: 0.82, ease: "none" }, 0.72);
+          const progress = heroVideo.currentTime / heroVideo.duration;
+          const index = moments.reduce((found, moment, i) => progress >= moment.at ? i : found, 0);
+          setMoment(index);
         };
 
-        if (heroVideo.readyState >= 1) {
-          buildHeroFilm();
-        } else {
-          heroVideo.addEventListener("loadedmetadata", buildHeroFilm, { once: true });
-        }
-      }
+        heroVideo.pause();
+        heroVideo.removeAttribute("autoplay");
+        heroVideo.preload = "metadata";
+        heroVideo.loop = true;
+        heroVideo.muted = true;
+        heroVideo.playsInline = true;
+        heroVideo.addEventListener("timeupdate", syncCaption);
+        heroVideo.addEventListener("seeked", syncCaption);
+        heroVideo.addEventListener("playing", () => hero.classList.add("has-film"));
 
+        const setPlayback = (shouldPlay) => {
+          playbackRequested = shouldPlay;
+          if (shouldPlay) {
+            const playRequest = heroVideo.play();
+            if (playRequest && typeof playRequest.catch === "function") {
+              playRequest.catch(() => {
+                hero.classList.remove("has-film");
+                playbackRequested = false;
+              });
+            }
+          } else {
+            heroVideo.pause();
+          }
+        };
+
+        if ("IntersectionObserver" in window) {
+          const heroObserver = new IntersectionObserver((entries) => {
+            const entry = entries[0];
+            setPlayback(Boolean(entry && entry.isIntersecting && entry.intersectionRatio >= 0.35));
+          }, { threshold: [0, 0.35, 0.6] });
+          heroObserver.observe(hero);
+        } else {
+          setPlayback(true);
+        }
+
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden) setPlayback(false);
+          else if (hero.getBoundingClientRect().bottom > 0 && hero.getBoundingClientRect().top < window.innerHeight) {
+            setPlayback(true);
+          }
+        });
+      }
       // Image reveal: a vertical aperture opens as the feature car enters view.
       const featureFrame = document.querySelector(".machine__image-frame");
       const featureImage = featureFrame && featureFrame.querySelector("img");
