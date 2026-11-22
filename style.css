@@ -517,3 +517,83 @@ html.lenis.lenis-smooth { scroll-behavior: auto !important; }
   .machine-card__image img { will-change: auto; }
   .lineup .machine-card { transform: none !important; }
 }
+
+/* ARCHIVE FIT — keep its heading, filters, cards and footer in one viewport. */
+@media (min-width: 821px) {
+  .lineup.section-pad {
+    display: grid;
+    width: 100%;
+    height: 100svh;
+    min-height: 100svh;
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    gap: 0;
+    overflow: hidden;
+    padding: clamp(1.25rem, 3.5vh, 2.5rem) var(--page-pad) clamp(.85rem, 1.8vh, 1.35rem);
+  }
+
+  .lineup__heading {
+    align-items: flex-end;
+    gap: 2rem;
+  }
+
+  .lineup__heading .display-heading {
+    margin: .65rem 0 0;
+    font-size: clamp(3.5rem, 5.2vw, 5.8rem);
+    line-height: .78;
+  }
+
+  .lineup__heading > p {
+    max-width: 19rem;
+    margin: 0 0 .35rem;
+    font-size: clamp(.78rem, .9vw, .88rem);
+  }
+
+  .lineup__filters {
+    gap: .4rem;
+    margin: 1.2rem 0 .85rem;
+  }
+
+  .filter-button { padding: .58rem .82rem; }
+
+  .lineup__viewport {
+    min-height: 0;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+  }
+
+  .lineup .machine-grid {
+    height: 100%;
+    align-items: stretch;
+    gap: clamp(1rem, 2.1vw, 2rem);
+  }
+
+  .lineup .machine-card {
+    display: flex;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .lineup .machine-card__link {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .lineup .machine-card__image,
+  .lineup .machine-card .machine-card__image {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    aspect-ratio: auto;
+  }
+
+  .lineup .machine-card__meta { padding-top: .7rem; }
+
+  .lineup__note {
+    margin: .75rem 0 0;
+    padding-top: .6rem;
+    font-size: .46rem;
+  }
+}

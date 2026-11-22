@@ -194,11 +194,12 @@ if (gsapAvailable) {
 
       const motionQueries = gsap.matchMedia();
 
-      // Horizontal archive: one deliberate pinned sequence instead of three static cards.
+      // Horizontal archive: pin the complete viewport-height section so its title and controls stay visible.
       motionQueries.add("(min-width: 821px)", () => {
-        const viewport = document.querySelector(".lineup__viewport");
+        const section = document.querySelector(".lineup");
+        const viewport = section && section.querySelector(".lineup__viewport");
         const track = viewport && viewport.querySelector(".machine-grid");
-        if (!viewport || !track) return;
+        if (!section || !viewport || !track) return;
 
         const getDistance = () => Math.max(0, track.scrollWidth - viewport.clientWidth);
         if (getDistance() < 16) return;
@@ -207,9 +208,9 @@ if (gsapAvailable) {
           x: () => -getDistance(),
           ease: "none",
           scrollTrigger: {
-            trigger: viewport,
-            pin: viewport,
-            start: () => "top top+=" + (headerOffset() + 22),
+            trigger: section,
+            pin: section,
+            start: "top top",
             end: () => "+=" + getDistance(),
             scrub: 1.05,
             anticipatePin: 1,
@@ -217,7 +218,6 @@ if (gsapAvailable) {
           },
         });
       });
-
       // Stagger the archive cards as the gallery enters; the pinned track then carries them across.
       gsap.from(".machine-card", {
         y: 48,
