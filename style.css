@@ -85,55 +85,286 @@ img { display: block; max-width: 100%; }
 .machine__visual figcaption a:hover { color: var(--red); }
 .machine__vertical { position: absolute; top: 8%; right: -.65rem; color: #656c65; font-size: .48rem; font-weight: 700; letter-spacing: .16em; writing-mode: vertical-rl; }
 
-/* PINNED SCROLL STORY */
-.drive-story { position: relative; min-height: 100svh; background: var(--night); color: var(--paper); }
+/* ENGINEERING STORY — one deliberate editorial composition. */
+.drive-story {
+  position: relative;
+  min-height: 100svh;
+  overflow: hidden;
+  background: var(--night);
+  color: var(--paper);
+}
 .drive-story__pin {
-    min-height: 100svh;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: clamp(1.5rem, 3vw, 2.75rem) var(--page-pad) 1rem;
+  display: grid;
+  min-height: 100svh;
+  grid-template-rows: auto minmax(28rem, 1fr) auto;
+  gap: clamp(1.4rem, 2.7vh, 2.2rem);
+  padding: clamp(1.6rem, 3vw, 3rem) var(--page-pad) clamp(1.2rem, 2vw, 1.8rem);
 }
-.drive-story__heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; }
-.display-heading--light { margin-bottom: 0; font-size: clamp(3.5rem, 6.3vw, 6.7rem); }
-.display-heading--light em { color: var(--acid); }
-.drive-story__hint { display: flex; align-items: center; gap: .7rem; margin: 0 0 .3rem; color: var(--muted); font-size: .53rem; font-weight: 700; letter-spacing: .13em; }
-.hint-dot { width: .45rem; height: .45rem; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 .3rem rgba(216, 74, 53, .12); }
-.drive-story__stage { display: grid; grid-template-columns: 1.15fr .85fr; align-items: center; gap: clamp(2rem, 6vw, 6rem); margin: 2rem 0; min-height: 0;
-margin: 0;}
-.drive-story__visual { position: relative; display: grid; gap: 1rem; overflow: visible; background: transparent; }
-.story-shot { position: relative; aspect-ratio: 1.55; min-height: 0; margin: 0; overflow: hidden; background: #252b28; }
-.story-shot img { width: 100%; height: 100%; min-height: 0; object-fit: cover; }
-.story-shot figcaption { position: absolute; right: .8rem; bottom: .8rem; left: .8rem; display: flex; align-items: center; justify-content: space-between; gap: .7rem; padding: .5rem .65rem; background: rgba(16, 18, 17, .82); color: white; font-size: .5rem; font-weight: 700; letter-spacing: .1em; }
-.story-shot figcaption a { color: rgba(255, 255, 255, .76); text-align: right; text-decoration: underline; text-underline-offset: 3px; }
+.drive-story__heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+  padding-bottom: clamp(1.1rem, 2vw, 1.6rem);
+  border-bottom: 1px solid var(--line-dark);
+}
+.drive-story__heading > div { min-width: 0; }
+.drive-story__heading .eyebrow { margin-bottom: .8rem; }
+.display-heading--light {
+  max-width: 13ch;
+  margin: 0;
+  font: 800 clamp(3.5rem, 5.7vw, 7rem)/.8 var(--display);
+  letter-spacing: -.045em;
+}
+.display-heading--light em { color: var(--acid); font-style: normal; }
+.drive-story__hint {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: .8rem;
+  margin: 0 0 .35rem;
+  color: var(--muted);
+  font-size: .55rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  white-space: nowrap;
+}
+.hint-dot {
+  width: .48rem;
+  height: .48rem;
+  flex: 0 0 .48rem;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 0 .28rem rgba(216, 74, 53, .12);
+}
+.drive-story__stage {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1.5fr) minmax(19rem, .78fr);
+  align-items: stretch;
+  gap: clamp(2rem, 4.5vw, 5.5rem);
+  margin: 0;
+}
+.drive-story__visual {
+  position: relative;
+  min-width: 0;
+  min-height: 28rem;
+  overflow: hidden;
+  background: #252b28;
+}
+.story-shot {
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 1.65;
+  margin: 0;
+  overflow: hidden;
+  background: #252b28;
+}
+.story-shot img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+  object-position: center 52%;
+}
+.story-shot figcaption {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .8rem;
+  padding: 1rem 1.1rem;
+  background: linear-gradient(0deg, rgba(8, 10, 9, .88), rgba(8, 10, 9, .08));
+  color: rgba(255, 255, 255, .9);
+  font-size: .52rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+}
+.story-shot figcaption a {
+  color: rgba(255, 255, 255, .68);
+  text-align: right;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .story-shot figcaption a:hover { color: var(--acid); }
-.drive-story__steps { display: grid; gap: 1.5rem; }
-.story-step { padding: 0 0 1.2rem; border-bottom: 1px solid var(--line-dark); }
-.story-step__number { color: var(--red); font-size: .57rem; font-weight: 700; letter-spacing: .15em; }
-.story-step h3 { margin: .65rem 0 .5rem; font: 800 clamp(2.25rem, 4vw, 4.1rem)/.86 var(--display); letter-spacing: -.025em; }
-.story-step p { max-width: 25rem; margin: 0; color: #a8aea7; font-size: .82rem; line-height: 1.6; }
-.drive-story__footer { display: grid; grid-template-columns: 1fr minmax(5rem, 18rem) 1fr; align-items: center; gap: 1.2rem; color: var(--muted); font-size: .49rem; font-weight: 700; letter-spacing: .13em; }
-.drive-story__footer > span:last-child { text-align: right; }
-.story-progress { height: 2px; overflow: hidden; background: rgba(233, 231, 223, .2); }
-.story-progress__fill { display: block; width: 100%; height: 100%; background: var(--red); transform: scaleX(0); transform-origin: left; }
 
-/* JS PIN MODE — without GSAP, all three steps remain readable in normal flow. */
-.drive-story.is-enhanced .drive-story__pin {
-    height: calc(100svh - 5.6rem);
-    min-height: 0;
-
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr) auto;
-    gap: 1rem;
+.drive-story__steps {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  min-height: 28rem;
+  align-items: stretch;
+  border-left: 1px solid var(--line-dark);
+  padding-left: clamp(1.7rem, 3vw, 3.2rem);
 }
-.drive-story.is-enhanced .drive-story__visual { display: block; min-height: 0; aspect-ratio: 1.38; overflow: hidden; background: #252b28; }
-.drive-story.is-enhanced .story-shot { position: absolute; inset: 0; aspect-ratio: auto; margin: 0; opacity: 0; }
+.story-step {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: 1.2rem 0;
+  border-bottom: 1px solid var(--line-dark);
+}
+.story-step:last-child { border-bottom: 0; }
+.story-step__number {
+  color: var(--red);
+  font-size: .58rem;
+  font-weight: 800;
+  letter-spacing: .18em;
+}
+.story-step h3 {
+  margin: 1rem 0 .9rem;
+  font: 800 clamp(2.7rem, 4.25vw, 4.9rem)/.84 var(--display);
+  letter-spacing: -.035em;
+}
+.story-step p {
+  max-width: 27rem;
+  margin: 0;
+  color: #a8aea7;
+  font-size: clamp(.86rem, .95vw, 1rem);
+  line-height: 1.72;
+}
+
+/* The desktop scroll sequence layers one image and one matching story at a time. */
+.drive-story.is-enhanced .drive-story__pin {
+  height: 100svh;
+  min-height: 680px;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+}
+.drive-story.is-enhanced .drive-story__visual {
+  height: 100%;
+  min-height: 0;
+}
+.drive-story.is-enhanced .story-shot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  opacity: 0;
+}
 .drive-story.is-enhanced .story-shot:first-child { opacity: 1; }
-.drive-story.is-enhanced .story-shot img { min-height: 0; }
-.drive-story.is-enhanced .drive-story__steps { position: relative; min-height: 19rem; display: block; }
-.drive-story.is-enhanced .story-step { position: absolute; inset: 0; opacity: 0; border: 0; }
+.drive-story.is-enhanced .drive-story__steps {
+  display: block;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  border-left: 1px solid var(--line-dark);
+}
+.drive-story.is-enhanced .story-step {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  height: 100%;
+  justify-content: center;
+  padding: 1rem 0 1rem clamp(1.7rem, 3vw, 3.2rem);
+  border: 0;
+  opacity: 0;
+}
 .drive-story.is-enhanced .story-step:first-child { opacity: 1; }
 
+.drive-story__footer {
+  display: grid;
+  grid-template-columns: 1fr minmax(5rem, 18rem) 1fr;
+  align-items: center;
+  gap: 1.2rem;
+  color: var(--muted);
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+}
+.drive-story__footer > span:last-child { text-align: right; }
+.story-progress {
+  height: 2px;
+  overflow: hidden;
+  background: rgba(233, 231, 223, .2);
+}
+.story-progress__fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--red);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+/* Short desktop viewports keep the title and image comfortably in frame. */
+@media (min-width: 821px) and (max-height: 760px) {
+  .drive-story__pin { gap: 1rem; padding-top: 1.2rem; padding-bottom: 1rem; }
+  .display-heading--light { font-size: clamp(3.1rem, 4.7vw, 5.2rem); }
+  .drive-story__stage { grid-template-columns: minmax(0, 1.35fr) minmax(18rem, .8fr); gap: 2.2rem; }
+  .drive-story__visual, .drive-story__steps { min-height: 0; }
+  .story-step h3 { font-size: clamp(2.4rem, 3.5vw, 4rem); }
+}
+
+/* Tablet and mobile: no pinning, no stacked absolute panels, all three stories flow naturally. */
+@media (max-width: 820px) {
+  .drive-story__pin {
+    display: block;
+    min-height: 0;
+    padding: clamp(4.5rem, 9vw, 6rem) var(--page-pad) 2.2rem;
+  }
+  .drive-story__heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 1.4rem;
+    padding-bottom: 1.5rem;
+  }
+  .drive-story__heading .eyebrow { margin-bottom: .75rem; }
+  .display-heading--light { font-size: clamp(3.4rem, 10vw, 5.6rem); }
+  .drive-story__hint { margin: 0; }
+  .drive-story__stage { grid-template-columns: 1fr; gap: 2.2rem; }
+  .drive-story__visual {
+    display: grid;
+    min-height: 0;
+    gap: .9rem;
+    overflow: visible;
+    background: transparent;
+  }
+  .story-shot {
+    position: relative;
+    aspect-ratio: 1.65;
+    opacity: 1;
+  }
+  .drive-story__steps {
+    display: grid;
+    min-height: 0;
+    gap: 0;
+    padding: 0;
+    border: 0;
+  }
+  .story-step {
+    position: relative;
+    min-height: 15rem;
+    padding: 1.6rem 0;
+    border-bottom: 1px solid var(--line-dark);
+    opacity: 1;
+  }
+  .story-step h3 { font-size: clamp(2.7rem, 8vw, 4.1rem); }
+  .story-step p { max-width: 38rem; }
+  .drive-story__footer { margin-top: 2rem; }
+}
+
+@media (max-width: 600px) {
+  .drive-story__pin { padding-top: 4.5rem; }
+  .display-heading--light { font-size: clamp(3.25rem, 12vw, 4.8rem); }
+  .drive-story__stage { gap: 1.8rem; }
+  .story-shot { aspect-ratio: 1.2; }
+  .story-shot figcaption { flex-wrap: wrap; padding: .8rem; font-size: .46rem; }
+  .story-step { min-height: 13.5rem; }
+  .story-step h3 { font-size: clamp(2.5rem, 10vw, 3.4rem); }
+  .drive-story__footer {
+    grid-template-columns: 1fr auto;
+    gap: .8rem;
+    font-size: .43rem;
+  }
+  .story-progress { grid-column: 1 / -1; grid-row: 2; }
+}
 /* LINE-UP */
 .lineup { background: var(--paper-bright); }
 .lineup__heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; }
@@ -189,7 +420,6 @@ margin: 0;}
   .site-nav { gap: 1.1rem; }
   .nav-cta { padding: .5rem 0; }
   .machine { gap: 3rem; }
-  .drive-story__stage { gap: 2.5rem; }
   .machine-grid { gap: .75rem; }
 }
 @media (max-width: 820px) {
@@ -205,16 +435,6 @@ margin: 0;}
   .machine { grid-template-columns: 1fr; gap: 2.5rem; }
   .machine__intro { max-width: 45rem; }
   .machine__visual { width: min(100%, 43rem); justify-self: end; }
-  .drive-story__pin { justify-content: center; gap: 2rem; padding-top: 4rem; padding-bottom: 2rem; }
-  .drive-story__heading { align-items: flex-start; flex-direction: column; gap: 1rem; }
-  .drive-story__stage { grid-template-columns: 1fr; gap: 1.5rem; }
-  .drive-story__visual { display: grid; aspect-ratio: auto; overflow: visible; }
-  .story-shot { aspect-ratio: 1.7; }
-  .drive-story__steps { grid-template-columns: 1fr; gap: 1rem; }
-  .story-step { padding-bottom: .8rem; }
-  .story-step h3 { font-size: 2.3rem; }
-  .story-step p { font-size: .78rem; }
-  .drive-story__footer { margin-top: auto; }
   .lineup__heading { align-items: flex-start; flex-direction: column; }
   .lineup__heading > p { max-width: 32rem; }
 }
@@ -237,17 +457,7 @@ margin: 0;}
   .machine__copy p { font-size: .88rem; }
   .machine__visual { padding-right: .4rem; }
   .machine__vertical { right: -.15rem; }
-  .drive-story__pin { min-height: auto; padding: 4.5rem var(--page-pad) 1.5rem; }
-  .drive-story__heading { gap: 1rem; }
   .display-heading--light { font-size: clamp(3.3rem, 12vw, 4.8rem); }
-  .drive-story__stage { margin: 1.5rem 0; }
-  .drive-story__visual { display: grid; aspect-ratio: auto; overflow: visible; }
-  .story-shot { aspect-ratio: 1.18; }
-  .drive-story.is-enhanced .drive-story__steps { min-height: 17rem; }
-  .story-step h3 { font-size: 2.1rem; }
-  .drive-story__footer { grid-template-columns: 1fr auto; gap: .8rem; font-size: .43rem; }
-  .story-progress { grid-column: 1 / -1; grid-row: 2; }
-  .drive-story__footer > span:last-child { text-align: right; }
   .lineup__filters { gap: .35rem; margin-top: 2rem; }
   .filter-button { padding: .65rem .7rem; font-size: .5rem; }
   .machine-grid { grid-template-columns: 1fr; gap: 2.3rem; }
@@ -267,12 +477,7 @@ margin: 0;}
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 @media (min-width: 821px) and (max-height: 850px) {
-  .drive-story__pin { padding-top: 3rem; padding-bottom: 1rem; }
   .display-heading--light { margin-top: 1rem; font-size: clamp(3rem, 5.2vw, 5rem); }
-  .drive-story__stage { grid-template-columns: 1.05fr .95fr; gap: 3rem; margin: 1rem 0; }
-  .drive-story.is-enhanced .drive-story__visual { aspect-ratio: 1.38; }
-  .drive-story__steps { gap: .7rem; }
-  .story-step h3 { font-size: clamp(2rem, 3.2vw, 3rem); }
 }
 
 
@@ -378,56 +583,6 @@ html.lenis.lenis-smooth { scroll-behavior: auto !important; }
 }
 
 
-/* ENGINEERING STORY — use the full canvas instead of clustering at the left. */
-@media (min-width: 821px) {
-  .drive-story__stage {
-    width: 100%;
-    height: 100%;
-    min-width: 0;
-    min-height: 0;
-    grid-template-columns: minmax(0, 1.7fr) minmax(0, .9fr);
-    align-items: center;
-    gap: clamp(2.5rem, 6vw, 7rem);
-    margin: 0;
-  }
-
-  .drive-story__visual {
-    width: 100%;
-    min-width: 0;
-    aspect-ratio: 1.8;
-  }
-
-  .drive-story__steps {
-    width: 100%;
-    min-width: 0;
-    justify-self: stretch;
-  }
-
-  .drive-story.is-enhanced .drive-story__visual {
-    width: 100%;
-    height: 100%;
-    min-width: 0;
-    min-height: 0;
-    aspect-ratio: auto;
-  }
-
-  .drive-story.is-enhanced .drive-story__steps {
-    width: 100%;
-    height: 100%;
-    min-width: 0;
-    min-height: 0;
-  }
-
-  .drive-story.is-enhanced .story-step {
-    width: 100%;
-  }
-
-  .story-step p {
-    max-width: 32rem;
-  }
-}
-
-
 /* HERO FILM / PLAYBACK CAPTIONS */
 .hero__video {
   position: absolute;
@@ -481,126 +636,4 @@ html.lenis.lenis-smooth { scroll-behavior: auto !important; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hero__moment { display: none; }
-}
-
-/* STORY LAYOUT FIX — explicit sizing prevents the pinned scene collapsing. */
-@media (min-width: 821px) {
-  .drive-story { min-height: 100svh; }
-  .drive-story.is-enhanced .drive-story__pin {
-    display: grid;
-    width: 100%;
-    height: 100svh;
-    min-height: 680px;
-    grid-template-rows: auto minmax(0, 1fr) auto;
-    gap: clamp(1rem, 2vh, 1.6rem);
-    padding: clamp(1.4rem, 2.6vh, 2.2rem) var(--page-pad) 1.1rem;
-    overflow: hidden;
-  }
-  .drive-story__heading {
-    width: 100%;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 2rem;
-  }
-  .drive-story__heading .display-heading--light {
-    max-width: 15ch;
-    margin: .8rem 0 0;
-    font-size: clamp(3.6rem, 5.2vw, 5.8rem);
-    line-height: .82;
-  }
-  .drive-story__hint { flex: 0 0 auto; margin-bottom: .5rem; }
-  .drive-story.is-enhanced .drive-story__stage {
-    display: grid;
-    width: 100%;
-    height: 100%;
-    min-width: 0;
-    min-height: 0;
-    grid-template-columns: minmax(0, 1.55fr) minmax(19rem, .72fr);
-    align-items: stretch;
-    gap: clamp(2rem, 4.5vw, 5rem);
-    margin: 0;
-  }
-  .drive-story.is-enhanced .drive-story__visual {
-    position: relative;
-    display: block;
-    width: 100%;
-    height: 100%;
-    min-width: 0;
-    min-height: 0;
-    aspect-ratio: auto;
-    overflow: hidden;
-  }
-  .drive-story.is-enhanced .story-shot {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    min-height: 0;
-    aspect-ratio: auto;
-    margin: 0;
-    overflow: hidden;
-  }
-  .drive-story.is-enhanced .story-shot img {
-    width: 100%;
-    height: 100%;
-    min-height: 0;
-    object-fit: cover;
-    object-position: center;
-  }
-  .drive-story.is-enhanced .drive-story__steps {
-    position: relative;
-    display: block;
-    width: 100%;
-    height: 100%;
-    min-width: 0;
-    min-height: 0;
-    overflow: hidden;
-  }
-  .drive-story.is-enhanced .story-step {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    width: 100%;
-    height: 100%;
-    flex-direction: column;
-    justify-content: center;
-    padding: 0;
-    border: 0;
-  }
-  .drive-story.is-enhanced .story-step h3 {
-    margin: .9rem 0 .8rem;
-    font-size: clamp(2.7rem, 4.1vw, 4.7rem);
-    line-height: .86;
-  }
-  .drive-story.is-enhanced .story-step p {
-    max-width: 29rem;
-    font-size: clamp(.88rem, 1vw, 1rem);
-    line-height: 1.7;
-  }
-  .drive-story__footer { margin-top: 0; }
-}
-@media (min-width: 821px) and (max-height: 760px) {
-  .drive-story.is-enhanced .drive-story__pin { min-height: 600px; padding-top: 1.2rem; }
-  .drive-story__heading .display-heading--light { font-size: clamp(3rem, 4.5vw, 4.6rem); }
-  .drive-story.is-enhanced .story-step h3 { font-size: clamp(2.3rem, 3.4vw, 3.7rem); }
-}
-/* Keep text readable when the chapter is not pinned. */
-@media (max-width: 820px) {
-  .drive-story__heading .display-heading--light { font-size: clamp(3.2rem, 10vw, 5rem); }
-  .drive-story__visual { width: 100%; }
-  .story-shot img { width: 100%; object-fit: cover; }
-}
-/* Engineering chapter final sizing refinement. */
-@media (min-width: 821px) {
-  .drive-story__heading .display-heading--light {
-    width: auto;
-    max-width: 13ch;
-    font-size: clamp(3.2rem, 5vw, 5.5rem);
-    line-height: .82;
-    overflow-wrap: normal;
-  }
-  .drive-story.is-enhanced .drive-story__stage {
-    grid-template-columns: minmax(0, 1.45fr) minmax(20rem, .8fr);
-    gap: clamp(2rem, 4vw, 4.5rem);
-  }
 }
