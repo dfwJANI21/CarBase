@@ -154,98 +154,6 @@ if (gsapAvailable) {
         });
       });
 
-      // HERO FILM: pin the opening scene and map scroll progress to decoded video frames.
-      const hero = document.querySelector(".hero");
-      const heroVideo = hero && hero.querySelector("[data-hero-video]");
-      const heroMoment = hero && hero.querySelector(".hero__moment");
-      const momentIndex = heroMoment && heroMoment.querySelector(".hero__moment-index");
-      const momentTitle = heroMoment && heroMoment.querySelector(".hero__moment-title");
-
-      if (hero && heroVideo && heroMoment && momentIndex && momentTitle && ScrollTrigger) {
-        const moments = [
-          { at: 0.04, title: "THE FIRST IMPRESSION" },
-          { at: 0.31, title: "BUILT TO BREATHE" },
-          { at: 0.59, title: "THE ROAD OPENS UP" },
-          { at: 0.84, title: "PURE MOMENTUM" },
-        ];
-        let activeMoment = 0;
-        let lastSeekAt = 0;
-        let queuedFrame = 0;
-        let pendingTime = 0;
-
-        const setMoment = (index) => {
-          if (index === activeMoment) return;
-          activeMoment = index;
-          gsap.to(heroMoment, {
-            autoAlpha: 0, y: 8, duration: 0.14, overwrite: true,
-            onComplete: () => {
-              momentIndex.textContent = String(index + 1).padStart(2, "0") + " / 04";
-              momentTitle.textContent = moments[index].title;
-              gsap.to(heroMoment, { autoAlpha: 1, y: 0, duration: 0.3, ease: "power3.out" });
-            },
-          });
-        };
-
-        const queueVideoSeek = (time) => {
-          pendingTime = Math.max(0, Math.min(time, heroVideo.duration || 0));
-          if (queuedFrame) return;
-
-          const applySeek = (now) => {
-            if (now - lastSeekAt < 1000 / 24) {
-              queuedFrame = requestAnimationFrame(applySeek);
-              return;
-            }
-            if (Math.abs(heroVideo.currentTime - pendingTime) > 0.02) {
-              heroVideo.currentTime = pendingTime;
-            }
-            lastSeekAt = now;
-            queuedFrame = 0;
-          };
-          queuedFrame = requestAnimationFrame(applySeek);
-        };
-
-        const buildHeroFilm = () => {
-          if (!Number.isFinite(heroVideo.duration) || heroVideo.duration <= 0 || hero.dataset.filmReady === "true") return;
-          hero.dataset.filmReady = "true";
-          heroVideo.pause();
-          heroVideo.currentTime = 0;
-          hero.classList.add("has-film");
-
-          const filmProgress = { value: 0 };
-          gsap.to(filmProgress, {
-            value: 1,
-            duration: 1,
-            ease: "none",
-            onUpdate: () => {
-              const progress = filmProgress.value;
-              const active = moments.reduce((found, moment, index) =>
-                progress >= moment.at ? index : found, 0);
-              setMoment(active);
-              queueVideoSeek(progress * heroVideo.duration);
-            },
-            scrollTrigger: {
-              trigger: hero,
-              start: "top top",
-              end: "+=1800",
-              pin: true,
-              scrub: 0.45,
-              anticipatePin: 1,
-              invalidateOnRefresh: true,
-            },
-          });
-          ScrollTrigger.refresh();
-        };
-
-        heroVideo.pause();
-        heroVideo.removeAttribute("autoplay");
-        heroVideo.preload = "auto";
-        heroVideo.muted = true;
-        heroVideo.playsInline = true;
-        heroVideo.addEventListener("loadeddata", buildHeroFilm, { once: true });
-        heroVideo.addEventListener("error", () => hero.classList.remove("has-film"));
-        if (heroVideo.readyState >= 2) buildHeroFilm();
-        else heroVideo.load();
-      }
       // Image reveal: a vertical aperture opens as the feature car enters view.
       const featureFrame = document.querySelector(".machine__image-frame");
       const featureImage = featureFrame && featureFrame.querySelector("img");
@@ -286,44 +194,6 @@ if (gsapAvailable) {
 
       const motionQueries = gsap.matchMedia();
 
-      // Pinned engineering chapter: the image and its matching text move as one story.
-      motionQueries.add("(min-width: 821px)", () => {
-        const story = document.querySelector(".drive-story");
-        const shots = gsap.utils.toArray(".story-shot");
-        const steps = gsap.utils.toArray(".story-step");
-
-        if (story && shots.length === 3 && steps.length === 3) {
-          story.classList.add("is-enhanced");
-          gsap.set(shots.slice(1), { autoAlpha: 0, scale: 1.08 });
-          gsap.set(steps.slice(1), { autoAlpha: 0, y: 28 });
-
-          const storyTimeline = gsap.timeline({
-            scrollTrigger: {
-              trigger: story,
-              pin: story.querySelector(".drive-story__pin"),
-              start: () => "top top+=" + headerOffset(),
-              end: "+=1900",
-              scrub: 1,
-              anticipatePin: 1,
-              invalidateOnRefresh: true,
-            },
-          });
-
-          storyTimeline.to(".story-progress__fill", { scaleX: 1, duration: 3, ease: "none" }, 0);
-
-          for (let index = 0; index < 2; index += 1) {
-            const position = index + 0.9;
-            storyTimeline
-              .to(shots[index], { autoAlpha: 0, scale: 1.035, duration: 0.72 }, position)
-              .to(shots[index + 1], { autoAlpha: 1, scale: 1, duration: 0.72 }, position)
-              .to(steps[index], { autoAlpha: 0, y: -24, duration: 0.46 }, position)
-              .to(steps[index + 1], { autoAlpha: 1, y: 0, duration: 0.46 }, position);
-          }
-
-          return () => story.classList.remove("is-enhanced");
-        }
-      });
-
       // Horizontal archive: one deliberate pinned sequence instead of three static cards.
       motionQueries.add("(min-width: 821px)", () => {
         const viewport = document.querySelector(".lineup__viewport");
@@ -344,34 +214,6 @@ if (gsapAvailable) {
             scrub: 1.05,
             anticipatePin: 1,
             invalidateOnRefresh: true,
-          },
-        });
-      });
-
-      // On touch layouts, the chapter stays in normal flow and each frame enters softly.
-      motionQueries.add("(max-width: 820px)", () => {
-        gsap.from(".story-shot", {
-          y: 28,
-          autoAlpha: 0,
-          duration: 0.75,
-          stagger: 0.14,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: ".drive-story__visual",
-            start: "top 86%",
-            once: true,
-          },
-        });
-        gsap.from(".story-step", {
-          y: 24,
-          autoAlpha: 0,
-          duration: 0.7,
-          stagger: 0.13,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: ".drive-story__steps",
-            start: "top 88%",
-            once: true,
           },
         });
       });
