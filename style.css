@@ -300,8 +300,9 @@ img { display: block; max-width: 100%; }
 }
 /* LINE-UP */
 .lineup { background: var(--paper-bright); }
-.lineup__heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; }
+.lineup__heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; }
 .lineup__heading .display-heading { margin-bottom: 0; }
+.lineup__heading .eyebrow .eyebrow--dark { margin-top: 0; }
 .lineup__heading > p { max-width: 20rem; margin: 0 0 .6rem; color: #626861; font-size: .9rem; line-height: 1.65; }
 .lineup__filters { display: flex; flex-wrap: wrap; gap: .5rem; margin: 3rem 0 1.4rem; }
 .filter-button { display: inline-flex; align-items: center; gap: .65rem; padding: .7rem .95rem; border: 1px solid rgba(16, 18, 17, .35); background: transparent; cursor: pointer; font-size: .57rem; font-weight: 700; letter-spacing: .1em; transition: background .2s, color .2s, border-color .2s; }
