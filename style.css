@@ -456,7 +456,8 @@ html.lenis.lenis-smooth { scroll-behavior: auto !important; }
     transform-style: preserve-3d;
     will-change: transform;
   }
-  .lineup .machine-card__image {
+  .lineup .machine-card__image,
+  .lineup .machine-card .machine-card__image {
     aspect-ratio: 1.58;
     overflow: hidden;
   }
@@ -497,7 +498,8 @@ html.lenis.lenis-smooth { scroll-behavior: auto !important; }
 }
 @media (min-width: 821px) and (max-height: 760px) {
   .lineup .machine-card { flex-basis: min(55vw, 42rem); width: min(55vw, 42rem); }
-  .lineup .machine-card__image { aspect-ratio: 1.72; }
+  .lineup .machine-card__image,
+  .lineup .machine-card .machine-card__image { aspect-ratio: 1.72; }
 }
 
 /* Crisp pointer feedback without replacing the user's cursor. */
