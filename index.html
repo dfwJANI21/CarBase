@@ -3,35 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Northline</title>
+  <title>Cloud Shader Demo</title>
   <link rel="stylesheet" href="style.css">
-  <script src="cloud-shader.js" defer></script>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
+  <!-- Full‑screen canvas for the cloud shader -->
+  <canvas class="clouds" data-cloud-shader aria-hidden="true"></canvas>
 
-  <header class="header">
-    <a class="brand" href="#top" aria-label="Northline home">
-      <span class="brand-mark" aria-hidden="true">N</span>
-      <span class="brand-word">NORTHLINE<small>MOTORING / EST. MMXXVI</small></span>
-    </a>
-  </header>
-
-  <main id="main">
-    <section class="hero" id="top" aria-label="Northline automotive design">
-      <canvas class="clouds" data-cloud-shader aria-hidden="true"></canvas>
-      <div class="content">
-        <p class="eyebrow"><span class="line"></span> INDEPENDENT AUTOMOTIVE DESIGN / 2026</p>
-        <h1 class="title"><span>NORTH</span><span>LINE<span class="period">.</span></span></h1>
-        <div class="bottom">
-          <p>Built around the drive. A study in form, motion and the connection between driver and machine.</p>
-          <a class="discover" href="#machine" aria-label="Discover the Northline concept"><span>DISCOVER</span><span aria-hidden="true">↘</span></a>
-        </div>
-        <div class="index"><span>01 / 05</span><span>FORM FOLLOWS FEELING</span></div>
-        <div class="credit">A STUDY IN MOTION / NORTHLINE</div>
-        <div class="scroll" aria-hidden="true"><span></span> SCROLL TO EXPLORE</div>
-      </div>
-    </section>
-  </main>
+  <!-- Load the shader script (deferred) -->
+  <script src="cloud-shader.js" defer></script>
 </body>
 </html>
