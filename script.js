@@ -107,7 +107,7 @@ if (gsapAvailable) {
     // HERO: layered entrance, then a slow camera drift as the user leaves the opening scene.
     const heroTimeline = gsap.timeline({ defaults: { ease: "power3.out" } });
     heroTimeline
-      .from(".hero__image", { scale: 1.18, duration: 2.1, ease: "power2.out" })
+      .from(".hero__clouds", { scale: 1.08, duration: 2.1, ease: "power2.out" })
       .from(".hero__eyebrow", { y: 22, autoAlpha: 0, duration: 0.6 }, "-=1.25")
       .from(".hero__title > span", {
         yPercent: 120,
