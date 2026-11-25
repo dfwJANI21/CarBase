@@ -1,22 +1,4 @@
-# NORTHLINE — Automotive Motion Concept
-
-An original automotive editorial website built with semantic HTML, CSS and vanilla JavaScript. GSAP, ScrollTrigger and Lenis power the cinematic hero, synchronized smooth scrolling, image reveals, pinned engineering chapter, horizontal archive, parallax and micro-interactions.
-
-This is a fictional design concept, not a vehicle manufacturer, dealership or product catalogue. It is not affiliated with Porsche, Lamborghini, Nissan or any other manufacturer.
-
-## Run locally
-
-1. Clone or download the repository.
-2. Open index.html in a modern browser, or use VS Code with Live Server.
-3. Keep an internet connection available for GSAP, ScrollTrigger, Lenis, Google Fonts and the Unsplash image CDN.
-
-No build step, package manager or framework is required.
-
-## Files
-
-- index.html — page structure, navigation, image content and GSAP script imports.
-- style.css — design tokens, layouts, responsive breakpoints, image treatments and reduced-motion styles.
-- script.js — mobile navigation, gallery filters, GSAP timelines, ScrollTrigger scenes, ticker and magnetic CTA.
+Animated Website part 1
 
 ## Motion and interaction map
 
