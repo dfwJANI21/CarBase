@@ -7,32 +7,28 @@
 html, body {
     width: 100%;
     min-height: 100%;
-    background: #fff;
+    overflow-x: hidden;
 }
 
-.header {
-    border: none;
-    outline: none;
-}
-
-/* HERO */
 .hero {
     position: relative;
     width: 100%;
-    min-height: 100vh;
-    background: #fff;
+    height: 100vh;
+    min-height: 600px;
     overflow: hidden;
+    background: transparent;
 }
 
-/* CLOUD CANVAS */
+/* Cloud shader */
 .clouds {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
+    display: block;
     z-index: 0;
+    pointer-events: none;
 }
-
 /* HEADER */
 .header {
     position: absolute;
@@ -79,4 +75,31 @@ html, body {
 
 .navigation a:hover {
     opacity: 0.5;
+}
+.hero-car {
+    position: absolute;
+    top: 55%;
+    left: 52%;
+    transform: translate(-50%, -50%);
+
+    width: 800px;
+    max-width: 1000px;
+    max-height: 110vh;
+    height: auto;
+
+    object-fit: contain;
+    z-index: 1;
+    pointer-events: none;
+
+    animation: float 8s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% {
+        transform: translate(-50%, -50%);
+    }
+
+    50% {
+        transform: translate(-50%, -53%);
+    }
 }
