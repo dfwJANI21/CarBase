@@ -1,3 +1,82 @@
-/* Full‑screen canvas for the cloud shader */
-body, html {margin:0; padding:0; height:100%; width:100%; overflow:hidden; background:#111;}
-canvas.clouds {display:block; position:absolute; top:0; left:0; width:100%; height:100%;}
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    min-height: 100%;
+    background: #fff;
+}
+
+.header {
+    border: none;
+    outline: none;
+}
+
+/* HERO */
+.hero {
+    position: relative;
+    width: 100%;
+    min-height: 100vh;
+    background: #fff;
+    overflow: hidden;
+}
+
+/* CLOUD CANVAS */
+.clouds {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+}
+
+/* HEADER */
+.header {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    padding: 28px 6%;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    background: transparent;
+    z-index: 2;
+}
+
+/* LOGO */
+.logo {
+    color: #111;
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    text-decoration: none;
+}
+
+.logo span {
+    color: #fa01a3;
+}
+
+/* NAVIGATION */
+.navigation {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+}
+
+.navigation a {
+    color: #222222;
+    font-size: 15px;
+    font-weight: 540;
+    text-decoration: none;
+    transition: opacity 0.1s ease;
+}
+
+.navigation a:hover {
+    opacity: 0.5;
+}
