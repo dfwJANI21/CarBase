@@ -55,7 +55,7 @@ html, body {
 }
 
 .logo span {
-    color: #fa01a3;
+    color: #000000;
 }
 
 /* NAVIGATION */
@@ -84,7 +84,7 @@ html, body {
 
     width: 800px;
     max-width: 1000px;
-    max-height: 110vh;
+    max-height: 120vh;
     height: auto;
 
     object-fit: contain;
@@ -102,4 +102,35 @@ html, body {
     50% {
         transform: translate(-50%, -53%);
     }
+}
+.hero-text {
+    position: absolute;
+    bottom: 35px;
+    left: 6%;
+    right:6%;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+
+    z-index: 2;
+    pointer-events: none;
+}
+.hero-text h1 {
+    font-family: 'Poppins', sans-serif;
+    font-size: clamp(30px, 6vw, 100px);
+    font-weight: 1000;
+    letter-spacing: -8px;
+    line-height: 1;
+    color: #111;
+    transform: scaleY(3);
+    transform-origin: bottom;
+    color: #95ff00;
+}
+
+.fly {
+    text-align: right;
+}
+
+.build {
+    text-align: left;
 }
