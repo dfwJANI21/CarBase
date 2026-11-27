@@ -85,3 +85,118 @@ gsap.fromTo(".card-reveal",
 window.addEventListener("load", () => {
     ScrollTrigger.refresh();
 });
+// MODEL CARD ANIMATIONS
+
+gsap.utils.toArray(".model-card").forEach((card, index) => {
+
+    const surface = card.querySelector(".model-card__surface");
+
+
+    // SCROLL REVEAL
+
+    gsap.fromTo(card,
+
+        {
+            autoAlpha: 0,
+            y: 80,
+            x: index % 2 === 0 ? -35 : 35
+        },
+
+        {
+            autoAlpha: 1,
+            y: 0,
+            x: 0,
+
+            duration: 1.1,
+            ease: "power3.out",
+
+            scrollTrigger: {
+                trigger: card,
+                start: "top 85%",
+                once: true
+            }
+        }
+    );
+
+
+    // SUBTLE CURSOR FOLLOW
+
+    gsap.set(surface, {
+        transformPerspective: 1000
+    });
+
+    const moveX = gsap.quickTo(surface, "x", {
+        duration: 0.45,
+        ease: "power3.out"
+    });
+
+    const moveY = gsap.quickTo(surface, "y", {
+        duration: 0.45,
+        ease: "power3.out"
+    });
+
+    const rotateX = gsap.quickTo(surface, "rotationX", {
+        duration: 0.45,
+        ease: "power3.out"
+    });
+
+    const rotateY = gsap.quickTo(surface, "rotationY", {
+        duration: 0.45,
+        ease: "power3.out"
+    });
+
+
+    // HOVER IN
+
+    card.addEventListener("pointerenter", (event) => {
+
+        if (event.pointerType !== "mouse") return;
+
+        gsap.to(surface, {
+            scale: 1.035,
+            duration: 0.4,
+            ease: "power3.out"
+        });
+
+    });
+
+
+    // FOLLOW CURSOR
+
+    card.addEventListener("pointermove", (event) => {
+
+        if (event.pointerType !== "mouse") return;
+
+        const rect = card.getBoundingClientRect();
+
+        const x = (event.clientX - rect.left) / rect.width - 0.5;
+        const y = (event.clientY - rect.top) / rect.height - 0.5;
+
+        moveX(x * 12);
+        moveY(y * 10);
+
+        rotateY(x * 3);
+        rotateX(-y * 3);
+
+    });
+
+
+    // HOVER OUT
+
+    card.addEventListener("pointerleave", () => {
+
+        moveX(0);
+        moveY(0);
+
+        rotateX(0);
+        rotateY(0);
+
+        gsap.to(surface, {
+            scale: 1,
+            duration: 0.5,
+            ease: "power3.out"
+        });
+
+    });
+
+});
