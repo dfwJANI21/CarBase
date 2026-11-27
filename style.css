@@ -124,7 +124,7 @@ html, body {
 .build {
     text-align: left;
 }
-.story {
+.models {
     position: relative;
     min-height: 100vh;
     padding: 130px 8% 100px;
