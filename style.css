@@ -66,9 +66,10 @@ html, body {
 }
 
 .navigation a {
+    font-family: 'Poppins', sans-serif;
     color: #222222;
-    font-size: 15px;
-    font-weight: 540;
+    font-size: 16px;
+    font-weight: 450;
     text-decoration: none;
     transition: opacity 0.1s ease;
 }
