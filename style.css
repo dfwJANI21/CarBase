@@ -79,9 +79,8 @@ html, body {
 }
 .hero-car {
     position: absolute;
-    top: 55%;
-    left: 52%;
-    transform: translate(-50%, -50%);
+    top: 0.1%;
+    left: 30%;
 
     width: 800px;
     max-width: 1000px;
@@ -92,18 +91,8 @@ html, body {
     z-index: 1;
     pointer-events: none;
 
-    animation: float 8s ease-in-out infinite;
 }
 
-@keyframes float {
-    0%, 100% {
-        transform: translate(-50%, -50%);
-    }
-
-    50% {
-        transform: translate(-50%, -53%);
-    }
-}
 .hero-text {
     position: absolute;
     bottom: 35px;

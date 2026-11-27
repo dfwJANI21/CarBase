@@ -13,20 +13,30 @@ const heroTimeline = gsap.timeline({
 });
 
 // Porsche moves up, shrinks and rotates away
+// Idle floating
+gsap.to(".hero-car", {
+    yPercent: -1.5,
+    duration: 4,
+    repeat: -1,
+    yoyo: true,
+    ease: "sine.inOut"
+});
+
+// Scroll transition
 heroTimeline.to(".hero-car", {
     y: -180,
-    scale: 0.65,
-    rotation: -7,
-    filter: "blur(7px)",
+    
+    rotation: -50,
     autoAlpha: 0,
     ease: "none"
 }, 0);
 
 // FLY travels left
 heroTimeline.to(".build", {
-    x: -160,
-    y: 70,
-    rotation: -8,
+    x: 0,
+    y: -360,
+    rotation: 0,
+    filter: "blur(10px)",
     scale: 0.85,
     autoAlpha: 0,
     ease: "none"
@@ -34,9 +44,10 @@ heroTimeline.to(".build", {
 
 // BUILD TO travels right
 heroTimeline.to(".fly", {
-    x: 160,
-    y: 70,
-    rotation: 8,
+    x: 0,
+    y: -360,
+    rotation: 0,
+    filter: "blur(10px)",
     scale: 0.85,
     autoAlpha: 0,
     ease: "none"
