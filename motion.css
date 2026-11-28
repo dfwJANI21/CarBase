@@ -6,6 +6,16 @@
 html,
 body {
   overflow-x: clip;
+  background-color: #355082;
+}
+
+/* The hero navigation must sit directly over the sky, never on a white bar. */
+.hero .header,
+.hero header.header {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
 }
 
 html.has-custom-cursor,
