@@ -1,0 +1,272 @@
+/* CARBASE — FULL-WIDTH CLASS STORIES
+   These are scroll sections, not individual cards.
+   Existing style.css and cards.css remain in the project unchanged.
+*/
+
+.models {
+  min-height: 0;
+  padding: clamp(92px, 9vw, 140px) 0 8vh;
+  overflow: visible;
+}
+
+.models-heading {
+  width: min(92vw, 1560px);
+  margin: 0 auto clamp(64px, 8vw, 116px);
+}
+
+.models-heading p {
+  margin: 0 0 22px;
+  color: #95ff00;
+  font: 600 11px/1.4 'Poppins', sans-serif;
+  letter-spacing: 0.2em;
+}
+
+.models-heading h2 {
+  width: min(100%, 1300px);
+  margin: 0;
+  color: #f5f7fb;
+  font: 800 clamp(64px, 10.2vw, 156px)/0.82 'Poppins', sans-serif;
+  letter-spacing: -0.09em;
+  text-transform: uppercase;
+  will-change: transform;
+}
+
+/* The story rail itself does not clip sticky children. */
+.car-stories {
+  position: relative;
+  width: 100%;
+  overflow: visible;
+}
+
+.car-story {
+  position: sticky;
+  top: 10vh;
+  z-index: 1;
+  width: 100%;
+  min-height: 88vh;
+  padding: 0 4.5vw 10vh;
+  background: #355082;
+  isolation: isolate;
+}
+
+.car-story__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(300px, 0.88fr);
+  align-items: stretch;
+  gap: clamp(26px, 4.2vw, 76px);
+  width: min(100%, 1600px);
+  min-height: 76vh;
+  margin: 0 auto;
+  transform-origin: center top;
+  will-change: transform, filter;
+}
+
+.car-story--reverse .car-story__visual {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.car-story--reverse .car-story__content {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.car-story__visual {
+  position: relative;
+  min-width: 0;
+  min-height: 70vh;
+  overflow: hidden;
+  background: #182a43;
+  clip-path: inset(0);
+  isolation: isolate;
+}
+
+.car-story__image {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transform: scale(1.08);
+  will-change: transform;
+}
+
+.car-story__visual::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(4, 10, 20, 0.10), transparent 58%),
+    linear-gradient(0deg, rgba(4, 10, 20, 0.78), transparent 66%);
+  content: "";
+  pointer-events: none;
+}
+
+.car-story__visual-copy {
+  position: absolute;
+  z-index: 2;
+  right: clamp(24px, 3.5vw, 54px);
+  bottom: clamp(26px, 4vw, 60px);
+  left: clamp(24px, 3.5vw, 54px);
+  color: #fff;
+}
+
+.car-story__number {
+  display: block;
+  margin-bottom: 16px;
+  color: #b9ff49;
+  font: 600 11px/1.4 'Poppins', sans-serif;
+  letter-spacing: 0.2em;
+}
+
+.car-story__title {
+  max-width: 720px;
+  margin: 0;
+  color: #fff;
+  font: 800 clamp(42px, 6.6vw, 100px)/0.86 'Poppins', sans-serif;
+  letter-spacing: -0.075em;
+  text-transform: uppercase;
+}
+
+.car-story__content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  min-width: 0;
+  padding: clamp(22px, 4vw, 64px) 0 clamp(22px, 4vw, 64px) clamp(2px, 1.2vw, 20px);
+  color: #f5f7fb;
+}
+
+.car-story__eyebrow {
+  display: block;
+  margin-bottom: clamp(26px, 4vw, 54px);
+  color: #b9ff49;
+  font: 600 11px/1.5 'Poppins', sans-serif;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+}
+
+.car-story__description {
+  max-width: 520px;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.9);
+  font: 400 clamp(16px, 1.45vw, 21px)/1.8 'Poppins', sans-serif;
+}
+
+.car-story__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  width: 100%;
+  max-width: 520px;
+  margin-top: clamp(42px, 6vw, 88px);
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.25);
+  color: #f5f7fb;
+  font: 600 10px/1.4 'Poppins', sans-serif;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.car-story__arrow {
+  color: #95ff00;
+  font-size: 28px;
+  line-height: 1;
+}
+
+/* Each section receives a higher layer, so it naturally covers the one before it. */
+.car-story:nth-child(1) { z-index: 1; }
+.car-story:nth-child(2) { z-index: 2; }
+.car-story:nth-child(3) { z-index: 3; }
+.car-story:nth-child(4) { z-index: 4; }
+
+/* Smaller screens use normal vertical flow instead of a sticky stack. */
+@media (max-width: 899px) {
+  .models {
+    padding-top: 84px;
+  }
+
+  .models-heading {
+    width: 90vw;
+    margin-bottom: 52px;
+  }
+
+  .models-heading h2 {
+    font-size: clamp(52px, 12vw, 100px);
+  }
+
+  .car-story {
+    position: relative;
+    top: auto;
+    min-height: 0;
+    padding: 0 5vw 72px;
+  }
+
+  .car-story__inner {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    min-height: 0;
+  }
+
+  .car-story--reverse .car-story__visual,
+  .car-story--reverse .car-story__content {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .car-story__visual {
+    width: 100%;
+    min-height: 0;
+    height: clamp(340px, 66vw, 620px);
+  }
+
+  .car-story__content {
+    padding: 30px 0 8px;
+  }
+
+  .car-story__eyebrow {
+    margin-bottom: 20px;
+  }
+
+  .car-story__description {
+    max-width: 650px;
+    font-size: 15px;
+  }
+
+  .car-story__footer {
+    margin-top: 32px;
+  }
+}
+
+@media (max-width: 520px) {
+  .models-heading h2 {
+    font-size: clamp(48px, 13vw, 72px);
+    letter-spacing: -0.075em;
+  }
+
+  .car-story__visual {
+    height: 390px;
+  }
+
+  .car-story__title {
+    font-size: clamp(42px, 12vw, 60px);
+  }
+
+  .car-story {
+    padding-bottom: 56px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .car-story,
+  .car-story__inner,
+  .car-story__image,
+  .models-heading h2 {
+    will-change: auto;
+  }
+}
