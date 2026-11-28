@@ -126,13 +126,14 @@
   flex: 1 1 0;
   flex-direction: column;
   justify-content: center;
-  min-width: 0;
+  min-width: 600px;
   min-height: clamp(250px, 25vw, 940px);
   padding: clamp(22px, 3vw, 38px);
   color: #f5f7fb;
   background: rgba(255, 255, 255, 0);
-  border: 1px solid rgba(255, 255, 255, 0.199);
+  border: 1px solid rgba(62, 0, 0, 0.249);
   border-left: 2px solid rgba(73, 228, 255, 0.686);
+  border-right: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 18px;
   will-change: transform, opacity;
 }
@@ -146,30 +147,30 @@
   display: block;
   margin-bottom: 20px;
   color: #b9ff49;
-  font: 600 9px 'Poppins', sans-serif;
-  letter-spacing: 1.8px;
+  font: 600 20px 'Poppins', sans-serif;
+  letter-spacing: 1.1px;
 }
 
 .class-card__description {
   margin: 0;
   color: rgba(255, 255, 255, 0.92);
-  font: 400 clamp(12px, 1.05vw, 14px)/1.8 'Poppins', sans-serif;
+  font: 400 clamp(12px, 1.1vw, 144px)/1.8 'Poppins', sans-serif;
 }
 
 .class-card__details-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-top: 26px;
-  color: #fff;
-  font: 600 9px 'Poppins', sans-serif;
+  gap: 1px;
+  margin-top: 66px;
+  color: #000000;
+  font: 600 15px 'Poppins', sans-serif;
   letter-spacing: 1.3px;
 }
 
 .class-card__arrow {
   color: #95ff00;
-  font-size: 19px;
+  font-size: 29px;
   line-height: 1;
 }
 
