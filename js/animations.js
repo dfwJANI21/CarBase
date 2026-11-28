@@ -16,7 +16,7 @@ function playIntro() {
   // Split only the hero headline into characters for the entrance.
   let titleSplit = null;
   if (window.SplitText && heroTitles.length) {
-    titleSplit = window.SplitText.create(heroTitles, {
+    titleSplit = window.SplitText.create(Array.from(heroTitles), {
       type: "chars",
       mask: "chars",
       aria: "auto"
