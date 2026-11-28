@@ -27,6 +27,7 @@
     precision highp float;
     varying vec2 v_uv;
     uniform vec2 u_res;
+    uniform vec2 u_mouse;
     uniform float u_time;
     uniform float u_count;
     uniform vec3 u_cloud;
@@ -101,6 +102,13 @@
     void main() {
       float aspect = u_res.x / u_res.y;
       vec2 p = vec2(v_uv.x * aspect, v_uv.y);
+
+      // The pointer gently bends the cloud field around its position.
+      vec2 mousePoint = vec2(u_mouse.x * aspect, 1.0 - u_mouse.y);
+      vec2 mouseDelta = p - mousePoint;
+      float mouseInfluence = exp(-dot(mouseDelta, mouseDelta) * 5.0);
+      p += normalize(mouseDelta + vec2(0.0001)) * mouseInfluence * 0.024;
+
       float t = u_time;
       vec3 sky = mix(u_skyBottom, u_skyTop, v_uv.y);
       vec3 color = sky;
@@ -173,6 +181,7 @@
 
   // Uniform locations
   const u_res = gl.getUniformLocation(program, 'u_res');
+  const u_mouse = gl.getUniformLocation(program, 'u_mouse');
   const u_time = gl.getUniformLocation(program, 'u_time');
   const u_count = gl.getUniformLocation(program, 'u_count');
   const u_cloud = gl.getUniformLocation(program, 'u_cloud');
@@ -180,6 +189,7 @@
   const u_skyBottom = gl.getUniformLocation(program, 'u_skyBottom');
 
   // Default uniform values
+  gl.uniform2f(u_mouse, 0.5, 0.5);
   gl.uniform1f(u_count, 6.0);
   gl.uniform3f(u_cloud, 0.9, 0.9, 0.9);
   gl.uniform3f(u_skyTop, 0.6, 0.7, 0.9);
@@ -200,9 +210,23 @@
   setSize();
   window.addEventListener('resize', setSize);
 
+  // Track the mouse as normalized viewport coordinates.
+  const pointerTarget = { x: 0.5, y: 0.5 };
+  const pointerCurrent = { x: 0.5, y: 0.5 };
+
+  window.addEventListener('pointermove', (event) => {
+    pointerTarget.x = event.clientX / Math.max(1, window.innerWidth);
+    pointerTarget.y = event.clientY / Math.max(1, window.innerHeight);
+  }, { passive: true });
+
   const start = performance.now();
   const render = (now) => {
     const elapsed = (now - start) * 0.001; // seconds
+    // Smooth the pointer values so the cloud response feels atmospheric.
+    pointerCurrent.x += (pointerTarget.x - pointerCurrent.x) * 0.045;
+    pointerCurrent.y += (pointerTarget.y - pointerCurrent.y) * 0.045;
+    gl.uniform2f(u_mouse, pointerCurrent.x, pointerCurrent.y);
+
     gl.uniform1f(u_time, elapsed);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
     requestAnimationFrame(render);
