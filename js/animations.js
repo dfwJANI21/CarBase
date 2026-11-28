@@ -1,5 +1,5 @@
 /* CARBASE MOTION
-   Keep each scene in its own function so the animation flow stays readable.
+   One function per scene keeps the animation flow easy to follow.
 */
 gsap.registerPlugin(ScrollTrigger);
 if (window.SplitText) gsap.registerPlugin(window.SplitText);
@@ -13,8 +13,9 @@ function playIntro() {
   const heroCar = document.querySelector(".hero-car");
   const heroTitles = document.querySelectorAll(".hero-text h1");
 
-  // Split only the hero headline into characters for the entrance.
+  // Split the hero headline into characters for its entrance.
   let titleSplit = null;
+
   if (window.SplitText && heroTitles.length) {
     titleSplit = window.SplitText.create(Array.from(heroTitles), {
       type: "chars",
@@ -54,11 +55,11 @@ function playIntro() {
     }, 1.2);
   }
 
-  // The car drives into the frame while the navigation settles from above.
+  // Keep your existing car entrance path; it now starts and finishes smaller.
   if (heroCar) {
     intro.fromTo(heroCar,
-      { x: -70, y: -99926, scale: 0.76, autoAlpha: 0, },
-      { x: 0, y: 0, scale: 1, autoAlpha: 1, duration: 1.45, ease: "power4.out" },
+      { x: -70, y: -99926, scale: 0.72, autoAlpha: 0 },
+      { x: 0, y: 0, scale: 0.72, autoAlpha: 1, duration: 1.45, ease: "power4.out" },
       preloader ? 0.85 : 0
     );
 
@@ -102,6 +103,9 @@ function createHeroScroll() {
   const heroCar = document.querySelector(".hero-car");
   if (!hero || !heroCar) return;
 
+  // The car is already small before scrolling begins.
+  gsap.set(heroCar, { scale: 0.72 });
+
   const heroTimeline = gsap.timeline({
     scrollTrigger: {
       trigger: hero,
@@ -113,10 +117,9 @@ function createHeroScroll() {
     }
   });
 
-  // The car grows and drifts through the scene instead of fading away.
+  // Preserve your car's existing direction and movement; do not animate its scale.
   heroTimeline
     .to(heroCar, {
-      scale: 1.24,
       xPercent: -7,
       rotate: -10,
       yPercent: -14,
@@ -129,7 +132,7 @@ function createHeroScroll() {
     }, 0)
     .to(".hero-text", {
       yPercent: -62,
-      autoAlpha: 0.18,
+      autoAlpha: 0,
       ease: "none"
     }, 0)
     .to(".header", {
@@ -140,24 +143,41 @@ function createHeroScroll() {
 }
 
 
-// 03 — HEADING REVEALS
+// 03 — SPLIT HEADING REVEALS
 function revealHeading(element) {
-  if (!element || !window.SplitText) return;
+  if (!element) return;
 
+  if (!window.SplitText) {
+    gsap.from(element, {
+      y: 48,
+      autoAlpha: 0,
+      duration: 0.9,
+      ease: "power4.out",
+      scrollTrigger: {
+        trigger: element,
+        start: "top 82%",
+        once: true
+      }
+    });
+    return;
+  }
+
+  // Lines reveal as complete shapes; this avoids words clipping into each other.
   window.SplitText.create(element, {
-    type: "words",
-    mask: "words",
+    type: "lines",
+    mask: "lines",
     autoSplit: true,
-    onSplit(self) {
-      return gsap.from(self.words, {
-        yPercent: 105,
+    aria: "auto",
+    onSplit(split) {
+      return gsap.from(split.lines, {
+        yPercent: 112,
         autoAlpha: 0,
-        duration: 0.85,
-        stagger: 0.1,
+        duration: 1.05,
+        stagger: 0.16,
         ease: "power4.out",
         scrollTrigger: {
           trigger: element,
-          start: "top 80%",
+          start: "top 82%",
           once: true
         }
       });
@@ -166,289 +186,109 @@ function revealHeading(element) {
 }
 
 
-// 04 — PINNED-FEEL CAR STACK
-function setupCardStack() {
-  const cards = gsap.utils.toArray("[data-class-card]");
-  if (!cards.length) return;
+// 04 — FULL-WIDTH CAR STORIES
+function setupCarStories() {
+  const stories = gsap.utils.toArray("[data-car-story]");
+  if (!stories.length) return;
 
-  const cardMedia = gsap.matchMedia();
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  cardMedia.add({
-    desktop: "(min-width: 900px) and (hover: hover) and (pointer: fine)",
-    touch: "(max-width: 899px), (hover: none)",
-    reduceMotion: "(prefers-reduced-motion: reduce)"
-  }, (context) => {
-    const { desktop, reduceMotion } = context.conditions;
-    const cleanupFunctions = [];
+  stories.forEach((story, index) => {
+    const inner = story.querySelector(".car-story__inner");
+    const visual = story.querySelector(".car-story__visual");
+    const image = story.querySelector(".car-story__image");
+    const visualCopy = story.querySelector(".car-story__visual-copy");
+    const eyebrow = story.querySelector(".car-story__eyebrow");
+    const description = story.querySelector(".car-story__description");
+    const footer = story.querySelector(".car-story__footer");
 
-    cards.forEach((card, index) => {
-      const surface = card.querySelector(".class-card__surface");
-      const image = card.querySelector(".class-card__image");
-      const heading = card.querySelector(".class-card__heading");
-      const details = card.querySelector("[data-card-details]");
+    if (!inner || !visual || !image || !visualCopy || !eyebrow || !description || !footer) return;
 
-      if (!surface || !image || !heading || !details) return;
+    const isReverse = story.classList.contains("car-story--reverse");
+    gsap.set(story, { zIndex: index + 1 });
 
-      const isRight = card.classList.contains("class-card--right");
+    if (reduceMotion) {
+      gsap.set([eyebrow, description, footer, visualCopy], {
+        autoAlpha: 1,
+        clearProps: "transform"
+      });
+      return;
+    }
 
-      if (desktop && !reduceMotion) {
-        // Native sticky positioning lets each new card layer over the last.
-        gsap.set(card, {
-          position: "sticky",
-          top: "14vh",
-          zIndex: index + 1,
-          transformOrigin: "center top"
-        });
-
-        gsap.set(details, {
-          x: isRight ? 26 : -26,
-          y: 10,
-          scale: 0.97,
-          autoAlpha: 0
-        });
-        details.setAttribute("aria-hidden", "true");
-      } else {
-        // On touch screens, keep every About panel readable below its image.
-        gsap.set(card, {
-          position: "relative",
-          top: "auto",
-          zIndex: "auto",
-          clearProps: "transform"
-        });
-        gsap.set(details, {
-          x: 0,
-          y: 0,
-          scale: 1,
-          autoAlpha: 1
-        });
-        details.setAttribute("aria-hidden", "false");
-      }
-
-      if (reduceMotion) return;
-
-      // Each card reveals as it reaches the viewport.
-      gsap.fromTo(card,
-        { y: 54, autoAlpha: 0 },
-        {
-          y: 0,
-          autoAlpha: 1,
-          duration: 0.9,
-          ease: "power4.out",
-          scrollTrigger: {
-            trigger: card,
-            start: "top 88%",
-            once: true
-          }
-        }
-      );
-
-      // A tight image crop opens as the card arrives.
-      gsap.fromTo(surface,
-        { clipPath: "inset(7% 5% 7% 5%)" },
-        {
-          clipPath: "inset(0% 0% 0% 0%)",
-          duration: 1.05,
-          ease: "power4.inOut",
-          scrollTrigger: {
-            trigger: card,
-            start: "top 82%",
-            once: true
-          }
-        }
-      );
-
-      // A restrained vertical image drift adds depth without rotating the card.
-      gsap.fromTo(image,
-        { yPercent: -4 },
-        {
-          yPercent: 4,
-          ease: "none",
-          scrollTrigger: {
-            trigger: card,
-            start: "top bottom",
-            end: "bottom top",
-            scrub: 0.7
-          }
-        }
-      );
-
-      // As the next card arrives, the previous one recedes into the stack.
-      if (desktop && cards[index + 1]) {
-        gsap.to(card, {
-          scale: 0.94,
-          yPercent: -3,
-          filter: "brightness(0.72)",
-          ease: "none",
-          scrollTrigger: {
-            trigger: cards[index + 1],
-            start: "top 82%",
-            end: "top 18%",
-            scrub: 0.7
-          }
-        });
-      }
-
-      if (desktop) {
-        const cleanup = enableCardHover(card, surface, image, heading, details, isRight);
-        if (cleanup) cleanupFunctions.push(cleanup);
-      } else {
-        // Stagger the heading and panel on smaller screens.
-        const textParts = card.querySelectorAll(
-          ".class-card__eyebrow, .class-card__title, .class-card__details"
-        );
-
-        gsap.from(textParts, {
-          y: 20,
-          autoAlpha: 0,
-          duration: 0.65,
-          stagger: 0.08,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: card,
-            start: "top 78%",
-            once: true
-          }
-        });
+    // Reveal the section image and its editorial copy together.
+    const reveal = gsap.timeline({
+      scrollTrigger: {
+        trigger: story,
+        start: "top 78%",
+        once: true
       }
     });
 
-    // Remove our pointer listeners when the responsive mode changes.
-    return () => cleanupFunctions.forEach((cleanup) => cleanup());
+    reveal
+      .fromTo(visual,
+        { clipPath: isReverse ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)" },
+        { clipPath: "inset(0 0 0 0)", duration: 1.1, ease: "power4.inOut" },
+        0
+      )
+      .fromTo(image,
+        { scale: 1.18, xPercent: isReverse ? 5 : -5 },
+        { scale: 1, xPercent: 0, duration: 1.35, ease: "power4.out" },
+        0
+      )
+      .fromTo(visualCopy,
+        { y: 28, autoAlpha: 0 },
+        { y: 0, autoAlpha: 1, duration: 0.8, ease: "power3.out" },
+        0.42
+      )
+      .fromTo([eyebrow, description, footer],
+        { y: 34, autoAlpha: 0 },
+        {
+          y: 0,
+          autoAlpha: 1,
+          duration: 0.8,
+          stagger: 0.13,
+          ease: "power3.out"
+        },
+        0.28
+      );
+
+    // The photo drifts slowly within its own section as the page moves.
+    gsap.fromTo(image,
+      { yPercent: -4 },
+      {
+        yPercent: 4,
+        ease: "none",
+        scrollTrigger: {
+          trigger: story,
+          start: "top bottom",
+          end: "bottom top",
+          scrub: 0.65
+        }
+      }
+    );
+
+    // Each incoming story pushes the previous one back in the stack.
+    const nextStory = stories[index + 1];
+
+    if (nextStory) {
+      gsap.to(inner, {
+        scale: 0.94,
+        y: -34,
+        filter: "brightness(0.58)",
+        ease: "none",
+        scrollTrigger: {
+          trigger: nextStory,
+          start: "top 78%",
+          end: "top 12%",
+          scrub: 0.7
+        }
+      });
+    }
   });
 }
 
-// 05 — CARD HOVER
-function enableCardHover(card, surface, image, heading, details, isRight) {
-  const detailParts = details.querySelectorAll(
-    ".class-card__details-label, .class-card__description, .class-card__details-footer"
-  );
-  const arrow = details.querySelector(".class-card__arrow");
 
-  gsap.set(detailParts, { y: 14, autoAlpha: 0 });
-
-  const hover = gsap.timeline({
-    paused: true,
-    defaults: { ease: "power3.out" }
-  });
-
-  hover
-    .to(surface, {
-      scale: 1.015,
-      y: -5,
-      duration: 0.48
-    }, 0)
-    .to(image, {
-      scale: 1.12,
-      duration: 0.62
-    }, 0)
-    .to(heading, {
-      y: -8,
-      duration: 0.42
-    }, 0)
-    .to(details, {
-      x: 0,
-      y: 0,
-      scale: 1,
-      autoAlpha: 1,
-      duration: 0.48
-    }, 0.03)
-    .to(detailParts, {
-      y: 0,
-      autoAlpha: 1,
-      duration: 0.42,
-      stagger: 0.06,
-      ease: "power2.out"
-    }, 0.17);
-
-  if (arrow) {
-    hover.to(arrow, {
-      x: 5,
-      y: -5,
-      duration: 0.3
-    }, 0.24);
-  }
-
-  hover.eventCallback("onStart", () => {
-    details.setAttribute("aria-hidden", "false");
-  });
-
-  hover.eventCallback("onReverseComplete", () => {
-    details.setAttribute("aria-hidden", "true");
-  });
-
-  // quickTo reuses the same tweens for a smooth, subtle pointer response.
-  const xTo = gsap.quickTo(surface, "x", {
-    duration: 0.38,
-    ease: "power3.out"
-  });
-  const yTo = gsap.quickTo(surface, "y", {
-    duration: 0.38,
-    ease: "power3.out"
-  });
-
-  function resetPosition() {
-    xTo(0);
-    yTo(0);
-  }
-
-  function openCard() {
-    hover.play();
-  }
-
-  function closeCard() {
-    if (card.matches(":focus-within")) return;
-    hover.reverse();
-    resetPosition();
-  }
-
-  function handlePointerEnter(event) {
-    if (event.pointerType !== "mouse") return;
-    openCard();
-  }
-
-  function handlePointerMove(event) {
-    if (event.pointerType !== "mouse") return;
-
-    const bounds = card.getBoundingClientRect();
-    if (!bounds.width || !bounds.height) return;
-
-    const x = (event.clientX - bounds.left) / bounds.width - 0.5;
-    const y = (event.clientY - bounds.top) / bounds.height - 0.5;
-
-    // Small movement only — deliberately no card tilt.
-    xTo(x * 6);
-    yTo(y * 4);
-  }
-
-  function handleFocusIn() {
-    openCard();
-  }
-
-  function handleFocusOut(event) {
-    if (card.contains(event.relatedTarget) || card.matches(":hover")) return;
-    closeCard();
-  }
-
-  card.addEventListener("pointerenter", handlePointerEnter);
-  card.addEventListener("pointermove", handlePointerMove);
-  card.addEventListener("pointerleave", closeCard);
-  card.addEventListener("focusin", handleFocusIn);
-  card.addEventListener("focusout", handleFocusOut);
-
-  return () => {
-    card.removeEventListener("pointerenter", handlePointerEnter);
-    card.removeEventListener("pointermove", handlePointerMove);
-    card.removeEventListener("pointerleave", closeCard);
-    card.removeEventListener("focusin", handleFocusIn);
-    card.removeEventListener("focusout", handleFocusOut);
-    hover.kill();
-    xTo.tween.kill();
-    yTo.tween.kill();
-  };
-}
-
-
-// 06 — MARQUEE
+// 05 — MARQUEE
 function setupMarquee() {
   const track = document.querySelector("[data-marquee]");
   if (!track || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -462,10 +302,10 @@ function setupMarquee() {
 }
 
 
-// 07 — PAGE SETUP
+// 06 — PAGE SETUP
 function initMotion() {
   createHeroScroll();
-  setupCardStack();
+  setupCarStories();
   setupMarquee();
 
   revealHeading(document.querySelector(".models-heading h2"));
@@ -488,7 +328,7 @@ if (document.readyState === "complete") {
   window.addEventListener("load", startWhenReady, { once: true });
 }
 
-// Recalculate once the first viewport images and font metrics have settled.
+// Refresh after page assets settle so sticky and scroll positions are accurate.
 window.addEventListener("load", () => {
   ScrollTrigger.refresh();
 }, { once: true });
