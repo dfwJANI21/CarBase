@@ -2,6 +2,20 @@
    Extra motion-only components live here so the original design CSS stays intact.
 */
 
+/* Use clip rather than hidden so sticky cards keep the viewport as their scroll root. */
+html,
+body {
+  overflow-x: clip;
+}
+
+html.has-custom-cursor,
+html.has-custom-cursor body,
+html.has-custom-cursor a,
+html.has-custom-cursor button,
+html.has-custom-cursor [data-magnetic] {
+  cursor: none !important;
+}
+
 :root {
   --cb-ink: #090d13;
   --cb-paper: #f2f2ed;
