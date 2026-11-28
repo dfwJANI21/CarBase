@@ -2,201 +2,212 @@ gsap.registerPlugin(ScrollTrigger);
 
 // HERO EXIT ANIMATION
 const heroTimeline = gsap.timeline({
-    scrollTrigger: {
-        trigger: ".hero",
-        start: "top top",
-        end: "+=100%",
-        scrub: 1,
-        pin: true,
-        anticipatePin: 1
-    }
+  scrollTrigger: {
+    trigger: ".hero",
+    start: "top top",
+    end: "+=100%",
+    scrub: 1,
+    pin: true,
+    anticipatePin: 1
+  }
 });
 
-// Porsche moves up, shrinks and rotates away
-// Idle floating
+// Idle floating uses yPercent so the scroll animation can control y separately.
 gsap.to(".hero-car", {
-    yPercent: -1.5,
-    duration: 4,
-    repeat: -1,
-    yoyo: true,
-    ease: "sine.inOut"
+  yPercent: -1.5,
+  duration: 4,
+  repeat: -1,
+  yoyo: true,
+  ease: "sine.inOut"
 });
 
 // Scroll transition
 heroTimeline.to(".hero-car", {
-    y: -180,
-    
-    rotation: -50,
-    autoAlpha: 0,
-    ease: "none"
+  y: -180,
+  rotation: -50,
+  autoAlpha: 0,
+  ease: "none"
 }, 0);
 
-// FLY travels left
 heroTimeline.to(".build", {
-    x: 0,
-    y: -360,
-    rotation: 0,
-    filter: "blur(10px)",
-    scale: 0.85,
-    autoAlpha: 0,
-    ease: "none"
+  x: 0,
+  y: -360,
+  rotation: 0,
+  filter: "blur(10px)",
+  scale: 0.85,
+  autoAlpha: 0,
+  ease: "none"
 }, 0);
 
-// BUILD TO travels right
 heroTimeline.to(".fly", {
-    x: 0,
-    y: -360,
-    rotation: 0,
-    filter: "blur(10px)",
-    scale: 0.85,
-    autoAlpha: 0,
-    ease: "none"
+  x: 0,
+  y: -360,
+  rotation: 0,
+  filter: "blur(10px)",
+  scale: 0.85,
+  autoAlpha: 0,
+  ease: "none"
 }, 0);
 
-// NEXT SECTION: CARD REVEAL
-gsap.fromTo(".card-reveal",
+// CLASS CARD ANIMATIONS
+// Scroll reveal, hover panel, image zoom and cursor-follow all use GSAP.
+const cardMotion = gsap.matchMedia();
 
-    {
-        y: 140,
-        rotateX: 12,
-        rotateZ: -4,
-        scale: 0.88,
-        autoAlpha: 0
-    },
+cardMotion.add({
+  desktop: "(min-width: 701px) and (hover: hover) and (pointer: fine)",
+  touch: "(max-width: 700px), (hover: none)",
+  reduceMotion: "(prefers-reduced-motion: reduce)"
+}, (context) => {
+  const conditions = context.conditions;
+  const desktop = conditions.desktop;
+  const reduceMotion = conditions.reduceMotion;
+  const cards = gsap.utils.toArray("[data-class-card]");
+  const removeListeners = [];
 
-    {
-        y: 0,
-        rotateX: 0,
-        rotateZ: 0,
-        scale: 1,
-        autoAlpha: 1,
-        ease: "none",
+  cards.forEach((card) => {
+    const surface = card.querySelector(".class-card__surface");
+    const image = card.querySelector(".class-card__image");
+    const details = card.querySelector("[data-card-details]");
 
-        scrollTrigger: {
-            trigger: ".story",
-            start: "top 80%",
-            end: "top 30%",
-            scrub: 1
-        }
+    if (!surface || !details) return;
+
+    // Touch and reduced-motion users can read the description without hover.
+    if (reduceMotion || !desktop) {
+      gsap.set(details, { xPercent: 0, autoAlpha: 1 });
+      details.setAttribute("aria-hidden", "false");
+    } else {
+      gsap.set(details, { xPercent: 108, autoAlpha: 0 });
+      details.setAttribute("aria-hidden", "true");
     }
-);
 
-// Recalculate positions after loading
-window.addEventListener("load", () => {
-    ScrollTrigger.refresh();
-});
-// MODEL CARD ANIMATIONS
+    // Reveal each card as it enters the viewport.
+    if (!reduceMotion) {
+      const direction = card.classList.contains("class-card--left") ? -1 : 1;
 
-gsap.utils.toArray(".model-card").forEach((card, index) => {
-
-    const surface = card.querySelector(".model-card__surface");
-
-
-    // SCROLL REVEAL
-
-    gsap.fromTo(card,
-
-        {
-            autoAlpha: 0,
-            y: 80,
-            x: index % 2 === 0 ? -35 : 35
-        },
-
-        {
-            autoAlpha: 1,
-            y: 0,
-            x: 0,
-
-            duration: 1.1,
-            ease: "power3.out",
-
-            scrollTrigger: {
-                trigger: card,
-                start: "top 85%",
-                once: true
-            }
+      gsap.from(card, {
+        x: direction * 48,
+        y: 65,
+        autoAlpha: 0,
+        duration: 0.9,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: card,
+          start: "top 86%",
+          once: true
         }
-    );
+      });
+    }
 
-
-    // SUBTLE CURSOR FOLLOW
+    if (reduceMotion || !desktop) return;
 
     gsap.set(surface, {
-        transformPerspective: 1000
+      transformPerspective: 1200,
+      transformOrigin: "center center"
     });
 
-    const moveX = gsap.quickTo(surface, "x", {
+    // One paused timeline manages all visual changes for hover and focus.
+    const hoverTimeline = gsap.timeline({ paused: true });
+
+    hoverTimeline
+      .to(surface, {
+        scale: 1.025,
+        duration: 0.4,
+        ease: "power3.out"
+      }, 0)
+      .to(image, {
+        scale: 1.045,
+        duration: 0.6,
+        ease: "power3.out"
+      }, 0)
+      .to(details, {
+        xPercent: 0,
+        autoAlpha: 1,
         duration: 0.45,
         ease: "power3.out"
+      }, 0.03);
+
+    hoverTimeline.eventCallback("onStart", () => {
+      details.setAttribute("aria-hidden", "false");
     });
 
-    const moveY = gsap.quickTo(surface, "y", {
-        duration: 0.45,
-        ease: "power3.out"
+    hoverTimeline.eventCallback("onReverseComplete", () => {
+      details.setAttribute("aria-hidden", "true");
     });
 
-    const rotateX = gsap.quickTo(surface, "rotationX", {
-        duration: 0.45,
-        ease: "power3.out"
+    // quickTo reuses tweens so frequent pointer movement stays smooth.
+    const xTo = gsap.quickTo(surface, "x", { duration: 0.45, ease: "power3.out" });
+    const yTo = gsap.quickTo(surface, "y", { duration: 0.45, ease: "power3.out" });
+    const rotateXTo = gsap.quickTo(surface, "rotationX", { duration: 0.45, ease: "power3.out" });
+    const rotateYTo = gsap.quickTo(surface, "rotationY", { duration: 0.45, ease: "power3.out" });
+
+    function resetCursorMovement() {
+      xTo(0);
+      yTo(0);
+      rotateXTo(0);
+      rotateYTo(0);
+    }
+
+    function openCard() {
+      hoverTimeline.play();
+    }
+
+    function closeCard() {
+      if (card.matches(":focus-within")) return;
+      hoverTimeline.reverse();
+      resetCursorMovement();
+    }
+
+    function handlePointerEnter(event) {
+      if (event.pointerType !== "mouse") return;
+      openCard();
+    }
+
+    function handlePointerMove(event) {
+      if (event.pointerType !== "mouse") return;
+
+      const bounds = card.getBoundingClientRect();
+      if (!bounds.width || !bounds.height) return;
+
+      const pointerX = (event.clientX - bounds.left) / bounds.width - 0.5;
+      const pointerY = (event.clientY - bounds.top) / bounds.height - 0.5;
+
+      // A few pixels of travel and a very small tilt keep the effect restrained.
+      xTo(pointerX * 6);
+      yTo(pointerY * 5);
+      rotateYTo(pointerX * 2.4);
+      rotateXTo(pointerY * -2.4);
+    }
+
+    function handleFocusIn() {
+      openCard();
+    }
+
+    function handleFocusOut(event) {
+      if (card.contains(event.relatedTarget) || card.matches(":hover")) return;
+      closeCard();
+    }
+
+    card.addEventListener("pointerenter", handlePointerEnter);
+    card.addEventListener("pointermove", handlePointerMove);
+    card.addEventListener("pointerleave", closeCard);
+    card.addEventListener("focusin", handleFocusIn);
+    card.addEventListener("focusout", handleFocusOut);
+
+    removeListeners.push(() => {
+      card.removeEventListener("pointerenter", handlePointerEnter);
+      card.removeEventListener("pointermove", handlePointerMove);
+      card.removeEventListener("pointerleave", closeCard);
+      card.removeEventListener("focusin", handleFocusIn);
+      card.removeEventListener("focusout", handleFocusOut);
+      hoverTimeline.kill();
     });
+  });
 
-    const rotateY = gsap.quickTo(surface, "rotationY", {
-        duration: 0.45,
-        ease: "power3.out"
-    });
+  // Remove event listeners if a viewport or motion-preference query changes.
+  return () => removeListeners.forEach((remove) => remove());
+});
 
-
-    // HOVER IN
-
-    card.addEventListener("pointerenter", (event) => {
-
-        if (event.pointerType !== "mouse") return;
-
-        gsap.to(surface, {
-            scale: 1.035,
-            duration: 0.4,
-            ease: "power3.out"
-        });
-
-    });
-
-
-    // FOLLOW CURSOR
-
-    card.addEventListener("pointermove", (event) => {
-
-        if (event.pointerType !== "mouse") return;
-
-        const rect = card.getBoundingClientRect();
-
-        const x = (event.clientX - rect.left) / rect.width - 0.5;
-        const y = (event.clientY - rect.top) / rect.height - 0.5;
-
-        moveX(x * 12);
-        moveY(y * 10);
-
-        rotateY(x * 3);
-        rotateX(-y * 3);
-
-    });
-
-
-    // HOVER OUT
-
-    card.addEventListener("pointerleave", () => {
-
-        moveX(0);
-        moveY(0);
-
-        rotateX(0);
-        rotateY(0);
-
-        gsap.to(surface, {
-            scale: 1,
-            duration: 0.5,
-            ease: "power3.out"
-        });
-
-    });
-
+// Refresh once the page and its images have loaded.
+window.addEventListener("load", () => {
+  ScrollTrigger.refresh();
 });

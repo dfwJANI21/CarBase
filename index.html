@@ -3,114 +3,49 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Cloud Shader Demo</title>
+  <title>CarBase | Explore by Class</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="cards.css">
 </head>
 <body>
-  <section class = "hero" id="home">
-   <canvas class="clouds" data-cloud-shader aria-hidden="true"></canvas>
-   <img src="assets/porscheeee.jpg_326fca31_2K.png" alt="Porsche 911" class="hero-car">
-   <header class="header">
-    <a href="#" class="logo">CAR<span>BASE.</span></a>
-    <nav class="navigation">
+  <section class="hero" id="home">
+    <canvas class="clouds" data-cloud-shader aria-hidden="true"></canvas>
+    <img src="assets/porscheeee.jpg_326fca31_2K.png" alt="Porsche 911" class="hero-car">
+
+    <header class="header">
+      <a href="#" class="logo">CAR<span>BASE.</span></a>
+      <nav class="navigation">
         <a href="#home">Home</a>
         <a href="#about">About</a>
         <a href="#cars">Our Cars</a>
         <a href="#contact">Contact</a>
-    </nav>
-   </header>
-   <div class="hero-text">
-    <h1 class="build">BUILD TO</h1>
-    <h1 class="fly">FLY</h1>
-   </div>
-  </section>
-  <section class="models" id="cars">
+      </nav>
+    </header>
 
+    <div class="hero-text">
+      <h1 class="build">BUILD TO</h1>
+      <h1 class="fly">FLY</h1>
+    </div>
+  </section>
+
+  <section class="models" id="cars" aria-labelledby="models-title">
     <div class="models-heading">
-        <p>01 / THE MACHINES</p>
-        <h2>BUILT DIFFERENT.</h2>
+      <p>01 / EXPLORE BY CLASS</p>
+      <h2 id="models-title">FIND YOUR KIND<br>OF DRIVE.</h2>
     </div>
 
-    <div class="models-list">
-
-        <!-- CARD 01 -->
-        <article class="model-card">
-            <div class="model-card__surface">
-
-                <div class="model-image">
-                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ03LV32I96JUdIdH5ilMKbrNfzMdsxY_hFWZH4hCZ-JA&s=10.jpg" alt="Porsche 911 GT3">
-                </div>
-
-                <div class="model-info">
-                    <span>01 / PORSCHE</span>
-                    <h3>911 GT3</h3>
-                    <p>Born for precision. Engineered for the purest driving experience.</p>
-                </div>
-
-            </div>
-        </article>
-
-
-        <!-- CARD 02 -->
-        <article class="model-card">
-            <div class="model-card__surface">
-
-                <div class="model-image">
-                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQgxY1N_jCce-BtR7LzIRgoo-zU-PRz1iBRINX6348rig&s.png" alt="Porsche 911 Turbo S">
-                </div>
-
-                <div class="model-info">
-                    <span>02 / PORSCHE</span>
-                    <h3>911 TURBO S</h3>
-                    <p>Power and refinement, brought together in one machine.</p>
-                </div>
-
-            </div>
-        </article>
-
-
-        <!-- CARD 03 -->
-        <article class="model-card">
-            <div class="model-card__surface">
-
-                <div class="model-image">
-                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSJ8XOCodRAIYG_R6PW58PbO7dxAK25uy6_p1CLN9UsRA&s=10.jpg" alt="Porsche Taycan">
-                </div>
-
-                <div class="model-info">
-                    <span>03 / PORSCHE</span>
-                    <h3>TAYCAN</h3>
-                    <p>A different kind of performance. Electric, progressive, unmistakable.</p>
-                </div>
-
-            </div>
-        </article>
-
-
-        <!-- CARD 04 -->
-        <article class="model-card">
-            <div class="model-card__surface">
-
-                <div class="model-image">
-                    <img src="assets/911-carrera.jpg" alt="Porsche 911 Carrera">
-                </div>
-
-                <div class="model-info">
-                    <span>04 / PORSCHE</span>
-                    <h3>911 CARRERA</h3>
-                    <p>An icon that continues to redefine the meaning of driving.</p>
-                </div>
-
-            </div>
-        </article>
-
-    </div>
-
+    <!-- Cards are created from the editable data in js/car-classes.js. -->
+    <div class="models-list" data-car-classes></div>
   </section>
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js" defer></script>
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js" defer></script>
 
-    <script src="js/cloud-shader.js" defer></script>
-    <script src="js/animations.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js" defer></script>
+  <script src="js/cloud-shader.js" defer></script>
+  <script src="js/car-classes.js" defer></script>
+  <script src="js/cards.js" defer></script>
+  <script src="js/animations.js" defer></script>
 </body>
 </html>
