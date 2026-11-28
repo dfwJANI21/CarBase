@@ -36,26 +36,28 @@
   flex-direction: column;
   gap: clamp(85px, 10vw, 135px);
   width: min(90vw, 1120px);
-  margin: 0 auto;
+  margin:  200px ;
 }
 
 .class-card {
   display: flex;
   align-items: center;
   gap: clamp(22px, 3.5vw, 48px);
-  width: 100%;
-  max-width: 1120px;
+  width: 120%;
+  max-width: 2000px;
   outline: none;
 }
 
 .class-card--left {
   align-self: flex-start;
+  margin-left: -100px;
 }
 
 .class-card--right {
   align-self: flex-end;
   flex-direction: row-reverse;
   margin-top: clamp(8px, 3vw, 42px);
+  margin-right: -100px;
 }
 
 /* The photograph is the card itself. */
@@ -105,7 +107,7 @@
 
 .class-card__eyebrow {
   display: block;
-  margin-bottom: 11px;
+  margin-bottom: 10px;
   color: #b9ff49;
   font: 600 10px 'Poppins', sans-serif;
   letter-spacing: 2px;
@@ -125,12 +127,12 @@
   flex-direction: column;
   justify-content: center;
   min-width: 0;
-  min-height: clamp(250px, 25vw, 340px);
+  min-height: clamp(250px, 25vw, 940px);
   padding: clamp(22px, 3vw, 38px);
   color: #f5f7fb;
-  background: rgba(255, 255, 255, 0.075);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-left: 2px solid rgba(185, 255, 73, 0.75);
+  background: rgba(255, 255, 255, 0);
+  border: 1px solid rgba(255, 255, 255, 0.199);
+  border-left: 2px solid rgba(73, 228, 255, 0.686);
   border-radius: 18px;
   will-change: transform, opacity;
 }
