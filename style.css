@@ -127,8 +127,7 @@ html, body {
 .models {
     position: relative;
     min-height: 100vh;
-    padding: 130px 8% 100px;
-
+    padding: 130px 8% 100px;;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -139,18 +138,21 @@ html, body {
 }
 .models-heading {
     margin-bottom: 100px;
+    margin-top: -100px;
 }
 
 .models-heading p {
     font-size: 11px;
     letter-spacing: 2px;
-    color: #536b75;
-    margin-bottom: 15px;
+    color: #9ff805;
+    margin-bottom: 1px;
+    font-family: 'Poppins', sans-serif;
 }
 .models-heading h2 {
     font-size: clamp(35px, 5vw, 65px);
     letter-spacing: -3px;
     color: #111;
+    font-family: 'Poppins', sans-serif;
 }
 .models-list {
     display: flex;
@@ -183,7 +185,7 @@ html, body {
 
 .model-card__surface {
     background: rgba(255, 255, 255, 0.82);
-    border: 1px solid rgba(255, 255, 255, 0.7);
+    
     border-radius: 18px;
 
     overflow: hidden;
