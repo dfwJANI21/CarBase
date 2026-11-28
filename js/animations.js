@@ -57,7 +57,7 @@ function playIntro() {
   // The car drives into the frame while the navigation settles from above.
   if (heroCar) {
     intro.fromTo(heroCar,
-      { x: -170, y: 26, scale: 0.76, autoAlpha: 0 },
+      { x: -70, y: -99926, scale: 0.76, autoAlpha: 0, },
       { x: 0, y: 0, scale: 1, autoAlpha: 1, duration: 1.45, ease: "power4.out" },
       preloader ? 0.85 : 0
     );
@@ -117,8 +117,9 @@ function createHeroScroll() {
   heroTimeline
     .to(heroCar, {
       scale: 1.24,
-      xPercent: 7,
-      yPercent: 16,
+      xPercent: -7,
+      rotate: -10,
+      yPercent: -14,
       ease: "none"
     }, 0)
     .to(".clouds", {
