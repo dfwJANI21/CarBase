@@ -49,8 +49,243 @@ heroTimeline.to(".fly", {
   ease: "none"
 }, 0);
 
-// CLASS CARD ANIMATIONS
-// No card tilt: only a very small cursor-follow movement.
+
+// CARD MOTION
+// Scroll reveal, image parallax and hover details are kept separate
+// so each part is easy to understand and adjust.
+
+function createCardScrollMotion(
+  card,
+  surface,
+  image,
+  eyebrow,
+  title,
+  details,
+  isDesktop,
+  isRight
+) {
+  const imageDirection = isRight ? 2.5 : -2.5;
+
+  // Reveal the card as it enters the viewport.
+  const reveal = gsap.timeline({
+    scrollTrigger: {
+      trigger: card,
+      start: "top 82%",
+      once: true
+    }
+  });
+
+  reveal
+    .fromTo(card,
+      { y: 58, autoAlpha: 0 },
+      { y: 0, autoAlpha: 1, duration: 0.95, ease: "power4.out" },
+      0
+    )
+    .fromTo(surface,
+      { clipPath: "inset(10% 7% 10% 7%)" },
+      { clipPath: "inset(0% 0% 0% 0%)", duration: 1.15, ease: "power4.inOut" },
+      0
+    )
+    .fromTo(image,
+      { scale: 1.2, xPercent: imageDirection },
+      { scale: 1.08, xPercent: 0, duration: 1.3, ease: "power3.out" },
+      0
+    )
+    .fromTo(eyebrow,
+      { y: 18, autoAlpha: 0 },
+      { y: 0, autoAlpha: 1, duration: 0.65, ease: "power3.out" },
+      0.48
+    )
+    .fromTo(title,
+      { y: 34, autoAlpha: 0 },
+      { y: 0, autoAlpha: 1, duration: 0.8, ease: "power4.out" },
+      0.56
+    );
+
+  // On smaller screens, the About panel is always visible below the image.
+  if (!isDesktop) {
+    reveal.fromTo(details,
+      { y: 22, autoAlpha: 0 },
+      { y: 0, autoAlpha: 1, duration: 0.7, ease: "power3.out" },
+      0.58
+    );
+  }
+
+  // A slow image drift gives the card depth while the page scrolls.
+  // The image is already scaled slightly, so its edges never show.
+  gsap.fromTo(image,
+    { yPercent: -5 },
+    {
+      yPercent: 5,
+      ease: "none",
+      scrollTrigger: {
+        trigger: card,
+        start: "top bottom",
+        end: "bottom top",
+        scrub: 0.6
+      }
+    }
+  );
+}
+
+
+function enableCardHover(card, surface, image, heading, details, isRight) {
+  const detailParts = details.querySelectorAll(
+    ".class-card__details-label, .class-card__description, .class-card__details-footer"
+  );
+  const arrow = details.querySelector(".class-card__arrow");
+
+  // The About panel starts just outside the photo and moves into place on hover.
+  gsap.set(details, {
+    x: isRight ? 24 : -24,
+    y: 12,
+    scale: 0.96,
+    autoAlpha: 0
+  });
+  gsap.set(detailParts, { y: 14, autoAlpha: 0 });
+  details.setAttribute("aria-hidden", "true");
+
+  // One timeline controls the full hover sequence.
+  const hoverTimeline = gsap.timeline({
+    paused: true,
+    defaults: { ease: "power3.out" }
+  });
+
+  hoverTimeline
+    .to(surface, {
+      scale: 1.02,
+      yPercent: -1.1,
+      duration: 0.55
+    }, 0)
+    .to(image, {
+      scale: 1.14,
+      duration: 0.65
+    }, 0)
+    .to(heading, {
+      y: -7,
+      duration: 0.45
+    }, 0)
+    .to(details, {
+      x: 0,
+      y: 0,
+      scale: 1,
+      autoAlpha: 1,
+      duration: 0.56
+    }, 0.04)
+    .to(detailParts, {
+      y: 0,
+      autoAlpha: 1,
+      duration: 0.45,
+      stagger: 0.065,
+      ease: "power2.out"
+    }, 0.18);
+
+  if (arrow) {
+    hoverTimeline.to(arrow, {
+      x: 5,
+      y: -5,
+      duration: 0.35
+    }, 0.24);
+  }
+
+  hoverTimeline.eventCallback("onStart", () => {
+    details.setAttribute("aria-hidden", "false");
+  });
+
+  hoverTimeline.eventCallback("onReverseComplete", () => {
+    details.setAttribute("aria-hidden", "true");
+  });
+
+  // quickTo reuses tweens, keeping cursor movement smooth without card tilt.
+  const surfaceX = gsap.quickTo(surface, "x", {
+    duration: 0.4,
+    ease: "power3.out"
+  });
+  const surfaceY = gsap.quickTo(surface, "y", {
+    duration: 0.4,
+    ease: "power3.out"
+  });
+  const imageX = gsap.quickTo(image, "x", {
+    duration: 0.45,
+    ease: "power3.out"
+  });
+  const imageY = gsap.quickTo(image, "y", {
+    duration: 0.45,
+    ease: "power3.out"
+  });
+
+  function resetCursorMotion() {
+    surfaceX(0);
+    surfaceY(0);
+    imageX(0);
+    imageY(0);
+  }
+
+  function openCard() {
+    hoverTimeline.play();
+  }
+
+  function closeCard() {
+    if (card.matches(":focus-within")) return;
+
+    hoverTimeline.reverse();
+    resetCursorMotion();
+  }
+
+  function handlePointerEnter(event) {
+    if (event.pointerType !== "mouse") return;
+    openCard();
+  }
+
+  function handlePointerMove(event) {
+    if (event.pointerType !== "mouse") return;
+
+    const bounds = card.getBoundingClientRect();
+    if (!bounds.width || !bounds.height) return;
+
+    const pointerX = (event.clientX - bounds.left) / bounds.width - 0.5;
+    const pointerY = (event.clientY - bounds.top) / bounds.height - 0.5;
+
+    // The photo follows the pointer slightly; the image moves in the opposite direction.
+    surfaceX(pointerX * 5);
+    surfaceY(pointerY * 4);
+    imageX(pointerX * -10);
+    imageY(pointerY * -7);
+  }
+
+  function handleFocusIn() {
+    openCard();
+  }
+
+  function handleFocusOut(event) {
+    if (card.contains(event.relatedTarget) || card.matches(":hover")) return;
+    closeCard();
+  }
+
+  card.addEventListener("pointerenter", handlePointerEnter);
+  card.addEventListener("pointermove", handlePointerMove);
+  card.addEventListener("pointerleave", closeCard);
+  card.addEventListener("focusin", handleFocusIn);
+  card.addEventListener("focusout", handleFocusOut);
+
+  // Remove listeners and tweens when the responsive mode changes.
+  return () => {
+    card.removeEventListener("pointerenter", handlePointerEnter);
+    card.removeEventListener("pointermove", handlePointerMove);
+    card.removeEventListener("pointerleave", closeCard);
+    card.removeEventListener("focusin", handleFocusIn);
+    card.removeEventListener("focusout", handleFocusOut);
+
+    hoverTimeline.kill();
+    surfaceX.tween.kill();
+    surfaceY.tween.kill();
+    imageX.tween.kill();
+    imageY.tween.kill();
+  };
+}
+
+
+// Match the animation to the device and the user's motion preference.
 const cardMotion = gsap.matchMedia();
 
 cardMotion.add({
@@ -58,162 +293,94 @@ cardMotion.add({
   touch: "(max-width: 760px), (hover: none)",
   reduceMotion: "(prefers-reduced-motion: reduce)"
 }, (context) => {
-  const conditions = context.conditions;
-  const desktop = conditions.desktop;
-  const reduceMotion = conditions.reduceMotion;
+  const desktop = context.conditions.desktop;
+  const reduceMotion = context.conditions.reduceMotion;
   const cards = gsap.utils.toArray("[data-class-card]");
-  const removeListeners = [];
+  const cleanupFunctions = [];
+
+  // Bring the section heading into view with a short stagger.
+  const modelsHeading = document.querySelector(".models-heading");
+
+  if (modelsHeading && !reduceMotion) {
+    const headingLabel = modelsHeading.querySelector("p");
+    const headingTitle = modelsHeading.querySelector("h2");
+
+    gsap.timeline({
+      scrollTrigger: {
+        trigger: modelsHeading,
+        start: "top 82%",
+        once: true
+      }
+    })
+      .fromTo(headingLabel,
+        { y: 20, autoAlpha: 0 },
+        { y: 0, autoAlpha: 1, duration: 0.65, ease: "power3.out" }
+      )
+      .fromTo(headingTitle,
+        { y: 42, autoAlpha: 0 },
+        { y: 0, autoAlpha: 1, duration: 0.85, ease: "power4.out" },
+        "-=0.28"
+      );
+  }
 
   cards.forEach((card) => {
     const surface = card.querySelector(".class-card__surface");
     const image = card.querySelector(".class-card__image");
+    const heading = card.querySelector(".class-card__heading");
+    const eyebrow = card.querySelector(".class-card__eyebrow");
+    const title = card.querySelector(".class-card__title");
     const details = card.querySelector("[data-card-details]");
 
-    if (!surface || !details) return;
+    if (!surface || !image || !heading || !eyebrow || !title || !details) return;
 
     const isRight = card.classList.contains("class-card--right");
 
-    // On touch screens, keep the About copy visible below each image.
-    if (!desktop || reduceMotion) {
-      gsap.set(details, { x: 0, y: 0, scale: 1, autoAlpha: 1 });
-      details.setAttribute("aria-hidden", "false");
-    } else {
-      // The panel starts tucked towards the image and pops out beside it.
+    // Touch users always see the About panel; desktop users reveal it on hover.
+    if (desktop && !reduceMotion) {
       gsap.set(details, {
         x: isRight ? 24 : -24,
         y: 12,
-        scale: 0.94,
+        scale: 0.96,
         autoAlpha: 0
       });
       details.setAttribute("aria-hidden", "true");
-    }
-
-    // Scroll reveal: fade and rise, with no rotation.
-    if (!reduceMotion) {
-      const direction = isRight ? 1 : -1;
-
-      gsap.from(card, {
-        x: direction * 32,
-        y: 48,
-        autoAlpha: 0,
-        duration: 0.85,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: card,
-          start: "top 86%",
-          once: true
-        }
-      });
-    }
-
-    if (!desktop || reduceMotion) return;
-
-    // One timeline controls the photo lift, gentle zoom and side-panel reveal.
-    const hoverTimeline = gsap.timeline({ paused: true });
-
-    hoverTimeline
-      .to(surface, {
-        scale: 1.015,
-        duration: 0.42,
-        ease: "power3.out"
-      }, 0)
-      .to(image, {
-        scale: 1.045,
-        duration: 0.55,
-        ease: "power3.out"
-      }, 0)
-      .to(details, {
+    } else {
+      gsap.set(details, {
         x: 0,
         y: 0,
         scale: 1,
-        autoAlpha: 1,
-        duration: 0.52,
-        ease: "back.out(1.25)"
-      }, 0.04);
-
-    hoverTimeline.eventCallback("onStart", () => {
+        autoAlpha: 1
+      });
       details.setAttribute("aria-hidden", "false");
-    });
-
-    hoverTimeline.eventCallback("onReverseComplete", () => {
-      details.setAttribute("aria-hidden", "true");
-    });
-
-    // quickTo reuses tweens for smooth pointer response; no rotation properties.
-    const xTo = gsap.quickTo(surface, "x", {
-      duration: 0.38,
-      ease: "power3.out"
-    });
-
-    const yTo = gsap.quickTo(surface, "y", {
-      duration: 0.38,
-      ease: "power3.out"
-    });
-
-    function resetCursorMovement() {
-      xTo(0);
-      yTo(0);
     }
 
-    function openCard() {
-      hoverTimeline.play();
+    if (!reduceMotion) {
+      createCardScrollMotion(
+        card,
+        surface,
+        image,
+        eyebrow,
+        title,
+        details,
+        desktop,
+        isRight
+      );
     }
 
-    function closeCard() {
-      if (card.matches(":focus-within")) return;
-      hoverTimeline.reverse();
-      resetCursorMovement();
+    // Hover and pointer effects are for desktop only.
+    if (desktop && !reduceMotion) {
+      cleanupFunctions.push(
+        enableCardHover(card, surface, image, heading, details, isRight)
+      );
     }
-
-    function handlePointerEnter(event) {
-      if (event.pointerType !== "mouse") return;
-      openCard();
-    }
-
-    function handlePointerMove(event) {
-      if (event.pointerType !== "mouse") return;
-
-      const bounds = card.getBoundingClientRect();
-      if (!bounds.width || !bounds.height) return;
-
-      const pointerX = (event.clientX - bounds.left) / bounds.width - 0.5;
-      const pointerY = (event.clientY - bounds.top) / bounds.height - 0.5;
-
-      // Only 4px of movement in either direction, following the cursor subtly.
-      xTo(pointerX * 8);
-      yTo(pointerY * 6);
-    }
-
-    function handleFocusIn() {
-      openCard();
-    }
-
-    function handleFocusOut(event) {
-      if (card.contains(event.relatedTarget) || card.matches(":hover")) return;
-      closeCard();
-    }
-
-    card.addEventListener("pointerenter", handlePointerEnter);
-    card.addEventListener("pointermove", handlePointerMove);
-    card.addEventListener("pointerleave", closeCard);
-    card.addEventListener("focusin", handleFocusIn);
-    card.addEventListener("focusout", handleFocusOut);
-
-    removeListeners.push(() => {
-      card.removeEventListener("pointerenter", handlePointerEnter);
-      card.removeEventListener("pointermove", handlePointerMove);
-      card.removeEventListener("pointerleave", closeCard);
-      card.removeEventListener("focusin", handleFocusIn);
-      card.removeEventListener("focusout", handleFocusOut);
-      hoverTimeline.kill();
-    });
   });
 
-  // Clean up listeners if the viewport or motion preference changes.
-  return () => removeListeners.forEach((remove) => remove());
+  // GSAP reverts its animations automatically; this removes our event listeners.
+  return () => cleanupFunctions.forEach((cleanup) => cleanup());
 });
 
-// Recalculate scroll positions once fonts and lazy-loaded layout settle.
+
+// Recalculate scroll positions after the page has loaded.
 window.addEventListener("load", () => {
   ScrollTrigger.refresh();
-});
+}, { once: true });
