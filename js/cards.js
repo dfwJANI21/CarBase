@@ -1,4 +1,6 @@
-/* Create the class cards from the editable data in car-classes.js. */
+/* Build the car-class cards from js/car-classes.js.
+   This file controls structure only; visual styling is in cards.css.
+*/
 (() => {
   const cardList = document.querySelector("[data-car-classes]");
   const carClasses = window.CAR_CLASSES;
@@ -17,6 +19,7 @@
     card.tabIndex = 0;
     card.setAttribute("aria-label", carClass.name + ". " + carClass.description);
 
+    // Image card: photo, contrast shade, and class name.
     const surface = document.createElement("div");
     surface.className = "class-card__surface";
 
@@ -45,16 +48,19 @@
     const title = document.createElement("h3");
     title.className = "class-card__title";
     title.textContent = carClass.name;
-    heading.append(eyebrow, title);
 
+    heading.append(eyebrow, title);
+    surface.append(image, shade, heading);
+
+    // About panel is a sibling of the image card, so it sits outside the photo.
     const details = document.createElement("aside");
     details.className = "class-card__details";
     details.dataset.cardDetails = "";
-    details.setAttribute("aria-hidden", "false");
+    details.setAttribute("aria-hidden", "true");
 
     const detailsLabel = document.createElement("span");
     detailsLabel.className = "class-card__details-label";
-    detailsLabel.textContent = carClass.eyebrow;
+    detailsLabel.textContent = "ABOUT THE CLASS";
 
     const description = document.createElement("p");
     description.className = "class-card__description";
@@ -73,10 +79,10 @@
 
     footer.append(footerText, arrow);
     details.append(detailsLabel, description, footer);
-    surface.append(image, shade, heading, details);
-    card.append(surface);
 
-    // Keep image credits alongside each entry so sources can be changed easily.
+    card.append(surface, details);
+
+    // Keep photo attribution with its data entry for easy maintenance.
     card.dataset.photoCredit = carClass.photoCredit || "";
     card.dataset.photoSource = carClass.photoSource || "";
 
