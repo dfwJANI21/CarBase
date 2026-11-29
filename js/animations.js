@@ -121,8 +121,9 @@ function createHeroScroll() {
   heroTimeline
     .to(heroCar, {
       xPercent: -7,
-      rotate: -10,
-      yPercent: -14,
+      rotate: -12,
+      yPercent: -10,
+      scale: 1.42,
       ease: "none"
     }, 0)
     .to(".clouds", {
@@ -130,13 +131,14 @@ function createHeroScroll() {
       ease: "none"
     }, 0)
     .to(".hero-text", {
-      yPercent: -62,
+      yPercent: -90,
+      filter: "blur(5.5px)",
       autoAlpha: 0,
       ease: "none"
     }, 0)
     .to(".header", {
-      y: -26,
-      autoAlpha: 0.65,
+      y: 1,
+      autoAlpha: 1,
       ease: "none"
     }, 0);
 }
@@ -154,7 +156,7 @@ function revealHeading(element) {
       ease: "power4.out",
       scrollTrigger: {
         trigger: element,
-        start: "top 82%",
+        start: "top 88%",
         once: true
       }
     });
@@ -176,7 +178,7 @@ function revealHeading(element) {
         ease: "power4.out",
         scrollTrigger: {
           trigger: element,
-          start: "top 82%",
+          start: "top 88%",
           once: true
         }
       });
@@ -218,7 +220,7 @@ function setupCarStories() {
     const reveal = gsap.timeline({
       scrollTrigger: {
         trigger: story,
-        start: "top 78%",
+        start: "top 88%",
         once: true
       }
     });
