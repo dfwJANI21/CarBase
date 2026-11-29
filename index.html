@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CarBase | Explore by Class</title>
+  <link rel="preconnect" href="https://images.unsplash.com">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="cards.css">
   <link rel="stylesheet" href="https://unpkg.com/lenis@1.3.29/dist/lenis.css">
   <link rel="stylesheet" href="motion.css">
   <link rel="stylesheet" href="car-sections.css">
@@ -60,111 +60,7 @@
       <h2 id="models-title">FIND YOUR KIND<br>OF DRIVE.</h2>
     </div>
 
-    <div class="car-stories">
-      <section class="car-story" data-car-story="sports-cars" aria-labelledby="sports-title">
-        <div class="car-story__inner">
-          <div class="car-story__visual">
-            <img
-              class="car-story__image"
-              src="https://images.unsplash.com/photo-1791847859006-ca40e5ffcb1e?auto=format&fit=crop&fm=jpg&w=1800&q=85"
-              alt="A sports car driving along a winding mountain road in warm evening light."
-              loading="lazy"
-              decoding="async"
-            >
-            <div class="car-story__visual-copy">
-              <span class="car-story__number">01 / 04 — CAR CLASS</span>
-              <h3 class="car-story__title" id="sports-title">SPORTS<br>CARS</h3>
-            </div>
-          </div>
-          <div class="car-story__content">
-            <span class="car-story__eyebrow">BUILT AROUND THE DRIVER</span>
-            <p class="car-story__description">Responsive handling, balanced power and a direct connection to the road. Sports cars put the driver at the centre of every journey.</p>
-            <div class="car-story__footer">
-              <span>THE ART OF THE DRIVE</span>
-              <span class="car-story__arrow" aria-hidden="true">↗</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="car-story car-story--reverse" data-car-story="supercars" aria-labelledby="supercars-title">
-        <div class="car-story__inner">
-          <div class="car-story__visual">
-            <img
-              class="car-story__image"
-              src="https://images.unsplash.com/photo-1678026510620-a5036c80fcaf?auto=format&fit=crop&fm=jpg&w=1800&q=85"
-              alt="An orange Bugatti Chiron Pur Sport parked outside a modern building."
-              loading="lazy"
-              decoding="async"
-            >
-            <div class="car-story__visual-copy">
-              <span class="car-story__number">02 / 04 — CAR CLASS</span>
-              <h3 class="car-story__title" id="supercars-title">SUPER<br>CARS</h3>
-            </div>
-          </div>
-          <div class="car-story__content">
-            <span class="car-story__eyebrow">ENGINEERED TO EXCESS</span>
-            <p class="car-story__description">Extreme power, sculpted aerodynamics and uncompromising engineering. Supercars turn every drive into an event.</p>
-            <div class="car-story__footer">
-              <span>BEYOND THE ORDINARY</span>
-              <span class="car-story__arrow" aria-hidden="true">↗</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="car-story" data-car-story="suvs" aria-labelledby="suvs-title">
-        <div class="car-story__inner">
-          <div class="car-story__visual">
-            <img
-              class="car-story__image"
-              src="https://images.unsplash.com/photo-1759177628407-ce741877ef10?auto=format&fit=crop&fm=jpg&w=1800&q=85"
-              alt="A white luxury SUV on a city street with modern buildings in the background."
-              loading="lazy"
-              decoding="async"
-            >
-            <div class="car-story__visual-copy">
-              <span class="car-story__number">03 / 04 — CAR CLASS</span>
-              <h3 class="car-story__title" id="suvs-title">SPORT<br>UTILITY</h3>
-            </div>
-          </div>
-          <div class="car-story__content">
-            <span class="car-story__eyebrow">ROOM FOR EVERY ROAD</span>
-            <p class="car-story__description">Space, capability and confidence, with comfort built into every journey. SUVs bring versatility without losing their presence.</p>
-            <div class="car-story__footer">
-              <span>FREEDOM TO EXPLORE</span>
-              <span class="car-story__arrow" aria-hidden="true">↗</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="car-story car-story--reverse" data-car-story="luxury-sedans" aria-labelledby="sedans-title">
-        <div class="car-story__inner">
-          <div class="car-story__visual">
-            <img
-              class="car-story__image"
-              src="https://images.unsplash.com/photo-1763789381416-7b94c5f97560?auto=format&fit=crop&fm=jpg&w=1800&q=85"
-              alt="A black luxury sedan parked on a tree-lined road."
-              loading="lazy"
-              decoding="async"
-            >
-            <div class="car-story__visual-copy">
-              <span class="car-story__number">04 / 04 — CAR CLASS</span>
-              <h3 class="car-story__title" id="sedans-title">LUXURY<br>SEDANS</h3>
-            </div>
-          </div>
-          <div class="car-story__content">
-            <span class="car-story__eyebrow">COMFORT, REFINED</span>
-            <p class="car-story__description">Quiet power, considered details and effortless comfort. Luxury sedans make every arrival feel as good as the journey.</p>
-            <div class="car-story__footer">
-              <span>ARRIVE DIFFERENTLY</span>
-              <span class="car-story__arrow" aria-hidden="true">↗</span>
-            </div>
-          </div>
-        </div>
-      </section>
-    </div>
+    <div class="car-stories" data-car-stories></div>
   </section>
 
   <section class="motion-marquee" aria-label="CarBase philosophy">
@@ -214,6 +110,8 @@
   <script src="https://unpkg.com/lenis@1.3.29/dist/lenis.min.js" defer></script>
   <script src="js/cloud-shader.js" defer></script>
   <script src="js/smooth-scroll.js" defer></script>
+  <script src="js/car-classes.js" defer></script>
+  <script src="js/cards.js" defer></script>
   <script src="js/cursor.js" defer></script>
   <script src="js/animations.js" defer></script>
 </body>

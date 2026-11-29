@@ -1,11 +1,16 @@
-/* CARBASE — FULL-WIDTH CLASS STORIES
-   These are scroll sections, not individual cards.
-   Existing style.css and cards.css remain in the project unchanged.
+/* CARBASE — CAR CLASS STORIES
+   Full-width scroll sections that stack on top of each other on desktop.
+   Markup is built by js/cards.js, motion lives in js/stories.js.
+   Per-class colours come from inline custom properties: --story-bg, --story-accent.
 */
 
 .models {
-  min-height: 0;
-  padding: clamp(92px, 9vw, 140px) 0 8vh;
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: clamp(92px, 9vw, 140px) 0 0;
+  /* Same colour as the first story, so the heading blends into it. */
+  background: #355082;
   overflow: visible;
 }
 
@@ -38,14 +43,24 @@
   overflow: visible;
 }
 
+/* Zero-height scroll anchors (see cards.js). */
+.car-story-marker {
+  display: block;
+  height: 0;
+}
+
+/* STORY */
 .car-story {
+  --story-bg: #355082;
+  --story-accent: #95ff00;
+
   position: sticky;
   top: 10vh;
-  z-index: 1;
+  z-index: calc(var(--i, 0) + 1);
   width: 100%;
   min-height: 88vh;
   padding: 0 4.5vw 10vh;
-  background: #355082;
+  background: var(--story-bg);
   isolation: isolate;
 }
 
@@ -57,7 +72,7 @@
   width: min(100%, 1600px);
   min-height: 76vh;
   margin: 0 auto;
-  transform-origin: center top;
+  transform-origin: 50% 0%;
   will-change: transform, filter;
 }
 
@@ -71,26 +86,35 @@
   grid-row: 1;
 }
 
+/* PHOTO */
 .car-story__visual {
   position: relative;
   min-width: 0;
   min-height: 70vh;
   overflow: hidden;
-  background: #182a43;
+  background: #0f1b2e;
   clip-path: inset(0);
   isolation: isolate;
 }
 
+/* The photo is taller than its frame (12% extra top and bottom) so parallax
+   and scroll-skew can move it without ever exposing the frame background. */
 .car-story__image {
   position: absolute;
-  inset: 0;
+  top: -12%;
+  left: 0;
   display: block;
   width: 100%;
-  height: 100%;
+  height: 124%;
   object-fit: cover;
   object-position: center;
-  transform: scale(1.08);
   will-change: transform;
+}
+
+.car-story__visual.is-fallback {
+  background:
+    radial-gradient(circle at 70% 30%, color-mix(in srgb, var(--story-accent) 35%, transparent), transparent 60%),
+    var(--story-bg);
 }
 
 .car-story__visual::after {
@@ -102,6 +126,26 @@
     linear-gradient(0deg, rgba(4, 10, 20, 0.78), transparent 66%);
   content: "";
   pointer-events: none;
+}
+
+/* HEADLIGHT — a pool of light follows the pointer, everything else dims.
+   --mx / --my are written by stories.js while the pointer is over the photo. */
+.car-story__light {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+  background:
+    radial-gradient(circle 240px at var(--mx, 50%) var(--my, 50%),
+      color-mix(in srgb, var(--story-accent) 34%, transparent), transparent 72%),
+    radial-gradient(circle 360px at var(--mx, 50%) var(--my, 50%),
+      transparent 0%, rgba(3, 7, 14, 0.66) 100%);
+}
+
+.car-story__visual.is-lit .car-story__light {
+  opacity: 1;
 }
 
 .car-story__visual-copy {
@@ -116,7 +160,7 @@
 .car-story__number {
   display: block;
   margin-bottom: 16px;
-  color: #b9ff49;
+  color: var(--story-accent);
   font: 600 11px/1.4 'Poppins', sans-serif;
   letter-spacing: 0.2em;
 }
@@ -128,8 +172,23 @@
   font: 800 clamp(42px, 6.6vw, 100px)/0.86 'Poppins', sans-serif;
   letter-spacing: -0.075em;
   text-transform: uppercase;
+  will-change: transform;
 }
 
+/* Each title line is its own mask, so the text can rise out of it. */
+.car-story__line {
+  display: block;
+  margin: -0.12em 0;
+  padding: 0.12em 0;
+  overflow: hidden;
+}
+
+.car-story__line-inner {
+  display: block;
+  will-change: transform;
+}
+
+/* COPY */
 .car-story__content {
   display: flex;
   flex-direction: column;
@@ -143,7 +202,7 @@
 .car-story__eyebrow {
   display: block;
   margin-bottom: clamp(26px, 4vw, 54px);
-  color: #b9ff49;
+  color: var(--story-accent);
   font: 600 11px/1.5 'Poppins', sans-serif;
   letter-spacing: 0.17em;
   text-transform: uppercase;
@@ -157,6 +216,7 @@
 }
 
 .car-story__footer {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -165,24 +225,176 @@
   max-width: 520px;
   margin-top: clamp(42px, 6vw, 88px);
   padding-top: 18px;
-  border-top: 1px solid rgba(255, 255, 255, 0.25);
   color: #f5f7fb;
   font: 600 10px/1.4 'Poppins', sans-serif;
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
 
-.car-story__arrow {
-  color: #95ff00;
-  font-size: 28px;
-  line-height: 1;
+/* The footer line is an element (not a border) so it can draw itself in. */
+.car-story__rule {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.25);
+  transform-origin: left center;
 }
 
-/* Each section receives a higher layer, so it naturally covers the one before it. */
-.car-story:nth-child(1) { z-index: 1; }
-.car-story:nth-child(2) { z-index: 2; }
-.car-story:nth-child(3) { z-index: 3; }
-.car-story:nth-child(4) { z-index: 4; }
+.car-story__arrow {
+  color: var(--story-accent);
+  font-size: 28px;
+  line-height: 1;
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.car-story:hover .car-story__arrow {
+  transform: translate(5px, -5px);
+}
+
+/* The veil dims a story while the next one slides over it. */
+.car-story__veil {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  background: #02060d;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* SIDE RAIL — fixed progress indicator, desktop only. */
+.story-rail {
+  --accent: #95ff00;
+
+  position: fixed;
+  top: 50%;
+  right: clamp(8px, 1.1vw, 22px);
+  z-index: 60;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  color: #f5f7fb;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(14px, -50%);
+  transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s linear 0.6s;
+}
+
+.story-rail.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(0, -50%);
+  transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.story-rail__count {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font: 700 11px/1 'Poppins', sans-serif;
+  letter-spacing: 0.12em;
+}
+
+.story-rail__odo {
+  display: block;
+  height: 14px;
+  overflow: hidden;
+  color: var(--accent);
+  line-height: 14px;
+}
+
+.story-rail__odo-col {
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+}
+
+.story-rail__odo-col span {
+  display: block;
+  height: 14px;
+}
+
+.story-rail__total {
+  color: rgba(245, 247, 251, 0.55);
+  font-size: 9px;
+}
+
+.story-rail__track {
+  position: relative;
+  width: 2px;
+  height: 24vh;
+  min-height: 120px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.story-rail__fill {
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform: scaleY(0);
+  transform-origin: top center;
+}
+
+.story-rail__tick {
+  position: absolute;
+  top: var(--p);
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border: 1.5px solid rgba(255, 255, 255, 0.6);
+  border-radius: 50%;
+  background: #0b1018;
+  cursor: pointer;
+  pointer-events: auto;
+  transform: translate(-50%, -50%);
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.3s ease, border-color 0.3s ease;
+}
+
+/* Bigger invisible hit area, easier to click than the 9px dot. */
+.story-rail__tick::after {
+  position: absolute;
+  inset: -10px;
+  content: "";
+}
+
+.story-rail__tick:hover {
+  transform: translate(-50%, -50%) scale(1.35);
+}
+
+.story-rail__tick.is-active {
+  border-color: var(--accent);
+  background: var(--accent);
+  transform: translate(-50%, -50%) scale(1.5);
+}
+
+.story-rail__tick:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.story-rail__name {
+  color: rgba(245, 247, 251, 0.85);
+  font: 600 10px/1 'Poppins', sans-serif;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+}
+
+.story-rail__name span {
+  display: block;
+}
+
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .story-rail {
+    display: flex;
+  }
+}
 
 /* Smaller screens use normal vertical flow instead of a sticky stack. */
 @media (max-width: 899px) {
@@ -202,6 +414,7 @@
   .car-story {
     position: relative;
     top: auto;
+    z-index: auto;
     min-height: 0;
     padding: 0 5vw 72px;
   }
@@ -262,10 +475,18 @@
   }
 }
 
+/* Reduced motion: plain vertical flow, nothing sticky, nothing moving. */
 @media (prefers-reduced-motion: reduce) {
-  .car-story,
+  .car-story {
+    position: relative;
+    top: auto;
+    z-index: auto;
+  }
+
   .car-story__inner,
   .car-story__image,
+  .car-story__title,
+  .car-story__line-inner,
   .models-heading h2 {
     will-change: auto;
   }

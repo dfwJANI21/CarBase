@@ -139,18 +139,6 @@ html.has-custom-cursor [data-magnetic] {
   background: rgba(255, 255, 255, 0.12);
 }
 
-/* The original cards.css remains the source of card layout and styling.
-   This layer only lets the desktop stack use native sticky positioning. */
-@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
-  .models {
-    overflow: visible;
-  }
-
-  .models-list {
-    overflow: visible;
-  }
-}
-
 /* EDITORIAL MARQUEE */
 .motion-marquee {
   position: relative;

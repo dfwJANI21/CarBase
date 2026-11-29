@@ -1,99 +1,158 @@
-/* Build the car-class cards from js/car-classes.js.
-   This file controls structure only; visual styling is in cards.css.
+/* CAR CLASS STORIES — RENDERER
+   Builds the full-width story sections and the side progress rail from
+   js/car-classes.js. This file is structure only: the look lives in
+   car-sections.css and the motion lives in stories.js.
 */
 (() => {
-  const cardList = document.querySelector("[data-car-classes]");
-  const carClasses = window.CAR_CLASSES;
+  const mount = document.querySelector("[data-car-stories]");
+  const classes = window.CAR_CLASSES;
 
-  if (!cardList || !Array.isArray(carClasses)) {
-    console.warn("CarBase: car class data or card list is missing.");
+  if (!mount || !Array.isArray(classes) || !classes.length) {
+    console.warn("CarBase: car class data or the story container is missing.");
     return;
   }
 
-  function createCard(carClass, index) {
-    const side = index % 2 === 0 ? "left" : "right";
-    const card = document.createElement("article");
+  const total = classes.length;
+  const pad = (n) => String(n).padStart(2, "0");
 
-    card.className = "class-card class-card--" + side;
-    card.dataset.classCard = carClass.slug;
-    card.tabIndex = 0;
-    card.setAttribute("aria-label", carClass.name + ". " + carClass.description);
+  function make(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  }
 
-    // Image card: photo, contrast shade, and class name.
-    const surface = document.createElement("div");
-    surface.className = "class-card__surface";
+  // Unsplash serves any width we ask for, so one URL becomes a responsive srcset.
+  const WIDTHS = [800, 1200, 1800];
+  const withWidth = (url, width) => url.replace(/([?&])w=\d+/, "$1w=" + width);
 
-    const image = document.createElement("img");
-    image.className = "class-card__image";
-    image.src = carClass.image;
+  function createImage(carClass, visual) {
+    const image = make("img", "car-story__image");
+    image.src = withWidth(carClass.image, 1200);
+    image.srcset = WIDTHS.map((w) => withWidth(carClass.image, w) + " " + w + "w").join(", ");
+    image.sizes = "(min-width: 900px) 56vw, 92vw";
     image.alt = carClass.imageAlt;
     image.loading = "lazy";
     image.decoding = "async";
+
+    // If a photo ever fails, the section keeps its colour and still looks intentional.
     image.addEventListener("error", () => {
-      card.classList.add("class-card--image-fallback");
+      visual.classList.add("is-fallback");
       image.remove();
     }, { once: true });
 
-    const shade = document.createElement("div");
-    shade.className = "class-card__shade";
-    shade.setAttribute("aria-hidden", "true");
+    return image;
+  }
 
-    const heading = document.createElement("div");
-    heading.className = "class-card__heading";
+  function createStory(carClass, index) {
+    const story = make("section", "car-story" + (index % 2 === 1 ? " car-story--reverse" : ""));
+    story.dataset.carStory = carClass.slug;
+    story.setAttribute("aria-labelledby", carClass.slug + "-title");
+    story.style.setProperty("--i", index);
+    story.style.setProperty("--story-bg", carClass.bg);
+    story.style.setProperty("--story-accent", carClass.accent);
 
-    const eyebrow = document.createElement("span");
-    eyebrow.className = "class-card__eyebrow";
-    eyebrow.textContent = carClass.number + " / CAR CLASS";
+    const inner = make("div", "car-story__inner");
 
-    const title = document.createElement("h3");
-    title.className = "class-card__title";
-    title.textContent = carClass.name;
+    // Left/right: photo, headlight layer, number and big title.
+    const visual = make("div", "car-story__visual");
+    const light = make("div", "car-story__light");
+    light.setAttribute("aria-hidden", "true");
 
-    heading.append(eyebrow, title);
-    surface.append(image, shade, heading);
+    const visualCopy = make("div", "car-story__visual-copy");
+    const number = make("span", "car-story__number", pad(index + 1) + " / " + pad(total) + " — CAR CLASS");
+    const title = make("h3", "car-story__title");
+    title.id = carClass.slug + "-title";
 
-    // About panel is a sibling of the image card, so it sits outside the photo.
-    const details = document.createElement("aside");
-    details.className = "class-card__details";
-    details.dataset.cardDetails = "";
-    details.setAttribute("aria-hidden", "true");
+    carClass.titleLines.forEach((text, lineIndex) => {
+      if (lineIndex) title.append(" ");
+      const line = make("span", "car-story__line");
+      line.append(make("span", "car-story__line-inner", text));
+      title.append(line);
+    });
 
-    const detailsLabel = document.createElement("span");
-    detailsLabel.className = "class-card__details-label";
-    detailsLabel.textContent = "ABOUT THE CLASS";
+    visualCopy.append(number, title);
+    visual.append(createImage(carClass, visual), light, visualCopy);
 
-    const description = document.createElement("p");
-    description.className = "class-card__description";
-    description.textContent = carClass.description;
-
-    const footer = document.createElement("div");
-    footer.className = "class-card__details-footer";
-
-    const footerText = document.createElement("span");
-    footerText.textContent = "EXPLORE THE CLASS";
-
-    const arrow = document.createElement("span");
-    arrow.className = "class-card__arrow";
-    arrow.textContent = "↗";
+    // Opposite side: eyebrow, description and footer line.
+    const content = make("div", "car-story__content");
+    const footer = make("div", "car-story__footer");
+    const rule = make("span", "car-story__rule");
+    const arrow = make("span", "car-story__arrow", "↗");
+    rule.setAttribute("aria-hidden", "true");
     arrow.setAttribute("aria-hidden", "true");
+    footer.append(rule, make("span", "", carClass.tagline), arrow);
 
-    footer.append(footerText, arrow);
-    details.append(detailsLabel, description, footer);
+    content.append(
+      make("span", "car-story__eyebrow", carClass.eyebrow),
+      make("p", "car-story__description", carClass.description),
+      footer
+    );
 
-    card.append(surface, details);
+    inner.append(visual, content);
 
-    // Keep photo attribution with its data entry for easy maintenance.
-    card.dataset.photoCredit = carClass.photoCredit || "";
-    card.dataset.photoSource = carClass.photoSource || "";
+    // The veil darkens the whole section while the next one covers it.
+    const veil = make("div", "car-story__veil");
+    veil.setAttribute("aria-hidden", "true");
 
-    return card;
+    story.append(inner, veil);
+    return story;
+  }
+
+  // A zero-height marker sits before every story. Stories are position: sticky,
+  // so their own box moves; markers stay put and give ScrollTrigger stable positions.
+  function createMarker() {
+    const marker = make("span", "car-story-marker");
+    marker.dataset.storyMarker = "";
+    marker.setAttribute("aria-hidden", "true");
+    return marker;
+  }
+
+  function createRail() {
+    const rail = make("nav", "story-rail");
+    rail.dataset.storyRail = "";
+    rail.setAttribute("aria-label", "Car classes");
+    rail.style.setProperty("--accent", classes[0].accent);
+
+    // Odometer: every number is stacked in one column and the column slides.
+    const count = make("div", "story-rail__count");
+    count.setAttribute("aria-hidden", "true");
+    const odo = make("span", "story-rail__odo");
+    const odoColumn = make("span", "story-rail__odo-col");
+    odoColumn.dataset.railOdo = "";
+    classes.forEach((_, i) => odoColumn.append(make("span", "", pad(i + 1))));
+    odo.append(odoColumn);
+    count.append(odo, make("span", "story-rail__total", "/ " + pad(total)));
+
+    const track = make("div", "story-rail__track");
+    const fill = make("span", "story-rail__fill");
+    fill.dataset.railFill = "";
+    fill.setAttribute("aria-hidden", "true");
+    track.append(fill);
+
+    classes.forEach((carClass, i) => {
+      const tick = make("button", "story-rail__tick");
+      tick.type = "button";
+      tick.dataset.railTick = i;
+      tick.setAttribute("aria-label", "Go to " + carClass.label);
+      tick.style.setProperty("--p", (total > 1 ? (i / (total - 1)) * 100 : 0) + "%");
+      track.append(tick);
+    });
+
+    const name = make("span", "story-rail__name");
+    name.dataset.railName = "";
+    name.setAttribute("aria-hidden", "true");
+    name.append(make("span", "", classes[0].label));
+
+    rail.append(count, track, name);
+    return rail;
   }
 
   const fragment = document.createDocumentFragment();
-
-  carClasses.forEach((carClass, index) => {
-    fragment.append(createCard(carClass, index));
+  classes.forEach((carClass, index) => {
+    fragment.append(createMarker(), createStory(carClass, index));
   });
 
-  cardList.append(fragment);
+  mount.append(fragment);
+  document.body.append(createRail());
 })();
