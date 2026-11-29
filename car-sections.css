@@ -306,15 +306,21 @@
   transform-origin: left center;
 }
 
+/* GSAP animates .car-story__arrow (reveal), so the hover nudge lives on the SVG:
+   a CSS transition on the same element makes the two fight. */
 .car-story__arrow {
   display: inline-flex;
   flex: none;
   color: var(--story-accent);
+}
+
+.car-story__arrow svg {
+  display: block;
   transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.car-story:hover .car-story__arrow {
-  transform: translate(5px, -5px);
+.car-story:hover .car-story__arrow svg {
+  transform: translate(4px, -4px);
 }
 
 /* The veil dims a story while the next one slides over it. */
