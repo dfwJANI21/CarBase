@@ -129,6 +129,123 @@
       .fromTo(veil, { opacity: 0 }, { opacity: 0.6 }, 0);
   }
 
+  // 05 — PROGRESS RAIL + ACCENT SHIFT (desktop)
+  // A fixed rail on the right shows which class you are on: an odometer rolls the
+  // number, the line fills with scroll, the accent colour eases to the class colour,
+  // and every dot is a button that scrolls straight to its story.
+  function storyRail(stories, root) {
+    const rail = document.querySelector("[data-story-rail]");
+    const classes = window.CAR_CLASSES;
+    if (!rail || !Array.isArray(classes)) return () => {};
+
+    const odometer = rail.querySelector("[data-rail-odo]");
+    const fill = rail.querySelector("[data-rail-fill]");
+    const nameText = rail.querySelector("[data-rail-name] span");
+    const ticks = Array.from(rail.querySelectorAll("[data-rail-tick]"));
+    const total = stories.length;
+    let current = -1;
+
+    function setActive(index) {
+      if (index === current) return;
+      const isFirst = current === -1;
+      current = index;
+
+      // Odometer: the column is `total` numbers tall, so each step is 100 / total %.
+      gsap.to(odometer, {
+        yPercent: -(100 / total) * index,
+        duration: isFirst ? 0 : 0.8,
+        ease: "power4.inOut",
+        overwrite: true
+      });
+
+      ticks.forEach((tick, i) => {
+        tick.classList.toggle("is-active", i === index);
+        if (i === index) tick.setAttribute("aria-current", "true");
+        else tick.removeAttribute("aria-current");
+      });
+
+      gsap.to(rail, {
+        "--accent": classes[index].accent,
+        duration: isFirst ? 0 : 0.8,
+        ease: "power2.out",
+        overwrite: "auto"
+      });
+
+      gsap.killTweensOf(nameText);
+      if (isFirst) {
+        nameText.textContent = classes[index].label;
+      } else {
+        gsap.timeline()
+          .to(nameText, { autoAlpha: 0, y: -10, duration: 0.2, ease: "power2.in" })
+          .add(() => { nameText.textContent = classes[index].label; })
+          .fromTo(nameText, { y: 10 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: "power3.out" });
+      }
+    }
+
+    // Show the rail only while the stack is on screen.
+    ScrollTrigger.create({
+      trigger: stories[0].marker,
+      start: "top 45%",
+      endTrigger: root,
+      end: "bottom 55%",
+      onToggle: (self) => rail.classList.toggle("is-visible", self.isActive)
+    });
+
+    // Which story is current: it changes when the next one is halfway up the screen.
+    stories.forEach(({ marker, nextMarker }, index) => {
+      ScrollTrigger.create({
+        trigger: marker,
+        start: "top 55%",
+        endTrigger: nextMarker || root,
+        end: nextMarker ? "top 55%" : "bottom 55%",
+        onToggle: (self) => { if (self.isActive) setActive(index); }
+      });
+    });
+
+    // The line fills from the first story settling to the last one settling.
+    if (total > 1) {
+      gsap.fromTo(fill,
+        { scaleY: 0 },
+        {
+          scaleY: 1,
+          ease: "none",
+          scrollTrigger: {
+            trigger: stories[0].marker,
+            start: "top top",
+            endTrigger: stories[total - 1].marker,
+            end: "top top",
+            scrub: true
+          }
+        }
+      );
+    }
+
+    // Jump targets: the scroll position where each story is fully settled.
+    const settle = stories.map(({ marker }) =>
+      ScrollTrigger.create({ trigger: marker, start: "top top", end: "+=1" })
+    );
+
+    const handlers = ticks.map((tick, i) => {
+      const onClick = () => {
+        const lenis = window.carBaseLenis;
+        if (lenis) lenis.scrollTo(settle[i].start, { duration: 1.6 });
+        else window.scrollTo({ top: settle[i].start, behavior: "smooth" });
+      };
+      tick.addEventListener("click", onClick);
+      return () => tick.removeEventListener("click", onClick);
+    });
+
+    // Put the rail back the way it was if this breakpoint stops applying.
+    return () => {
+      handlers.forEach((remove) => remove());
+      rail.classList.remove("is-visible");
+      ticks.forEach((tick) => tick.classList.remove("is-active"));
+      gsap.set([odometer, fill, nameText], { clearProps: "all" });
+      gsap.set(rail, { clearProps: "--accent" });
+      current = -1;
+    };
+  }
+
   /* @scenes */
 
   function init() {
@@ -153,6 +270,7 @@
         /* @per-story */
       });
 
+      if (desktop) cleanups.push(storyRail(stories, root));
       /* @global */
 
       return () => cleanups.forEach((fn) => fn());
