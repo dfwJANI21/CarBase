@@ -103,7 +103,7 @@ function createHeroScroll() {
   const heroCar = document.querySelector(".hero-car");
   if (!hero || !heroCar) return;
 
-  // The car is already small before scrolling begins.
+  // The car starts small, then grows into the frame as the hero scrolls.
   gsap.set(heroCar, { scale: 0.72 });
 
   const heroTimeline = gsap.timeline({
@@ -117,12 +117,12 @@ function createHeroScroll() {
     }
   });
 
-  // Preserve your car's existing direction and movement; do not animate its scale.
   heroTimeline
     .to(heroCar, {
       xPercent: -7,
-      rotate: -10,
-      yPercent: -14,
+      rotate: -12,
+      yPercent: -10,
+      scale: 1.42,
       ease: "none"
     }, 0)
     .to(".clouds", {
@@ -130,14 +130,20 @@ function createHeroScroll() {
       ease: "none"
     }, 0)
     .to(".hero-text", {
-      yPercent: -62,
+      yPercent: -90,
+      filter: "blur(5.5px)",
       autoAlpha: 0,
+      ease: "none"
+    }, 0)
+    .to(".header", {
+      y: 1,
+      autoAlpha: 1,
       ease: "none"
     }, 0);
 }
 
 
-// 03 — SPLIT HEADING REVEALS
+// // 03 — SPLIT HEADING REVEALS
 function revealHeading(element) {
   if (!element) return;
 
@@ -149,7 +155,7 @@ function revealHeading(element) {
       ease: "power4.out",
       scrollTrigger: {
         trigger: element,
-        start: "top 82%",
+        start: "top 88%",
         once: true
       }
     });
@@ -171,7 +177,7 @@ function revealHeading(element) {
         ease: "power4.out",
         scrollTrigger: {
           trigger: element,
-          start: "top 82%",
+          start: "top 88%",
           once: true
         }
       });
