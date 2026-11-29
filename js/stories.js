@@ -246,6 +246,42 @@
     };
   }
 
+  // 06 — VELOCITY SKEW (desktop)
+  // Photos and titles lean into the scroll: the faster you scroll, the harder they
+  // skew, then they settle back. It is what makes the section feel like speed.
+  function velocitySkew(stories, root) {
+    const targets = stories.flatMap(({ image, title }) => [image, title]);
+    const setSkew = gsap.quickSetter(targets, "skewY", "deg");
+    const clampSkew = gsap.utils.clamp(-3, 3);
+    const proxy = { skew: 0 };
+
+    ScrollTrigger.create({
+      trigger: root,
+      start: "top bottom",
+      end: "bottom top",
+      onUpdate: (self) => {
+        const skew = clampSkew(self.getVelocity() / -500);
+
+        // Only react when the push is stronger than the current lean; otherwise let it settle.
+        if (Math.abs(skew) > Math.abs(proxy.skew)) {
+          proxy.skew = skew;
+          gsap.to(proxy, {
+            skew: 0,
+            duration: 0.9,
+            ease: "power3.out",
+            overwrite: true,
+            onUpdate: () => setSkew(proxy.skew)
+          });
+        }
+      }
+    });
+
+    return () => {
+      gsap.killTweensOf(proxy);
+      gsap.set(targets, { clearProps: "skewY" });
+    };
+  }
+
   /* @scenes */
 
   function init() {
@@ -271,6 +307,7 @@
       });
 
       if (desktop) cleanups.push(storyRail(stories, root));
+      if (desktop) cleanups.push(velocitySkew(stories, root));
       /* @global */
 
       return () => cleanups.forEach((fn) => fn());
