@@ -6,7 +6,6 @@
 html,
 body {
   overflow-x: clip;
-  background-color: #355082;
 }
 
 /* The hero navigation must sit directly over the sky, never on a white bar. */
