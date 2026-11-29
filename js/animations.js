@@ -185,109 +185,7 @@ function revealHeading(element) {
 }
 
 
-// 04 — FULL-WIDTH CAR STORIES
-function setupCarStories() {
-  const stories = gsap.utils.toArray("[data-car-story]");
-  if (!stories.length) return;
-
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  stories.forEach((story, index) => {
-    const inner = story.querySelector(".car-story__inner");
-    const visual = story.querySelector(".car-story__visual");
-    const image = story.querySelector(".car-story__image");
-    const visualCopy = story.querySelector(".car-story__visual-copy");
-    const eyebrow = story.querySelector(".car-story__eyebrow");
-    const description = story.querySelector(".car-story__description");
-    const footer = story.querySelector(".car-story__footer");
-
-    if (!inner || !visual || !image || !visualCopy || !eyebrow || !description || !footer) return;
-
-    const isReverse = story.classList.contains("car-story--reverse");
-    gsap.set(story, { zIndex: index + 1 });
-
-    if (reduceMotion) {
-      gsap.set([eyebrow, description, footer, visualCopy], {
-        autoAlpha: 1,
-        clearProps: "transform"
-      });
-      return;
-    }
-
-    // Reveal the section image and its editorial copy together.
-    const reveal = gsap.timeline({
-      scrollTrigger: {
-        trigger: story,
-        start: "top 78%",
-        once: true
-      }
-    });
-
-    reveal
-      .fromTo(visual,
-        { clipPath: isReverse ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)" },
-        { clipPath: "inset(0 0 0 0)", duration: 1.1, ease: "power4.inOut" },
-        0
-      )
-      .fromTo(image,
-        { scale: 1.18, xPercent: isReverse ? 5 : -5 },
-        { scale: 1, xPercent: 0, duration: 1.35, ease: "power4.out" },
-        0
-      )
-      .fromTo(visualCopy,
-        { y: 28, autoAlpha: 0 },
-        { y: 0, autoAlpha: 1, duration: 0.8, ease: "power3.out" },
-        0.42
-      )
-      .fromTo([eyebrow, description, footer],
-        { y: 34, autoAlpha: 0 },
-        {
-          y: 0,
-          autoAlpha: 1,
-          duration: 0.8,
-          stagger: 0.13,
-          ease: "power3.out"
-        },
-        0.28
-      );
-
-    // The photo drifts slowly within its own section as the page moves.
-    gsap.fromTo(image,
-      { yPercent: -4 },
-      {
-        yPercent: 4,
-        ease: "none",
-        scrollTrigger: {
-          trigger: story,
-          start: "top bottom",
-          end: "bottom top",
-          scrub: 0.65
-        }
-      }
-    );
-
-    // Each incoming story pushes the previous one back in the stack.
-    const nextStory = stories[index + 1];
-
-    if (nextStory) {
-      gsap.to(inner, {
-        scale: 0.94,
-        y: -34,
-        filter: "brightness(0.58)",
-        ease: "none",
-        scrollTrigger: {
-          trigger: nextStory,
-          start: "top 78%",
-          end: "top 12%",
-          scrub: 0.7
-        }
-      });
-    }
-  });
-}
-
-
-// 05 — MARQUEE
+// 04 — MARQUEE
 function setupMarquee() {
   const track = document.querySelector("[data-marquee]");
   if (!track || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -301,10 +199,11 @@ function setupMarquee() {
 }
 
 
-// 06 — PAGE SETUP
+// 05 — PAGE SETUP
 function initMotion() {
   createHeroScroll();
-  setupCarStories();
+  // Car class stories live in js/stories.js; they must be created after the hero pin.
+  if (window.CarBaseStories) window.CarBaseStories.init();
   setupMarquee();
 
   revealHeading(document.querySelector(".models-heading h2"));
