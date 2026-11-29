@@ -64,19 +64,5 @@ window.CAR_CLASSES = [
     imageAlt: "A black luxury sedan parked on a tree-lined road.",
     photoCredit: "Rana Singh / Unsplash",
     photoSource: "https://unsplash.com/photos/a-black-luxury-sedan-parked-on-a-leaf-covered-road-A3Len363GGQ"
-  },
-  {
-    slug: "electric-cars",
-    label: "Electric cars",
-    titleLines: ["ELECTRIC", "CARS"],
-    eyebrow: "A NEW KIND OF MOMENTUM",
-    description: "Instant response, forward-thinking design and a quieter kind of performance. Discover a different way to move.",
-    tagline: "THE QUIET REVOLUTION",
-    bg: "#0c2340",
-    accent: "#4dd0ff",
-    image: "https://images.unsplash.com/photo-1777329385816-4220415c266d?auto=format&fit=crop&fm=jpg&w=1800&q=85",
-    imageAlt: "A white electric sports car driving through a city at night.",
-    photoCredit: "Jack White / Unsplash",
-    photoSource: "https://unsplash.com/photos/white-electric-car-driving-on-a-dark-city-street-15VnE6i7XNY"
   }
 ];
