@@ -54,12 +54,14 @@
   --story-bg: #355082;
   --story-accent: #95ff00;
 
+  /* Sticks at the very top and covers the full viewport, so no strip of
+     another colour can ever show above it. The 10vh breathing room is padding. */
   position: sticky;
-  top: 10vh;
+  top: 0;
   z-index: calc(var(--i, 0) + 1);
   width: 100%;
-  min-height: 88vh;
-  padding: 0 4.5vw 10vh;
+  min-height: 100vh;
+  padding: 10vh 4.5vw;
   background: var(--story-bg);
   isolation: isolate;
 }

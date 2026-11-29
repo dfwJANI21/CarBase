@@ -101,11 +101,32 @@
           trigger: marker,
           start: "top bottom",
           endTrigger: nextMarker || root,
-          end: nextMarker ? "top 10%" : "bottom bottom",
+          end: nextMarker ? "top top" : "bottom bottom",
           scrub: 0.65
         }
       }
     );
+  }
+
+  // 04 — 3D STACK (desktop)
+  // While the next story slides over, this one tips back into the screen,
+  // shrinks, softens and dims, so the stack has real depth.
+  function stackDepth({ inner, veil, nextMarker }) {
+    gsap.timeline({
+      defaults: { ease: "none" },
+      scrollTrigger: {
+        trigger: nextMarker,
+        start: "top 92%",
+        end: "top top",
+        scrub: 0.6
+      }
+    })
+      .fromTo(inner,
+        { scale: 1, y: 0, rotateX: 0, filter: "blur(0px)", transformPerspective: 1400, transformOrigin: "50% 0%" },
+        { scale: 0.9, y: -46, rotateX: -6, filter: "blur(3px)" },
+        0
+      )
+      .fromTo(veil, { opacity: 0 }, { opacity: 0.6 }, 0);
   }
 
   /* @scenes */
@@ -128,6 +149,7 @@
         irisReveal(story);
         copyReveal(story);
         photoParallax(story, root);
+        if (desktop && story.nextMarker) stackDepth(story);
         /* @per-story */
       });
 
