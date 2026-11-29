@@ -133,11 +133,6 @@ function createHeroScroll() {
       yPercent: -62,
       autoAlpha: 0,
       ease: "none"
-    }, 0)
-    .to(".header", {
-      y: -26,
-      autoAlpha: 0.65,
-      ease: "none"
     }, 0);
 }
 

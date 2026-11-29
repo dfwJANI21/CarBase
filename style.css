@@ -29,54 +29,6 @@ html, body {
     z-index: 0;
     pointer-events: none;
 }
-/* HEADER */
-.header {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    padding: 28px 6%;
-
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-
-    background: transparent;
-    z-index: 2;
-}
-
-/* LOGO */
-.logo {
-    color: #111;
-    font-size: 30px;
-    font-weight: 800;
-    letter-spacing: -1px;
-    text-decoration: none;
-}
-
-.logo span {
-    color: #000000;
-}
-
-/* NAVIGATION */
-.navigation {
-    display: flex;
-    align-items: center;
-    gap: 30px;
-}
-
-.navigation a {
-    font-family: 'Poppins', sans-serif;
-    color: #222222;
-    font-size: 16px;
-    font-weight: 450;
-    text-decoration: none;
-    transition: opacity 0.1s ease;
-}
-
-.navigation a:hover {
-    opacity: 0.5;
-}
 .hero-car {
     position: absolute;
     top: 0.1%;

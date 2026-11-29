@@ -14,11 +14,13 @@ GSAP (+ ScrollTrigger, SplitText) and Lenis are loaded from CDNs in `index.html`
 ```
 index.html            page markup and script/style wiring
 style.css             base layout, hero, about, contact
+header.css            fixed header (transparent at the top, frosted bar once scrolled)
 motion.css            preloader, custom cursor, marquee, motion helpers
 car-sections.css      car class stories + side rail
 js/
   cloud-shader.js     WebGL cloud background (hero)
   smooth-scroll.js    Lenis smooth scrolling, synced with ScrollTrigger
+  header.js           smart header: hide on scroll down, show on scroll up, active link, progress line
   car-classes.js      CONTENT for the car classes (edit this to change cards)
   cards.js            builds the story sections and side rail from that content
   cursor.js           custom cursor
@@ -31,8 +33,8 @@ js/
 The stories are a stack of full-width sections that slide over each other.
 
 **Add or edit a class:** change `js/car-classes.js`. Copy an object, set its
-text, `bg` / `accent` colours and photo, and the section, the rail dot and the
-motion all appear automatically.
+text, `bg` / `accent` colours, photo, three `facts` and three 1-5 `traits`, and the
+section, the rail dot and the motion all appear automatically.
 
 **Motion (`js/stories.js`)**, one function per scene:
 
@@ -52,6 +54,15 @@ state is set by GSAP, never in CSS, so the content also shows if scripts fail.
 Stories use `position: sticky`, so each one has a zero-height marker element
 before it (created in `cards.js`). ScrollTrigger measures those markers instead
 of the sticky boxes, which keeps positions correct after resizes.
+
+## Header
+
+`js/header.js` + `header.css`. It is fixed, stays transparent over the sky at the
+top, and becomes a frosted dark bar after ~40px of scrolling. It hides while you
+scroll down and returns on the first scroll up. It stays visible near the top,
+while a nav link is scrolling the page, and while keyboard focus is inside it.
+The link of the section you are in gets an underline, and a thin lime line at the
+top of the screen shows page progress.
 
 ## Photos
 
