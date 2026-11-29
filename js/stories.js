@@ -282,6 +282,53 @@
     };
   }
 
+  // 07 — HEADLIGHT (desktop, mouse only)
+  // A pool of accent-tinted light follows the pointer across the photo while the
+  // rest of it dims. The CSS reads --mx / --my; this only feeds it smoothed coordinates.
+  function headlight({ visual }) {
+    const pos = { x: 0, y: 0, targetX: 0, targetY: 0 };
+
+    function render() {
+      pos.x += (pos.targetX - pos.x) * 0.18;
+      pos.y += (pos.targetY - pos.y) * 0.18;
+      visual.style.setProperty("--mx", pos.x.toFixed(1) + "px");
+      visual.style.setProperty("--my", pos.y.toFixed(1) + "px");
+    }
+
+    function track(event) {
+      const bounds = visual.getBoundingClientRect();
+      pos.targetX = event.clientX - bounds.left;
+      pos.targetY = event.clientY - bounds.top;
+    }
+
+    function enter(event) {
+      track(event);
+      pos.x = pos.targetX;
+      pos.y = pos.targetY;
+      render();
+      visual.classList.add("is-lit");
+      gsap.ticker.add(render);
+    }
+
+    function leave() {
+      visual.classList.remove("is-lit");
+      gsap.ticker.remove(render);
+    }
+
+    visual.addEventListener("pointerenter", enter);
+    visual.addEventListener("pointermove", track);
+    visual.addEventListener("pointerleave", leave);
+
+    return () => {
+      visual.removeEventListener("pointerenter", enter);
+      visual.removeEventListener("pointermove", track);
+      visual.removeEventListener("pointerleave", leave);
+      leave();
+      visual.style.removeProperty("--mx");
+      visual.style.removeProperty("--my");
+    };
+  }
+
   /* @scenes */
 
   function init() {
@@ -303,6 +350,7 @@
         copyReveal(story);
         photoParallax(story, root);
         if (desktop && story.nextMarker) stackDepth(story);
+        if (desktop && finePointer) cleanups.push(headlight(story));
         /* @per-story */
       });
 
