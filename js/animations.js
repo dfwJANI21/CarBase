@@ -126,7 +126,6 @@ function createHeroScroll() {
       ease: "none"
     }, 0)
     .to(".clouds", {
-      yPercent: 13,
       scale: 1.08,
       ease: "none"
     }, 0)
