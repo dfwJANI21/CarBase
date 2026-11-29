@@ -39,6 +39,9 @@
         lines: story.querySelectorAll(".car-story__line-inner"),
         eyebrow: story.querySelector(".car-story__eyebrow"),
         description: story.querySelector(".car-story__description"),
+        facts: story.querySelectorAll(".car-story__fact"),
+        traits: story.querySelectorAll(".car-story__trait"),
+        pips: story.querySelectorAll(".car-story__pip"),
         footerItems: Array.from(footer.children).filter((el) => el !== rule),
         rule
       };
@@ -69,9 +72,9 @@
   }
 
   // 02 — COPY REVEAL
-  // Title lines rise out of their masks, the text follows, the footer line draws in.
+  // Title lines rise out of their masks, the text, facts and meters follow, the footer line draws in.
   // Plays forward when the story arrives and reverses when it leaves downward.
-  function copyReveal({ marker, number, lines, eyebrow, description, footerItems, rule }) {
+  function copyReveal({ marker, number, lines, eyebrow, description, facts, traits, pips, footerItems, rule }) {
     const tl = gsap.timeline({
       defaults: { ease: "power4.out" },
       scrollTrigger: {
@@ -84,8 +87,11 @@
     tl.from(number, { autoAlpha: 0, y: 16, duration: 0.6 }, 0)
       .from(lines, { yPercent: 115, duration: 1, stagger: 0.1 }, 0.1)
       .from([eyebrow, description], { autoAlpha: 0, y: 34, duration: 0.8, stagger: 0.12, ease: "power3.out" }, 0.3)
-      .fromTo(rule, { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "power3.inOut" }, 0.55)
-      .from(footerItems, { autoAlpha: 0, y: 18, duration: 0.7, stagger: 0.1, ease: "power3.out" }, 0.7);
+      .from(facts, { autoAlpha: 0, y: 22, duration: 0.7, stagger: 0.08, ease: "power3.out" }, 0.5)
+      .from(traits, { autoAlpha: 0, x: -14, duration: 0.6, stagger: 0.08, ease: "power3.out" }, 0.65)
+      .from(pips, { scaleX: 0, transformOrigin: "0% 50%", duration: 0.5, stagger: 0.035, ease: "power3.out" }, 0.75)
+      .fromTo(rule, { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "power3.inOut" }, 0.9)
+      .from(footerItems, { autoAlpha: 0, y: 18, duration: 0.7, stagger: 0.1, ease: "power3.out" }, 1);
   }
 
   // 03 — PHOTO PARALLAX

@@ -44,6 +44,37 @@
     return image;
   }
 
+  const TRAIT_MAX = 5;
+
+  function createFacts(carClass) {
+    const list = make("dl", "car-story__facts");
+    carClass.facts.forEach((fact) => {
+      const item = make("div", "car-story__fact");
+      item.append(make("dt", "", fact.label), make("dd", "", fact.value));
+      list.append(item);
+    });
+    return list;
+  }
+
+  function createTraits(carClass) {
+    const wrap = make("div", "car-story__traits");
+    carClass.traits.forEach((trait) => {
+      const row = make("div", "car-story__trait");
+      const meter = make("span", "car-story__meter");
+      meter.setAttribute("aria-hidden", "true");
+      for (let i = 0; i < TRAIT_MAX; i++) {
+        meter.append(make("span", "car-story__pip" + (i < trait.value ? " is-on" : "")));
+      }
+      row.append(
+        make("span", "car-story__trait-label", trait.label),
+        meter,
+        make("span", "car-story__trait-value", trait.value + "/" + TRAIT_MAX)
+      );
+      wrap.append(row);
+    });
+    return wrap;
+  }
+
   function createStory(carClass, index) {
     const story = make("section", "car-story" + (index % 2 === 1 ? " car-story--reverse" : ""));
     story.dataset.carStory = carClass.slug;
@@ -76,7 +107,9 @@
     const content = make("div", "car-story__content");
     const footer = make("div", "car-story__footer");
     const rule = make("span", "car-story__rule");
-    const arrow = make("span", "car-story__arrow", "↗");
+    // Inline SVG instead of a text glyph: Poppins has no arrow, so the fallback font sat off-baseline.
+    const arrow = make("span", "car-story__arrow");
+    arrow.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18L18 6M8 6h10v10"/></svg>';
     rule.setAttribute("aria-hidden", "true");
     arrow.setAttribute("aria-hidden", "true");
     footer.append(rule, make("span", "", carClass.tagline), arrow);
@@ -84,6 +117,8 @@
     content.append(
       make("span", "car-story__eyebrow", carClass.eyebrow),
       make("p", "car-story__description", carClass.description),
+      createFacts(carClass),
+      createTraits(carClass),
       footer
     );
 

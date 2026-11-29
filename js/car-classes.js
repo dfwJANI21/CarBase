@@ -7,6 +7,8 @@
  *   titleLines  big title, one string per line
  *   label       short name used by the rail and for accessibility
  *   bg/accent   section background and its highlight colour (hex)
+ *   facts       three quick facts shown under the description
+ *   traits      three 1-5 ratings drawn as meters (an editorial opinion, not a spec)
  */
 window.CAR_CLASSES = [
   {
@@ -16,6 +18,16 @@ window.CAR_CLASSES = [
     eyebrow: "BUILT AROUND THE DRIVER",
     description: "Responsive handling, balanced power and a direct connection to the road. Sports cars put the driver at the centre of every journey.",
     tagline: "THE ART OF THE DRIVE",
+    facts: [
+      { label: "Seats", value: "2–4" },
+      { label: "Best for", value: "Weekend drives" },
+      { label: "Known for", value: "Handling" }
+    ],
+    traits: [
+      { label: "Performance", value: 4 },
+      { label: "Comfort", value: 3 },
+      { label: "Practicality", value: 2 }
+    ],
     bg: "#355082",
     accent: "#95ff00",
     image: "https://images.unsplash.com/photo-1791847859006-ca40e5ffcb1e?auto=format&fit=crop&fm=jpg&w=1800&q=85",
@@ -30,6 +42,16 @@ window.CAR_CLASSES = [
     eyebrow: "ENGINEERED TO EXCESS",
     description: "Extreme power, sculpted aerodynamics and uncompromising engineering. Supercars turn every drive into an event.",
     tagline: "BEYOND THE ORDINARY",
+    facts: [
+      { label: "Seats", value: "2" },
+      { label: "Best for", value: "Track days" },
+      { label: "Known for", value: "Raw power" }
+    ],
+    traits: [
+      { label: "Performance", value: 5 },
+      { label: "Comfort", value: 2 },
+      { label: "Practicality", value: 1 }
+    ],
     bg: "#4a2417",
     accent: "#ff8a3d",
     image: "https://images.unsplash.com/photo-1678026510620-a5036c80fcaf?auto=format&fit=crop&fm=jpg&w=1800&q=85",
@@ -44,6 +66,16 @@ window.CAR_CLASSES = [
     eyebrow: "ROOM FOR EVERY ROAD",
     description: "Space, capability and confidence, with comfort built into every journey. SUVs bring versatility without losing their presence.",
     tagline: "FREEDOM TO EXPLORE",
+    facts: [
+      { label: "Seats", value: "5–7" },
+      { label: "Best for", value: "Family trips" },
+      { label: "Known for", value: "Space" }
+    ],
+    traits: [
+      { label: "Performance", value: 3 },
+      { label: "Comfort", value: 4 },
+      { label: "Practicality", value: 5 }
+    ],
     bg: "#17413f",
     accent: "#5cf2c4",
     image: "https://images.unsplash.com/photo-1759177628407-ce741877ef10?auto=format&fit=crop&fm=jpg&w=1800&q=85",
@@ -58,6 +90,16 @@ window.CAR_CLASSES = [
     eyebrow: "COMFORT, REFINED",
     description: "Quiet power, considered details and effortless comfort. Luxury sedans make every arrival feel as good as the journey.",
     tagline: "ARRIVE DIFFERENTLY",
+    facts: [
+      { label: "Seats", value: "4–5" },
+      { label: "Best for", value: "Daily luxury" },
+      { label: "Known for", value: "Refinement" }
+    ],
+    traits: [
+      { label: "Performance", value: 3 },
+      { label: "Comfort", value: 5 },
+      { label: "Practicality", value: 4 }
+    ],
     bg: "#2a2a3a",
     accent: "#e7c46f",
     image: "https://images.unsplash.com/photo-1763789381416-7b94c5f97560?auto=format&fit=crop&fm=jpg&w=1800&q=85",
