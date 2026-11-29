@@ -130,26 +130,6 @@
   pointer-events: none;
 }
 
-/* HEADLIGHT — a pool of light follows the pointer, everything else dims.
-   --mx / --my are written by stories.js while the pointer is over the photo. */
-.car-story__light {
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.5s ease;
-  background:
-    radial-gradient(circle 240px at var(--mx, 50%) var(--my, 50%),
-      color-mix(in srgb, var(--story-accent) 34%, transparent), transparent 72%),
-    radial-gradient(circle 360px at var(--mx, 50%) var(--my, 50%),
-      transparent 0%, rgba(3, 7, 14, 0.66) 100%);
-}
-
-.car-story__visual.is-lit .car-story__light {
-  opacity: 1;
-}
-
 .car-story__visual-copy {
   position: absolute;
   z-index: 2;

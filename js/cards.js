@@ -54,10 +54,8 @@
 
     const inner = make("div", "car-story__inner");
 
-    // Left/right: photo, headlight layer, number and big title.
+    // Left/right: photo, number and big title.
     const visual = make("div", "car-story__visual");
-    const light = make("div", "car-story__light");
-    light.setAttribute("aria-hidden", "true");
 
     const visualCopy = make("div", "car-story__visual-copy");
     const number = make("span", "car-story__number", pad(index + 1) + " / " + pad(total) + " — CAR CLASS");
@@ -72,7 +70,7 @@
     });
 
     visualCopy.append(number, title);
-    visual.append(createImage(carClass, visual), light, visualCopy);
+    visual.append(createImage(carClass, visual), visualCopy);
 
     // Opposite side: eyebrow, description and footer line.
     const content = make("div", "car-story__content");

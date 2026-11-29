@@ -11,8 +11,7 @@
 
   const QUERIES = {
     desktop: "(min-width: 900px) and (prefers-reduced-motion: no-preference)",
-    mobile: "(max-width: 899px) and (prefers-reduced-motion: no-preference)",
-    finePointer: "(hover: hover) and (pointer: fine)"
+    mobile: "(max-width: 899px) and (prefers-reduced-motion: no-preference)"
   };
 
   // Collect the pieces of every story once, so scenes don't re-query the DOM.
@@ -282,53 +281,6 @@
     };
   }
 
-  // 07 — HEADLIGHT (desktop, mouse only)
-  // A pool of accent-tinted light follows the pointer across the photo while the
-  // rest of it dims. The CSS reads --mx / --my; this only feeds it smoothed coordinates.
-  function headlight({ visual }) {
-    const pos = { x: 0, y: 0, targetX: 0, targetY: 0 };
-
-    function render() {
-      pos.x += (pos.targetX - pos.x) * 0.18;
-      pos.y += (pos.targetY - pos.y) * 0.18;
-      visual.style.setProperty("--mx", pos.x.toFixed(1) + "px");
-      visual.style.setProperty("--my", pos.y.toFixed(1) + "px");
-    }
-
-    function track(event) {
-      const bounds = visual.getBoundingClientRect();
-      pos.targetX = event.clientX - bounds.left;
-      pos.targetY = event.clientY - bounds.top;
-    }
-
-    function enter(event) {
-      track(event);
-      pos.x = pos.targetX;
-      pos.y = pos.targetY;
-      render();
-      visual.classList.add("is-lit");
-      gsap.ticker.add(render);
-    }
-
-    function leave() {
-      visual.classList.remove("is-lit");
-      gsap.ticker.remove(render);
-    }
-
-    visual.addEventListener("pointerenter", enter);
-    visual.addEventListener("pointermove", track);
-    visual.addEventListener("pointerleave", leave);
-
-    return () => {
-      visual.removeEventListener("pointerenter", enter);
-      visual.removeEventListener("pointermove", track);
-      visual.removeEventListener("pointerleave", leave);
-      leave();
-      visual.style.removeProperty("--mx");
-      visual.style.removeProperty("--my");
-    };
-  }
-
   /* @scenes */
 
   function init() {
@@ -340,7 +292,7 @@
     // matchMedia re-runs this when the viewport or motion preference changes
     // and reverts everything it created, so nothing leaks between breakpoints.
     gsap.matchMedia().add(QUERIES, (context) => {
-      const { desktop, mobile, finePointer } = context.conditions;
+      const { desktop, mobile } = context.conditions;
       const cleanups = [];
 
       if (!desktop && !mobile) return;
@@ -350,7 +302,6 @@
         copyReveal(story);
         photoParallax(story, root);
         if (desktop && story.nextMarker) stackDepth(story);
-        if (desktop && finePointer) cleanups.push(headlight(story));
         /* @per-story */
       });
 

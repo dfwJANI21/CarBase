@@ -44,7 +44,6 @@ motion all appear automatically.
 | 3D stack | the covered story tips back, blurs and dims | desktop |
 | Progress rail | odometer, scroll-filled line, accent colour shift, click-to-jump dots | desktop |
 | Velocity skew | photos and titles lean with scroll speed | desktop |
-| Headlight | light pool follows the mouse over a photo | desktop + mouse |
 
 `gsap.matchMedia()` switches between desktop, mobile and reduced-motion. With
 `prefers-reduced-motion` nothing animates and everything is visible. Every start
