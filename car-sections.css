@@ -64,11 +64,12 @@
   padding: 10vh 4.5vw;
   background: var(--story-bg);
   isolation: isolate;
+  border-radius: 84px 84px 0 0;
 }
 
 .car-story__inner {
   display: grid;
-  grid-template-columns: minmax(0, 1.12fr) minmax(300px, 0.88fr);
+  grid-template-columns: minmax(0, 1.12fr) minmax(300px, 1.12fr);
   align-items: stretch;
   gap: clamp(26px, 4.2vw, 76px);
   width: min(100%, 1600px);
@@ -76,6 +77,8 @@
   margin: 0 auto;
   transform-origin: 50% 0%;
   will-change: transform, filter;
+  border-radius: 84px;
+  overflow: hidden;
 }
 
 .car-story--reverse .car-story__visual {
