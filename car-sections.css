@@ -10,7 +10,7 @@
   width: 100%;
   padding: clamp(92px, 9vw, 140px) 0 0;
   /* Same colour as the first story, so the heading blends into it. */
-  background: #355082;
+  background: #345188;
   overflow: visible;
 }
 
@@ -51,7 +51,7 @@
 
 /* STORY */
 .car-story {
-  --story-bg: #355082;
+  --story-bg: #0059ff;
   --story-accent: #95ff00;
 
   /* Sticks at the very top and covers the full viewport, so no strip of
