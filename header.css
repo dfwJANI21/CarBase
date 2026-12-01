@@ -37,7 +37,7 @@
 
   padding: 14px 6%;
   border-bottom-color: rgba(255, 255, 255, 0.09);
-  background: rgba(9, 13, 19, 0.74);
+  background: rgba(225, 9, 9, 0);
   -webkit-backdrop-filter: blur(18px) saturate(1.5);
   backdrop-filter: blur(18px) saturate(1.5);
 }
