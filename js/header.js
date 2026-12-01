@@ -12,8 +12,8 @@
 
   gsap.registerPlugin(ScrollTrigger);
 
-  const SCROLLED_AT = 40;     // px scrolled before the bar styling kicks in
-  const HIDE_AFTER = 160;     // never hide this close to the top
+  const SCROLLED_AT = 0;     // px scrolled before the bar styling kicks in
+  const HIDE_AFTER = 16;     // never hide this close to the top
   const MIN_DELTA = 6;        // ignore scroll jitter smaller than this
   const CLICK_LOCK_MS = 1500; // keep visible while a nav click is scrolling the page
 
