@@ -77,7 +77,7 @@ window.CAR_CLASSES = [
       { label: "Practicality", value: 5 }
     ],
     bg: "#17413f",
-    accent: "#5cf2c4",
+    accent: "#c31a1a",
     image: "https://images.unsplash.com/photo-1759177628407-ce741877ef10?auto=format&fit=crop&fm=jpg&w=1800&q=85",
     imageAlt: "A white luxury SUV on a city street with modern buildings in the background.",
     photoCredit: "Nejc Soklič / Unsplash",
@@ -101,7 +101,7 @@ window.CAR_CLASSES = [
       { label: "Practicality", value: 4 }
     ],
     bg: "#2a2a3a",
-    accent: "#e7c46f",
+    accent: "#1f069d",
     image: "https://images.unsplash.com/photo-1763789381416-7b94c5f97560?auto=format&fit=crop&fm=jpg&w=1800&q=85",
     imageAlt: "A black luxury sedan parked on a tree-lined road.",
     photoCredit: "Rana Singh / Unsplash",
