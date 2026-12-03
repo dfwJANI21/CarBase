@@ -53,7 +53,7 @@ window.CAR_CLASSES = [
       { label: "Practicality", value: 1 }
     ],
     bg: "#4a2417",
-    accent: "#ff8a3d",
+    accent: "#00ffe1",
     image: "https://images.unsplash.com/photo-1678026510620-a5036c80fcaf?auto=format&fit=crop&fm=jpg&w=1800&q=85",
     imageAlt: "An orange Bugatti Chiron Pur Sport parked outside a modern building.",
     photoCredit: "Unsplash photographer",
