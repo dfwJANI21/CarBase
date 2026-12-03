@@ -188,7 +188,7 @@
   display: block;
   margin-bottom: clamp(20px, 3.6vh, 40px);
   color: var(--story-accent);
-  font: 600 11px/1.5 'Poppins', sans-serif;
+  font: 600 19px/1.5 'Poppins', sans-serif;
   letter-spacing: 0.17em;
   text-transform: uppercase;
 }
