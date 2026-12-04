@@ -1,8 +1,8 @@
 /*
  * CarBase — car class content.
  * This is the single source of truth for the story sections and the side rail.
- * To add a class, copy one object below and edit it; cards.js, the rail and the
- * motion in stories.js pick it up automatically.
+ * To add a class, copy one object below and edit it; car-story-renderer.js, the rail and the
+ * motion in car-story-animations.js pick it up automatically.
  *
  *   titleLines  big title, one string per line
  *   label       short name used by the rail and for accessibility

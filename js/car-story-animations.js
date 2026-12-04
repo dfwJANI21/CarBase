@@ -1,6 +1,6 @@
 /* CARBASE — CAR CLASS STORIES MOTION
    One function per scene, so the flow is easy to read and easy to switch off.
-   animations.js calls CarBaseStories.init() right after the hero ScrollTrigger
+   page-animations.js calls CarBaseStories.init() right after the hero ScrollTrigger
    exists, so pin spacing is measured in the correct order.
 
    Every start state is set by GSAP itself (never in CSS), so if scripts fail

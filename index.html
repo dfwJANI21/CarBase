@@ -8,11 +8,19 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="header.css">
+  <!-- Global defaults first, then one stylesheet per visible component. -->
+  <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="https://unpkg.com/lenis@1.3.29/dist/lenis.css">
-  <link rel="stylesheet" href="motion.css">
-  <link rel="stylesheet" href="car-sections.css">
+  <link rel="stylesheet" href="css/hero.css">
+  <link rel="stylesheet" href="css/header.css">
+  <link rel="stylesheet" href="css/preloader.css">
+  <link rel="stylesheet" href="css/cursor.css">
+  <link rel="stylesheet" href="css/motion-links.css">
+  <link rel="stylesheet" href="css/marquee.css">
+  <link rel="stylesheet" href="css/car-stories.css">
+  <link rel="stylesheet" href="css/story-rail.css">
+  <link rel="stylesheet" href="css/about.css">
+  <link rel="stylesheet" href="css/contact.css">
 </head>
 <body>
   <div class="preloader" data-preloader aria-label="Loading CarBase">
@@ -114,10 +122,10 @@
   <script src="js/cloud-shader.js" defer></script>
   <script src="js/smooth-scroll.js" defer></script>
   <script src="js/header.js" defer></script>
-  <script src="js/car-classes.js" defer></script>
-  <script src="js/cards.js" defer></script>
+  <script src="js/car-class-data.js" defer></script>
+  <script src="js/car-story-renderer.js" defer></script>
   <script src="js/cursor.js" defer></script>
-  <script src="js/stories.js" defer></script>
-  <script src="js/animations.js" defer></script>
+  <script src="js/car-story-animations.js" defer></script>
+  <script src="js/page-animations.js" defer></script>
 </body>
 </html>

@@ -1,3 +1,6 @@
+/* --------------------------------------------------------------------------
+   CARBASE / HEADER
+   -------------------------------------------------------------------------- */
 /* CARBASE — HEADER
    Fixed site header. At the very top it is transparent over the sky (dark text);
    once you scroll it becomes a frosted dark bar. js/header.js hides it while
@@ -176,3 +179,4 @@
     transition: none;
   }
 }
+

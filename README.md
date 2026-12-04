@@ -9,34 +9,49 @@ python3 -m http.server 8000   # then open http://localhost:8000
 
 GSAP (+ ScrollTrigger, SplitText) and Lenis are loaded from CDNs in `index.html`.
 
-## Structure
+## Project structure
 
 ```
-index.html            page markup and script/style wiring
-style.css             base layout, hero, about, contact
-header.css            fixed header (transparent at the top, frosted bar once scrolled)
-motion.css            preloader, custom cursor, marquee, motion helpers
-car-sections.css      car class stories + side rail
+index.html
+assets/
+  porscheeee.jpg_326fca31_2K.png
+
+css/
+  base.css                  reset, global tokens and document defaults
+  hero.css                  hero layout, car image and cloud canvas
+  header.css                fixed header, navigation and scroll progress
+  preloader.css             loading screen
+  cursor.css                custom cursor and pointer states
+  motion-links.css          shared animated links and CTAs
+  marquee.css               editorial marquee
+  car-stories.css           model intro, story panels, photos and copy
+  story-rail.css             desktop story progress rail
+  about.css                 About section
+  contact.css               Contact section and footer
+
 js/
-  cloud-shader.js     WebGL cloud background (hero)
-  smooth-scroll.js    Lenis smooth scrolling, synced with ScrollTrigger
-  header.js           smart header: hide on scroll down, show on scroll up, active link, progress line
-  car-classes.js      CONTENT for the car classes (edit this to change cards)
-  cards.js            builds the story sections and side rail from that content
-  cursor.js           custom cursor
-  stories.js          all motion for the car class stories
-  animations.js       hero, headings, marquee and page setup
+  car-class-data.js         single source of truth for class content
+  car-story-renderer.js     builds story sections and the side rail
+  car-story-animations.js   story reveals, parallax, stacking and progress
+  page-animations.js        headings, hero intro/scroll and marquee
+  header.js                 smart navigation header
+  smooth-scroll.js          Lenis + ScrollTrigger sync
+  cursor.js                 custom cursor and magnetic links
+  cloud-shader.js           WebGL cloud background
 ```
+
+Each CSS file owns one visible component. JavaScript data, markup rendering
+and animation remain separate so each feature has one clear home.
 
 ## Car class stories
 
 The stories are a stack of full-width sections that slide over each other.
 
-**Add or edit a class:** change `js/car-classes.js`. Copy an object, set its
+**Add or edit a class:** change `js/car-class-data.js`. Copy an object, set its
 text, `bg` / `accent` colours, photo, three `facts` and three 1-5 `traits`, and the
 section, the rail dot and the motion all appear automatically.
 
-**Motion (`js/stories.js`)**, one function per scene:
+**Motion (`js/car-story-animations.js`)**, one function per scene:
 
 | Scene | What it does | Where |
 | --- | --- | --- |
@@ -57,7 +72,7 @@ of the sticky boxes, which keeps positions correct after resizes.
 
 ## Header
 
-`js/header.js` + `header.css`. It is fixed, stays transparent over the sky at the
+`js/header.js` + `css/header.css`. It is fixed, stays transparent over the sky at the
 top, and becomes a frosted dark bar after ~40px of scrolling. It hides while you
 scroll down and returns on the first scroll up. It stays visible near the top,
 while a nav link is scrolling the page, and while keyboard focus is inside it.
@@ -66,5 +81,5 @@ top of the screen shows page progress.
 
 ## Photos
 
-Photos come from Unsplash; credits are in `js/car-classes.js`. Each photo is
+Photos come from Unsplash; credits are in `js/car-class-data.js`. Each photo is
 served as a responsive `srcset` and falls back to a coloured panel if it fails to load.

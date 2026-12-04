@@ -1,7 +1,7 @@
 /* CAR CLASS STORIES — RENDERER
    Builds the full-width story sections and the side progress rail from
-   js/car-classes.js. This file is structure only: the look lives in
-   car-sections.css and the motion lives in stories.js.
+   js/car-class-data.js. This file is structure only: the look lives in
+   css/car-stories.css and css/story-rail.css and the motion lives in car-story-animations.js.
 */
 (() => {
   const mount = document.querySelector("[data-car-stories]");

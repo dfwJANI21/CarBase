@@ -1,0 +1,132 @@
+/* CARBASE — PAGE ANIMATIONS
+   Code order follows the page: section headings, hero, car stories, marquee.
+   Dedicated components own their logic in header.js, cursor.js and
+   car-story-animations.js.
+*/
+gsap.registerPlugin(ScrollTrigger);
+if (window.SplitText) gsap.registerPlugin(window.SplitText);
+
+/* 01 / SECTION HEADINGS — split lines and reveal on entry. */
+function revealHeading(element) {
+  if (!element) return;
+  if (!window.SplitText) {
+    gsap.from(element, {
+      y: 48, autoAlpha: 0, duration: 0.9, ease: "power4.out",
+      scrollTrigger: { trigger: element, start: "top 88%", once: true }
+    });
+    return;
+  }
+  window.SplitText.create(element, {
+    type: "lines", mask: "lines", autoSplit: true, aria: "auto",
+    onSplit(split) {
+      return gsap.from(split.lines, {
+        yPercent: 112, autoAlpha: 0, duration: 1.05, stagger: 0.16,
+        ease: "power4.out",
+        scrollTrigger: { trigger: element, start: "top 88%", once: true }
+      });
+    }
+  });
+}
+function revealPageHeadings() {
+  revealHeading(document.querySelector(".models-heading h2"));
+  revealHeading(document.querySelector(".about-section__title"));
+  revealHeading(document.querySelector(".contact-section__title"));
+}
+
+/* 02 / HERO INTRO — preloader, car entrance, header and split headline. */
+function playIntro() {
+  const preloader=document.querySelector("[data-preloader]");
+  const count=document.querySelector("[data-preloader-count]");
+  const bar=document.querySelector("[data-preloader-bar]");
+  const heroCar=document.querySelector(".hero-car");
+  const heroTitles=document.querySelectorAll(".hero-text h1");
+  let titleSplit=null;
+  if(window.SplitText&&heroTitles.length) {
+    titleSplit=window.SplitText.create(Array.from(heroTitles),{type:"chars",mask:"chars",aria:"auto"});
+  }
+  const progress={value:0};
+  const intro=gsap.timeline({
+    defaults:{ease:"power3.out"},
+    onComplete:()=>{if(preloader)preloader.remove();}
+  });
+  if(preloader&&count&&bar) {
+    intro.to(progress,{
+      value:100,duration:1.35,ease:"power2.inOut",
+      onUpdate:()=>{count.textContent=String(Math.round(progress.value)).padStart(2,"0");}
+    },0);
+    intro.to(bar,{scaleX:1,duration:1.35,ease:"power2.inOut"},0);
+    intro.to(preloader,{yPercent:-100,duration:0.9,ease:"power4.inOut"},1.2);
+  }
+  if(heroCar) {
+    intro.fromTo(heroCar,
+      {x:-70,y:-99926,scale:0.72,autoAlpha:0},
+      {x:0,y:0,scale:0.72,autoAlpha:1,duration:1.45,ease:"power4.out"},
+      preloader?0.85:0
+    );
+    gsap.to(heroCar,{
+      y:-7,duration:4.2,repeat:-1,yoyo:true,ease:"sine.inOut",
+      delay:preloader?2:0.6
+    });
+  }
+  intro.fromTo(".header",
+    {y:-28,autoAlpha:0},
+    {y:0,autoAlpha:1,duration:0.75,ease:"power3.out"},
+    preloader?1.25:0.15
+  );
+  if(titleSplit?.chars?.length) {
+    intro.from(titleSplit.chars,{
+      yPercent:115,autoAlpha:0,duration:0.95,stagger:0.035,ease:"power4.out"
+    },preloader?1.05:0.25);
+  } else {
+    intro.fromTo(".hero-text",
+      {y:40,autoAlpha:0},
+      {y:0,autoAlpha:1,duration:0.9},
+      preloader?1.05:0.25
+    );
+  }
+}
+
+/* 03 / HERO SCROLL — pin the hero and move the car, cloud canvas and copy together. */
+function createHeroScroll() {
+  const hero=document.querySelector(".hero");
+  const heroCar=document.querySelector(".hero-car");
+  if(!hero||!heroCar)return;
+  gsap.set(heroCar,{scale:0.72});
+  const heroTimeline=gsap.timeline({
+    scrollTrigger:{
+      trigger:hero,start:"top top",end:"+=125%",scrub:1,pin:true,anticipatePin:1
+    }
+  });
+  heroTimeline
+    .to(heroCar,{xPercent:-7,rotate:-12,yPercent:-10,scale:1.42,ease:"none"},0)
+    .to(".clouds",{scale:1.08,ease:"none"},0)
+    .to(".hero-text",{yPercent:-90,filter:"blur(5.5px)",autoAlpha:0,ease:"none"},0)
+    .to(".header",{y:1,autoAlpha:1,ease:"none"},0);
+}
+
+/* 04 / CAR STORIES — initialize after the hero pin is registered. */
+function setupCarStories() {
+  if(window.CarBaseStories)window.CarBaseStories.init();
+}
+
+/* 05 / MARQUEE — seamless continuous ticker. */
+function setupMarquee() {
+  const track=document.querySelector("[data-marquee]");
+  if(!track||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  gsap.to(track,{xPercent:-50,duration:28,repeat:-1,ease:"none"});
+}
+
+/* 06 / PAGE INITIALIZATION */
+function initMotion() {
+  createHeroScroll();
+  setupCarStories();
+  setupMarquee();
+  revealPageHeadings();
+  ScrollTrigger.refresh();
+}
+function startWhenReady() {
+  document.fonts.ready.then(()=>{playIntro();initMotion();});
+}
+if(document.readyState==="complete")startWhenReady();
+else window.addEventListener("load",startWhenReady,{once:true});
+window.addEventListener("load",()=>ScrollTrigger.refresh(),{once:true});
