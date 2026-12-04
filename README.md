@@ -24,7 +24,8 @@ css/
   cursor.css                custom cursor and pointer states
   motion-links.css          shared animated links and CTAs
   marquee.css               editorial marquee
-  car-stories.css           model intro, story panels, photos and copy
+  car-stories.css
+  car-story-content.css       premium story text panel, facts and trait meters           model intro, story panels, photos and copy
   story-rail.css             desktop story progress rail
   about.css                 About section
   contact.css               Contact section and footer
