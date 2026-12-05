@@ -1,5 +1,6 @@
 /* Editorial notes frame the existing artwork and category headline. */
 .scene__model {
+  top: 63%;
   border-left: 1px solid #eff4ed7d;
   padding-left: clamp(.65rem, 1.4vw, 1.5rem);
 }
@@ -13,13 +14,13 @@
 }
 
 .scene__description {
-  top: 24%;
+  top: 61%;
   width: clamp(10rem, 21vw, 18rem);
   font-weight: 600;
 }
 
 .scene__lede {
-  font: italic 400 clamp(2.25rem, 4.5vw, 5rem)/.83 "Instrument Serif", Georgia, serif;
+  font: italic 400 clamp(1.8rem, 3.5vw, 3.75rem)/.83 "Instrument Serif", Georgia, serif;
   letter-spacing: -.035em;
   text-wrap: balance;
 }
@@ -43,7 +44,8 @@
 .scene__detail dd { font-size: .8rem; }
 
 @media (max-width: 680px) {
-  .scene__description { top: 20%; width: min(46vw, 13rem); }
+  .scene__model { top: 17%; }
+  .scene__description { top: 16%; width: min(46vw, 13rem); }
   .scene__lede { font-size: clamp(1.55rem, 7vw, 2.5rem); }
   .scene__body { margin-top: .45rem; margin-left: auto; font-size: .68rem; line-height: 1.42; }
   .scene__detail { margin-top: .55rem; padding-top: .35rem; }
@@ -51,8 +53,13 @@
 }
 
 @media (max-height: 610px) {
-  .scene__description { top: 24%; }
+  .scene__description { top: 56%; }
   .scene__lede { font-size: clamp(1.55rem, 5.4vh, 2.6rem); }
   .scene__body { margin-top: .4rem; }
   .scene__detail { margin-top: .45rem; padding-top: .35rem; }
+}
+
+@media (max-height: 610px) and (max-width: 680px) {
+  .scene__description { top: 13%; }
+  .scene__model { top: 14%; }
 }

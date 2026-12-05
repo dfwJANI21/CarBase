@@ -1,14 +1,24 @@
 /* Wheel, swipe, and keys cue transitions on a single stage. */
 (() => {
-  if (!window.gsap) return;
-
   const showcase = document.querySelector("[data-showcase]");
-  const scenes = gsap.utils.toArray(".scene", showcase).map((panel) => ({
+  const scenes = Array.from(showcase.querySelectorAll(".scene"), (panel) => ({
     panel,
     car: panel.querySelector(".scene__car"),
     heading: panel.querySelector("h2"),
     copy: panel.querySelectorAll(".scene__model, .scene__description")
   }));
+
+  // Measure the actual font, including the fallback, before fitting it to the mask.
+  const titleObserver = new ResizeObserver(() => {
+    const available = scenes.map(({ heading }) => (heading.parentElement.clientWidth - 8) / heading.offsetWidth);
+    scenes.forEach(({ heading }, i) => heading.style.setProperty("--title-fit", Math.min(1, available[i])));
+  });
+  scenes.forEach(({ heading }) => {
+    titleObserver.observe(heading);
+    titleObserver.observe(heading.parentElement);
+  });
+
+  if (!window.gsap) return;
   const links = gsap.utils.toArray(".showcase__controls nav a", showcase);
   const brand = showcase.querySelector(".showcase__brand");
 
