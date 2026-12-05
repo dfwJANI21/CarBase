@@ -197,7 +197,9 @@
 
   // Resize handling – must be defined after uniform locations exist
   const setSize = () => {
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+    // Cloud detail is soft, so a smaller buffer leaves room for the foreground motion.
+    const area = Math.max(1, canvas.clientWidth * canvas.clientHeight);
+    const dpr = Math.min(window.devicePixelRatio || 1, Math.sqrt(360000 / area));
     const w = Math.max(1, Math.floor(canvas.clientWidth * dpr));
     const h = Math.max(1, Math.floor(canvas.clientHeight * dpr));
     if (canvas.width !== w || canvas.height !== h) {
@@ -221,8 +223,15 @@
 
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let frame;
+  let lastDraw = -Infinity;
+  let ready = false;
   const start = performance.now();
   const render = (now) => {
+    if (!reduced.matches && now - lastDraw < 31) {
+      frame = requestAnimationFrame(render);
+      return;
+    }
+    lastDraw = now;
     const elapsed = reduced.matches ? 0 : (now - start) * 0.001; // seconds
     // Smooth the pointer values so the cloud response feels atmospheric.
     pointerCurrent.x += (pointerTarget.x - pointerCurrent.x) * 0.045;
@@ -231,12 +240,22 @@
 
     gl.uniform1f(u_time, elapsed);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
+    if (!ready) {
+      canvas.classList.add("is-rendering");
+      ready = true;
+    }
     if (!reduced.matches) frame = requestAnimationFrame(render);
   };
   function redraw() {
+    if (gl.isContextLost()) return;
     cancelAnimationFrame(frame);
+    lastDraw = -Infinity;
     frame = requestAnimationFrame(render);
   }
+  canvas.addEventListener("webglcontextlost", () => {
+    cancelAnimationFrame(frame);
+    canvas.classList.remove("is-rendering");
+  });
   reduced.addEventListener("change", redraw);
   window.addEventListener("resize", () => { if (reduced.matches) redraw(); });
   redraw();

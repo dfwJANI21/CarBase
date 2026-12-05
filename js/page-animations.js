@@ -91,14 +91,22 @@
     }
 
     [...links, brand].forEach((link) => link.addEventListener("click", navigate));
-    const hashIndex = scenes.findIndex(({ panel }) => "#" + panel.id === location.hash);
-    if (hashIndex >= 0) goTo(hashIndex, true);
+    function followHash() {
+      const hashIndex = scenes.findIndex(({ panel }) => "#" + panel.id === location.hash);
+      if (hashIndex < 0) return;
+      goTo(hashIndex, true);
+      select(hashIndex, true);
+    }
+
     select(Math.round(trigger.progress * last), true);
+    followHash();
+    window.addEventListener("hashchange", followHash);
     document.fonts.ready.then(() => ScrollTrigger.refresh());
 
     return () => {
       swap?.kill();
       drift?.kill();
+      window.removeEventListener("hashchange", followHash);
       showcase.classList.remove("has-motion");
       scenes.forEach(({ panel, car, heading, copy }) => {
         panel.removeAttribute("aria-hidden");

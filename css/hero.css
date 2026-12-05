@@ -1,4 +1,4 @@
-﻿/* Shared cloud stage and four foreground compositions. */
+/* Shared cloud stage and four foreground compositions. */
 .showcase {
   --paper: #eff4ed;
   --ink: #101824;
@@ -12,7 +12,7 @@
   position: relative;
   isolation: isolate;
   min-height: 100svh;
-  background: radial-gradient(ellipse at 57% 39%, #809bad, #405a7a 48%, #21334f);
+  background: #405a7a url("../assets/cloud-shader-still.webp") center top / cover no-repeat;
 }
 
 .showcase__clouds, .showcase__shade {
@@ -23,7 +23,8 @@
   pointer-events: none;
 }
 
-.showcase__clouds { z-index: -2; }
+.showcase__clouds { z-index: -2; height: 100svh; visibility: hidden; }
+.showcase__clouds.is-rendering { visibility: visible; }
 .showcase__shade {
   z-index: -1;
   background: linear-gradient(0deg, #101927cc, transparent 37%, #17223655 64%, #142134c9);
@@ -89,7 +90,7 @@
   position: absolute;
   z-index: 1;
   left: 50%;
-  top: 47%;
+  top: 51%;
   width: min(48vw, 68svh, 48rem);
   height: min(44vw, 63svh, 42rem);
   object-fit: contain;
