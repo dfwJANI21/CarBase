@@ -94,11 +94,10 @@
 
 .scene__car {
   position: absolute;
-  z-index: 1;
-  left: 50%;
-  top: 50%;
-  width: min(45vw, 64svh, 44rem);
-  height: min(45vw, 61svh, 40rem);
+  left: 25%;
+  top: 15%;
+  width: min(45vw, 84svh, 44rem);
+  height: min(45vw, 81svh, 40rem);
   object-fit: contain;
   translate: -50% -50%;
   rotate: var(--car-angle);
