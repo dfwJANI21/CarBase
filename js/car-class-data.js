@@ -39,7 +39,6 @@ window.CAR_CLASSES = [
     slug: "supercars",
     label: "Supercars",
     titleLines: ["SUPER", "CARS"],
-    eyebrow: "ENGINEERED TO EXCESS",
     description: "Extreme power, sculpted aerodynamics and uncompromising engineering. Supercars turn every drive into an event.",
     tagline: "BEYOND THE ORDINARY",
     facts: [
@@ -52,7 +51,7 @@ window.CAR_CLASSES = [
       { label: "Comfort", value: 2 },
       { label: "Practicality", value: 1 }
     ],
-    bg: "#4a2417",
+    bg: "#912e0d",
     accent: "#00ffe1",
     image: "https://images.unsplash.com/photo-1678026510620-a5036c80fcaf?auto=format&fit=crop&fm=jpg&w=1800&q=85",
     imageAlt: "An orange Bugatti Chiron Pur Sport parked outside a modern building.",
@@ -63,7 +62,7 @@ window.CAR_CLASSES = [
     slug: "suvs",
     label: "SUVs",
     titleLines: ["SPORT", "UTILITY"],
-    eyebrow: "ROOM FOR EVERY ROAD",
+
     description: "Space, capability and confidence, with comfort built into every journey. SUVs bring versatility without losing their presence.",
     tagline: "FREEDOM TO EXPLORE",
     facts: [
@@ -87,7 +86,6 @@ window.CAR_CLASSES = [
     slug: "luxury-sedans",
     label: "Luxury sedans",
     titleLines: ["LUXURY", "SEDANS"],
-    eyebrow: "COMFORT, REFINED",
     description: "Quiet power, considered details and effortless comfort. Luxury sedans make every arrival feel as good as the journey.",
     tagline: "ARRIVE DIFFERENTLY",
     facts: [
