@@ -8,13 +8,14 @@
   const nav = index.querySelector(".category-nav");
   const backdrops = index.querySelector(".category-backdrops");
   const progress = document.querySelector(".scroll-progress");
+  const stackQuery = "(min-height: 650px) and (prefers-reduced-motion: no-preference)";
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const motion = () => !reduced.matches && window.gsap && window.ScrollTrigger && window.Flip;
   const pad = (i) => String(i).padStart(2, "0");
   const chapter = (i) => pad(i + 1) + " / " + pad(classes.length);
   const classHash = (item) => "#class-" + item.slug;
-  const widthURL = (url, width) => url.replace(/([?&])w=\d+/, "$1w=" + width);
   const theme = (node, item) => {
+    node.dataset.theme = item.slug;
     node.style.setProperty("--theme", item.bg);
     node.style.setProperty("--accent", item.accent);
   };
@@ -29,16 +30,16 @@
   let active = null;
   let visibleChapter = 0;
   let previewChapter = null;
-  let restoreURL = null;
   let scene;
   let flightTween;
-  let transitionVersion = 0;
   let reader;
 
   function updateTheme() {
     const current = previewChapter ?? visibleChapter;
     index.style.setProperty("--accent", classes[current].accent);
-    if (progress && index.getBoundingClientRect().top < innerHeight * .5 &&
+    if (progress && reader && reader.chapter.getBoundingClientRect().top <= innerHeight * .5 && reader.chapter.getBoundingClientRect().bottom > innerHeight * .5) {
+      progress.style.backgroundColor = classes[active].accent;
+    } else if (progress && index.getBoundingClientRect().top < innerHeight * .5 &&
         index.getBoundingClientRect().bottom > innerHeight * .5) {
       progress.style.backgroundColor = classes[current].accent;
     } else {
@@ -54,15 +55,17 @@
 
   function makeCard(item, i) {
     const card = element("article", "category-card");
-    card.id = "card-" + item.slug;
+    const marker = element("div", "category-marker");
+    marker.id = "card-" + item.slug;
+    marker.setAttribute("aria-hidden", "true");
     theme(card, item);
 
     const imageLink = element("a", "category-card__image-link");
     imageLink.href = classHash(item);
     imageLink.setAttribute("aria-label", "Explore " + item.label.toLowerCase());
     const image = element("img");
-    image.src = widthURL(item.image, 1000);
-    image.srcset = [640, 1000, 1500].map((width) => widthURL(item.image, width) + " " + width + "w").join(", ");
+    image.src = item.image;
+    image.srcset = item.image.replace(".webp", "-800.webp") + " 800w, " + item.image + " 1600w";
     image.sizes = "(max-width: 680px) 85vw, 45vw";
     image.alt = item.imageAlt;
     image.loading = "lazy";
@@ -76,19 +79,20 @@
     const copy = element("div", "category-card__copy");
     copy.append(
       element("p", "category-card__chapter", chapter(i)),
-      element("h3", "", item.label),
+      element("div", "category-card__title-mask"),
       element("p", "category-card__description", item.description),
       action
     );
 
+    copy.querySelector(".category-card__title-mask").append(element("h3", "", item.label));
+
     const atmosphere = element("div", "category-card__atmosphere");
-    atmosphere.style.setProperty("--photo", "url(" + widthURL(item.image, 640) + ")");
     atmosphere.setAttribute("aria-hidden", "true");
     card.append(atmosphere, imageLink, copy);
-    cards.append(card);
+    cards.append(marker, card);
 
     const jump = element("a", "", item.label);
-    jump.href = "#" + card.id;
+    jump.href = "#" + marker.id;
     nav.append(jump);
     const backdrop = element("div", "category-backdrop");
     theme(backdrop, item);
@@ -107,8 +111,7 @@
         event.preventDefault();
         event.stopPropagation();
         if (active === i) return;
-        restoreURL = location.pathname + location.search + location.hash;
-        history.pushState({ carBaseCategory: item.slug }, "", link.href);
+        history.pushState({ carBaseCategory: item.slug, origin: window.scrollY }, "", link.href);
         open(i, link);
       });
     }
@@ -135,7 +138,7 @@
       updateTheme();
     });
 
-    return { card, copy, image, imageLink, jump, backdrop };
+    return { card, marker, copy, image, imageLink, jump, backdrop };
   }
 
   const entries = classes.map(makeCard);
@@ -144,7 +147,7 @@
   function trackChapter() {
     const viewportLine = innerHeight * .5;
     visibleChapter = entries.reduce((current, entry, i) =>
-      entry.card.getBoundingClientRect().top <= viewportLine ? i : current, 0);
+      entry.marker.getBoundingClientRect().top <= viewportLine ? i : current, 0);
     updateTheme();
   }
 
@@ -162,13 +165,12 @@
   window.addEventListener("resize", scheduleChapter, { passive: true });
 
   function buildReader(item, i) {
-    const dialog = element("dialog", "category-reader");
-    dialog.setAttribute("aria-labelledby", "category-reader-title");
-    dialog.innerHTML = [
-      '<div class="category-reader__progress" aria-hidden="true"></div>',
+    const chapterView = element("section", "category-reader");
+    chapterView.setAttribute("aria-labelledby", "category-reader-title");
+    chapterView.innerHTML = [
       '<div class="category-reader__bar"><span class="category-reader__chapter"></span>',
-      '<button type="button" data-category-close>Close <span aria-hidden="true">×</span></button></div>',
-      '<div class="category-reader__scroll" data-lenis-prevent><section class="category-stage">',
+      '<button type="button" data-category-close><span aria-hidden="true">&larr; </span>All categories</button></div>',
+      '<section class="category-stage">',
       '<div class="category-stage__sticky"><div class="category-stage__visual">',
       '<img class="category-stage__photo"><div class="category-stage__scrim"></div></div>',
       '<div class="category-stage__copy"><div class="category-stage__mask">',
@@ -177,22 +179,19 @@
       '<p class="category-stage__cue" aria-hidden="true">Scroll to explore <span>↓</span></p></div></section>',
       '<section class="category-lineup" aria-labelledby="category-lineup-title">',
       '<h2 class="category-lineup__heading" id="category-lineup-title">The lineup</h2>',
-      '<div class="category-lineup__strip" role="region" aria-label="Featured cars" tabindex="0"></div></section></div>'
+      '<div class="category-lineup__strip" role="region" aria-label="Featured cars" tabindex="0"></div></section>'
     ].join("");
 
-    theme(dialog, item);
-    dialog.querySelector(".category-reader__chapter").textContent = chapter(i) + "  ·  " + item.label;
-    dialog.querySelector(".category-stage__title").textContent = item.label;
-    dialog.querySelector(".category-stage__description").textContent = item.description;
-    const photo = dialog.querySelector(".category-stage__photo");
+    theme(chapterView, item);
+    chapterView.querySelector(".category-reader__chapter").textContent = chapter(i) + "  ·  " + item.label;
+    chapterView.querySelector(".category-stage__title").textContent = item.label;
+    chapterView.querySelector(".category-stage__description").textContent = item.description;
+    const photo = chapterView.querySelector(".category-stage__photo");
     photo.src = entries[i].image.currentSrc || item.image;
     photo.alt = item.imageAlt;
 
-    const highResolution = new Image();
-    highResolution.onload = () => { photo.src = item.image; };
-    highResolution.src = item.image;
 
-    const lineup = dialog.querySelector(".category-lineup");
+    const lineup = chapterView.querySelector(".category-lineup");
     const strip = lineup.querySelector(".category-lineup__strip");
     item.models.forEach((model) => {
       const card = element("article", "category-model");
@@ -210,17 +209,13 @@
     const credit = element("a", "category-lineup__credit", "Photograph: " + item.photoCredit);
     credit.href = item.photoSource;
     lineup.append(facts, credit);
-    const close = dialog.querySelector("[data-category-close]");
+    const close = chapterView.querySelector("[data-category-close]");
     close.addEventListener("click", closeCategory);
-    dialog.addEventListener("cancel", (event) => {
-      event.preventDefault();
-      closeCategory();
-    });
-    return { dialog, close, photo, opener: null, scroller: dialog.querySelector(".category-reader__scroll") };
+    return { chapter: chapterView, close, photo };
   }
 
-  function stageFrame(dialog) {
-    const stage = dialog.querySelector(".category-stage__sticky");
+  function stageFrame(chapterView) {
+    const stage = chapterView.querySelector(".category-stage__sticky");
     const rect = stage.getBoundingClientRect();
     const style = getComputedStyle(stage);
     const y = parseFloat(style.getPropertyValue("--frame-y"));
@@ -230,7 +225,8 @@
       top: rect.top + rect.height * y / 100,
       width: rect.width * (1 - x / 50),
       height: rect.height * (1 - y / 50),
-      backgroundSize: rect.width + "px " + rect.height + "px",
+      viewportWidth: rect.width,
+      viewportHeight: rect.height,
       y,
       x
     };
@@ -243,21 +239,26 @@
     flight.style.height = rect.height + "px";
   }
 
-  function fly(readerState, from, to, returning, onComplete) {
-    const { dialog, photo } = readerState;
+  function fly(readerState, from, to, sourceImage, onComplete) {
+    const { chapter: chapterView, photo } = readerState;
     const flight = element("div", "category-flight");
     flight.setAttribute("aria-hidden", "true");
     flight.style.backgroundImage = "url(" + photo.src + ")";
-    flight.style.backgroundSize = returning ? from.backgroundSize : "cover";
+    const aspect = sourceImage.naturalWidth / sourceImage.naturalHeight || 1.5;
+    function cover(width, height) {
+      const imageWidth = Math.max(width, height * aspect);
+      return imageWidth + "px " + imageWidth / aspect + "px";
+    }
+    flight.style.backgroundSize = cover(from.width, from.height);
     positionFlight(flight, from);
-    dialog.append(flight);
-    const first = Flip.getState(flight);
+    chapterView.append(flight);
+    const first = Flip.getState(flight, { props: "backgroundSize" });
     positionFlight(flight, to);
-    flight.style.backgroundSize = returning ? "cover" : to.backgroundSize;
+    flight.style.backgroundSize = cover(to.viewportWidth, to.viewportHeight);
     flightTween = Flip.from(first, {
       duration: .82,
       ease: "power3.inOut",
-      scale: true,
+      props: "backgroundSize",
       onComplete() {
         flight.remove();
         flightTween = null;
@@ -266,172 +267,169 @@
     });
   }
 
-  function initReaderMotion({ dialog, scroller }) {
+  function initReaderMotion({ chapter: chapterView }) {
     scene = gsap.context(() => {
-      const stage = dialog.querySelector(".category-stage");
-      const visual = dialog.querySelector(".category-stage__visual");
-      const title = dialog.querySelector(".category-stage__title");
-      const copy = dialog.querySelector(".category-stage__copy");
-      const cue = dialog.querySelector(".category-stage__cue");
+      const stage = chapterView.querySelector(".category-stage");
+      const visual = chapterView.querySelector(".category-stage__visual");
+      const scrim = chapterView.querySelector(".category-stage__scrim");
+      const title = chapterView.querySelector(".category-stage__title");
+      const copy = chapterView.querySelector(".category-stage__copy");
+      const cue = chapterView.querySelector(".category-stage__cue");
       const frameMask = () => {
-        const { x, y } = stageFrame(dialog);
+        const { x, y } = stageFrame(chapterView);
         return "inset(" + y + "% " + x + "% " + y + "% " + x + "% round 12px)";
       };
 
       gsap.timeline({
         defaults: { ease: "none" },
         scrollTrigger: {
-          scroller, trigger: stage, start: "top top", end: "bottom bottom",
+          trigger: stage, start: "top top", end: "bottom bottom",
           scrub: true, invalidateOnRefresh: true
         }
       })
         .fromTo(visual, { clipPath: frameMask }, { clipPath: "inset(0% 0% 0% 0% round 0px)", duration: 1 }, 0)
+        .fromTo(scrim, { opacity: 0 }, { opacity: 1, duration: .55 }, .42)
         .to(cue, { autoAlpha: 0, y: 20, duration: .27 }, 0)
         .fromTo(copy, { autoAlpha: 0 }, { autoAlpha: 1, duration: .38 }, .6)
         .from(title, { yPercent: 110, duration: .45 }, .55);
 
-      gsap.from(dialog.querySelectorAll(".category-model"), {
+      gsap.from(chapterView.querySelectorAll(".category-model"), {
         y: 28, autoAlpha: 0, duration: .6, stagger: .08, ease: "power3.out",
-        scrollTrigger: { scroller, trigger: ".category-lineup__strip", start: "top 90%", once: true }
+        scrollTrigger: { trigger: chapterView.querySelector(".category-lineup__strip"), start: "top 90%", once: true }
       });
-    }, dialog);
+    }, chapterView);
   }
 
-  function showSteadyReader(readerState) {
-    const { dialog, scroller } = readerState;
-    dialog.classList.remove("is-moving", "is-flying", "is-entering");
-    if (motion()) initReaderMotion(readerState);
-    const fill = dialog.querySelector(".category-reader__progress");
-    const update = () => {
-      const distance = scroller.scrollHeight - scroller.clientHeight;
-      fill.style.transform = "scaleX(" + (distance > 0 ? scroller.scrollTop / distance : 0) + ")";
-    };
-    scroller.addEventListener("scroll", update, { passive: true });
-    update();
-    window.ScrollTrigger?.refresh();
+  function jumpTo(y) {
+    if (window.carBaseLenis) window.carBaseLenis.scrollTo(y, { immediate: true, force: true });
+    else window.scrollTo({ top: y, behavior: "instant" });
+    window.ScrollTrigger?.update();
   }
 
-  function disposeReader(restoreFocus) {
-    transitionVersion++;
+  function restoreIndex(restoreFocus) {
+    if (!reader) return;
+    const { chapter: chapterView, opener, origin, category } = reader;
     scene?.revert();
     scene = null;
     flightTween?.kill();
     flightTween = null;
-    if (!reader) return;
-    const { dialog, opener } = reader;
-    dialog.close();
-    dialog.remove();
+    chapterView.remove();
+    index.hidden = false;
+    index.closest(".models").classList.remove("has-open-category");
     reader = null;
     active = null;
-    document.documentElement.classList.remove("category-open");
     window.carBaseLenis?.start();
-    if (restoreFocus && opener) {
-      const bounds = opener.getBoundingClientRect();
-      if (bounds.top < 0 || bounds.bottom > innerHeight) {
-        opener.scrollIntoView({ block: "center", behavior: "instant" });
-      }
+    document.documentElement.classList.remove("category-moving");
+    window.ScrollTrigger?.refresh();
+    if (restoreFocus) {
+      const entry = entries[category];
+      jumpTo(origin ?? window.scrollY + entry.marker.getBoundingClientRect().top - 70);
       opener.focus({ preventScroll: true });
     }
+    scheduleChapter();
   }
 
-  function open(i, opener) {
-    if (reader) disposeReader(false);
-    const item = classes[i];
-    const source = entries[i].imageLink.getBoundingClientRect();
-    reader = buildReader(item, i);
-    reader.opener = opener || entries[i].imageLink;
+  function open(i, opener, rememberedOrigin) {
+    if (reader) restoreIndex(false);
+    const entry = entries[i];
+    const source = entry.imageLink.getBoundingClientRect();
+    const origin = rememberedOrigin ?? (opener ? window.scrollY : null);
+    reader = buildReader(classes[i], i);
+    reader.opener = opener || entry.imageLink;
+    reader.origin = origin;
+    reader.category = i;
     active = i;
-    const { dialog, close } = reader;
-    const animate = motion();
-    dialog.classList.toggle("has-motion", Boolean(animate));
-    document.body.append(dialog);
-    window.carBaseLenis?.stop();
-    document.documentElement.classList.add("category-open");
-    dialog.showModal();
+    const state = reader;
+    const { chapter: chapterView, close } = state;
+    const animate = Boolean(motion());
+    chapterView.classList.toggle("has-motion", animate);
+    index.after(chapterView);
+    index.hidden = true;
+    index.closest(".models").classList.add("has-open-category");
+
+    const hasFlight = animate && Boolean(opener) && source.bottom > 0 && source.top < innerHeight;
+    if (animate) initReaderMotion(state);
+    window.ScrollTrigger?.refresh();
+    jumpTo(window.scrollY + chapterView.getBoundingClientRect().top);
     close.focus({ preventScroll: true });
+    scheduleChapter();
 
-    if (animate && source.bottom > 0 && source.top < innerHeight) {
-      dialog.classList.add("is-moving", "is-flying", "is-entering");
-      fly(reader, source, stageFrame(dialog), false, () => showSteadyReader(reader));
-    } else {
-      showSteadyReader(reader);
-    }
-  }
+    const sharpPhoto = new Image();
+    sharpPhoto.src = classes[i].image;
+    const sharpen = () => sharpPhoto.decode().then(() => {
+      if (reader === state) state.photo.src = sharpPhoto.src;
+    }).catch(() => {});
 
-  function returnToCards() {
-    if (!reader) return;
-    const { dialog, scroller } = reader;
-    const target = entries[active].imageLink.getBoundingClientRect();
-    if (!motion() || flightTween || target.bottom <= 0 || target.top >= innerHeight) {
-      disposeReader(true);
-      return;
-    }
-
-    const version = ++transitionVersion;
-    dialog.classList.add("is-moving");
-    const returnFlight = () => {
-      if (version !== transitionVersion) return;
-      scroller.scrollTop = 0;
-      scene?.revert();
-      scene = null;
-      dialog.classList.add("is-flying");
-      fly(reader, stageFrame(dialog), target, true, () => disposeReader(true));
-    };
-
-    if (scroller.scrollTop > 4) {
-      const position = { y: scroller.scrollTop };
-      flightTween = gsap.to(position, {
-        y: 0, duration: .55, ease: "power3.inOut",
-        onUpdate: () => { scroller.scrollTop = position.y; },
-        onComplete: returnFlight
+    if (hasFlight) {
+      chapterView.classList.add("is-flying");
+      window.carBaseLenis?.stop();
+      document.documentElement.classList.add("category-moving");
+      fly(state, source, stageFrame(chapterView), entry.image, () => {
+        chapterView.classList.remove("is-flying");
+        document.documentElement.classList.remove("category-moving");
+        window.carBaseLenis?.start();
+        sharpen();
       });
     } else {
-      returnFlight();
+      sharpen();
     }
   }
 
   function closeCategory() {
-    if (active === null) return;
-    if (history.state?.carBaseCategory && restoreURL) {
-      if (reader.close.disabled) return;
+    if (!reader || reader.close.disabled) return;
+    if (history.state?.carBaseCategory) {
       reader.close.disabled = true;
       history.back();
     } else {
       history.replaceState(null, "", "#cars");
-      returnToCards();
+      restoreIndex(true);
     }
   }
 
   function syncLocation() {
     const i = classes.findIndex((item) => classHash(item) === location.hash);
     if (i === active || (i === -1 && active === null)) return;
-    if (i >= 0) open(i);
-    else if (reader && !reader.dialog.classList.contains("is-returning")) {
-      reader.dialog.classList.add("is-returning");
-      returnToCards();
-    }
+    if (i >= 0) open(i, null, history.state?.origin);
+    else restoreIndex(true);
   }
 
-  window.addEventListener("popstate", syncLocation);
-  window.addEventListener("hashchange", syncLocation);
+  window.addEventListener("popstate", () => requestAnimationFrame(syncLocation));
+  window.addEventListener("hashchange", () => requestAnimationFrame(syncLocation));
+  window.addEventListener("keydown", (event) => {
+    if (reader && !event.defaultPrevented && event.key === "Escape") closeCategory();
+  });
   reduced.addEventListener("change", () => {
-    if (active !== null) open(active, reader.opener);
+    if (reader) open(active, null, reader.origin);
   });
 
   window.CarBaseCategories = {
     initMotion() {
-      if (reduced.matches) return;
-      gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
-        entries.forEach(({ card, copy }) => {
-          gsap.from([card.querySelector(".category-card__image-link"), copy], {
-            y: 32, autoAlpha: 0, duration: .72, stagger: .09, ease: "power3.out",
-            clearProps: "transform,opacity,visibility",
-            scrollTrigger: { trigger: card, start: "top 84%", once: true }
+      if (!window.gsap || !window.ScrollTrigger) return;
+      gsap.matchMedia().add(stackQuery, () => {
+        index.classList.add("has-stack");
+        entries.forEach(({ card, marker, copy }, i) => {
+          const motionLayer = gsap.timeline({
+            defaults: { ease: "none" },
+            scrollTrigger: { trigger: marker, start: "top 95%", end: "top 14%", scrub: true }
           });
+          motionLayer.from(copy.querySelector("h3"), { yPercent: 115, duration: .65 }, .08)
+            .from(copy.querySelectorAll(".category-card__description, .category-card__action"), {
+              y: 26, opacity: 0, stagger: .14, duration: .55
+            }, .28);
+
+          if (entries[i + 1]) {
+            gsap.to(card.querySelector(".category-card__atmosphere"), {
+              yPercent: -12, scale: 1.12, ease: "none",
+              scrollTrigger: {
+                trigger: entries[i + 1].marker, start: "top bottom", end: "top 12%", scrub: true
+              }
+            });
+          }
         });
+        return () => index.classList.remove("has-stack");
       });
     }
   };
 
-  syncLocation();
+  requestAnimationFrame(syncLocation);
 })();

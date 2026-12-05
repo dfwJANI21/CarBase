@@ -2,16 +2,16 @@
    CARBASE / HEADER
    -------------------------------------------------------------------------- */
 /* CARBASE — HEADER
-   Fixed site header. At the very top it is transparent over the sky (dark text);
+   Fixed site header. At the very top it is transparent over the hero;
    once you scroll it becomes a frosted dark bar. js/header.js hides it while
    scrolling down and brings it back on the way up.
 */
 
 .header {
-  --hd-fg: #151515;
-  --hd-fg-dim: #222;
-  --hd-logo-dot: #000;
-  --hd-underline: #111;
+  --hd-fg: #fff4db;
+  --hd-fg-dim: #f3ead8;
+  --hd-logo-dot: #d8e7c3;
+  --hd-underline: #d8e7c3;
 
   position: fixed;
   top: 0;
@@ -40,7 +40,7 @@
 
   padding: 14px 6%;
   border-bottom-color: rgba(255, 255, 255, 0.09);
-  background: rgba(225, 9, 9, 0);
+  background: #15171bd9;
   -webkit-backdrop-filter: blur(18px) saturate(1.5);
   backdrop-filter: blur(18px) saturate(1.5);
 }

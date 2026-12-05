@@ -1,10 +1,10 @@
 /* Category index and the full-screen category reader */
-html.category-open { overflow: hidden; }
+html.category-moving { overflow: hidden; }
 
 .models {
   position: relative;
   padding: clamp(84px, 9vw, 140px) 0 0;
-  background: #141619;
+  background: #301922;
   color: #f8f6f1;
 }
 
@@ -43,7 +43,7 @@ html.category-open { overflow: hidden; }
   position: absolute;
   inset: 0;
   opacity: 0;
-  background: radial-gradient(ellipse at 60% 34%, var(--theme), #141619 76%);
+  background: var(--category-wash, var(--theme));
   transition: opacity .65s ease;
 }
 
@@ -51,7 +51,7 @@ html.category-open { overflow: hidden; }
 
 .category-nav {
   position: sticky;
-  top: 0;
+  top: 3.75rem;
   z-index: 2;
   display: flex;
   gap: clamp(1rem, 3vw, 3rem);
@@ -76,9 +76,7 @@ html.category-open { overflow: hidden; }
 }
 
 .category-cards {
-  display: grid;
-  gap: clamp(.8rem, 2vw, 2rem);
-  padding: clamp(1rem, 4vw, 4rem) max(4vw, calc((100vw - 92rem) / 2));
+  padding: clamp(1rem, 3vw, 3rem) max(4vw, calc((100vw - 92rem) / 2));
 }
 
 .category-card {
@@ -89,21 +87,59 @@ html.category-open { overflow: hidden; }
   align-items: center;
   gap: clamp(1.5rem, 6vw, 7rem);
   padding: clamp(1.35rem, 5vw, 5.75rem);
-  scroll-margin-top: 7rem;
+  margin-bottom: clamp(1rem, 2.5vw, 2.5rem);
   background: var(--theme);
   overflow: hidden;
 }
 
+/* Each chapter pairs a soft colour field with a form drawn from its subject. */
+[data-theme="sports-cars"] {
+  --category-wash: radial-gradient(ellipse at 20% 26%, #f18f70 0%, transparent 57%),
+                   linear-gradient(119deg, #aa443f 8%, #792839 51%, #421c2b 83%);
+  --category-form: repeating-radial-gradient(ellipse at 23% 100%, transparent 0 9%, #ffc1a451 9.12% 9.34%, transparent 9.5% 14%);
+}
+[data-theme="supercars"] {
+  --category-wash: radial-gradient(ellipse at 20% 25%, #f6bc76 0%, transparent 53%),
+                   linear-gradient(124deg, #bd6d47, #774237 52%, #352329 83%);
+  --category-form: repeating-linear-gradient(134deg, transparent 0 11%, #ffd6a447 11.2% 11.5%, transparent 11.6% 17%);
+}
+[data-theme="suvs"] {
+  --category-wash: radial-gradient(ellipse at 24% 20%, #94a88a 0%, transparent 57%),
+                   linear-gradient(121deg, #5d786e, #365a55 52%, #19342f 87%);
+  --category-form: repeating-radial-gradient(ellipse at 0% 84%, transparent 0 10%, #cdf2bf4f 10.13% 10.37%, transparent 10.5% 15%);
+}
+[data-theme="luxury-sedans"] {
+  --category-wash: radial-gradient(ellipse at 23% 24%, #b49cbc 0%, transparent 56%),
+                   linear-gradient(122deg, #927c9b, #5d4a71 49%, #322541 85%);
+  --category-form: repeating-linear-gradient(171deg, transparent 0 12%, #f4d4f139 12.3% 12.7%, transparent 13% 17%);
+}
 .category-card__atmosphere {
   position: absolute;
   z-index: -1;
-  inset: -28px;
-  background-image: linear-gradient(110deg, #09090928, var(--theme) 80%), var(--photo);
-  background-size: cover;
-  background-position: center;
-  filter: blur(18px);
-  opacity: .62;
+  inset: -8%;
+  background: linear-gradient(95deg, transparent 27%, var(--theme) 83%), var(--category-form), var(--category-wash);
   pointer-events: none;
+}
+.category-card__copy {
+  position: relative;
+  z-index: 0;
+}
+.category-card__copy::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -3rem -4rem;
+  background: radial-gradient(ellipse, var(--theme), transparent 72%);
+  pointer-events: none;
+}
+.category-card__title-mask { overflow: clip; }
+.category-marker { scroll-margin-top: 4rem; }
+.has-stack .category-card {
+  position: sticky;
+  top: 6.75rem;
+  min-height: min(75svh, 49rem);
+  contain: paint;
+  padding-block: clamp(1.5rem, 5vh, 4rem);
 }
 
 .category-card__image-link {
@@ -159,48 +195,23 @@ html.category-open { overflow: hidden; }
   .category-card__image-link:hover img { transform: scale(1.055); }
 }
 
+[data-category-index][hidden] { display: none; }
+.models.has-open-category { padding-top: 0; }
+.models.has-open-category .models-heading { display: none; }
 .category-reader {
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  max-height: none;
-  border: 0;
-  background: var(--theme);
-  color: #f8f6f1;
-  overflow: hidden;
+  position: relative;
+  background: var(--category-wash, var(--theme));
+  color: #fff4ec;
 }
-
-.category-reader::backdrop { background: #151619; }
-.category-reader.is-entering, .category-reader.is-entering::backdrop,
-.category-reader.is-entering .category-stage__sticky { background: transparent; }
-.category-reader.is-entering::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--theme);
-  pointer-events: none;
-  animation: category-cover .8s ease both;
-}
-@keyframes category-cover { from { opacity: 0; } to { opacity: 1; } }
-.category-reader__scroll { height: 100%; overflow: auto; overscroll-behavior: contain; }
-.category-reader.is-moving .category-reader__scroll { overflow: hidden; }
-.category-reader__progress {
-  position: absolute;
-  z-index: 5;
-  inset: 0 0 auto;
-  height: 3px;
-  background: var(--accent);
-  transform: scaleX(0);
-  transform-origin: left;
-}
-
 .category-reader__bar {
-  position: absolute;
+  position: sticky;
+  height: 0;
+  transform: translateY(1.5rem);
+  margin-inline: 5vw;
   z-index: 4;
-  inset: clamp(.8rem, 3vw, 2rem) clamp(.8rem, 4vw, 4rem) auto;
+  top: 3.5rem;
+  align-items: flex-start;
   display: flex;
-  align-items: center;
   justify-content: space-between;
   pointer-events: none;
 }
@@ -220,7 +231,7 @@ html.category-open { overflow: hidden; }
 }
 
 .category-stage { position: relative; }
-.category-reader.has-motion .category-stage { height: 188%; }
+.category-reader.has-motion .category-stage { height: 188dvh; }
 .category-stage__sticky {
   position: sticky;
   top: 0;
@@ -228,7 +239,7 @@ html.category-open { overflow: hidden; }
   height: 100dvh;
   min-height: 300px;
   overflow: hidden;
-  background: radial-gradient(ellipse at 50% 40%, #ffffff1c, transparent 70%), var(--theme);
+  background: linear-gradient(0deg, var(--theme), transparent 72%), var(--category-form), var(--category-wash);
   --frame-y: 19%;
   --frame-x: 24%;
 }
@@ -273,7 +284,7 @@ html.category-open { overflow: hidden; }
 .category-reader.is-flying .category-stage__copy { visibility: hidden !important; }
 
 .category-flight {
-  position: absolute;
+  position: fixed;
   z-index: 3;
   overflow: hidden;
   border-radius: 12px;
@@ -283,7 +294,7 @@ html.category-open { overflow: hidden; }
   pointer-events: none;
 }
 
-.category-lineup { padding: clamp(2rem, 8vw, 8rem) 0; }
+.category-lineup { background: linear-gradient(150deg, var(--theme) 26%, transparent), var(--category-wash); padding: clamp(2rem, 8vw, 8rem) 0; }
 .category-lineup__heading {
   margin: 0 max(5vw, 1.25rem) 1em;
   font: 400 clamp(2.8rem, 7vw, 6.5rem)/.9 Georgia, serif;
@@ -326,18 +337,21 @@ html.category-open { overflow: hidden; }
 .category-lineup__credit { color: #f3eee8; margin-inline: max(5vw, 1.25rem); font: 400 .75rem/1.4 Poppins, sans-serif; }
 
 @media (max-width: 680px) {
-  .category-nav { top: 0; }
   .category-card { grid-template-columns: 1fr; gap: 1.2rem; }
   .category-card__image-link { aspect-ratio: 1.22; }
   .category-stage__sticky { --frame-y: 30%; --frame-x: 7%; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .category-backdrop, .category-card__image-link, .category-card__image-link img[hidden] { display: none; }
-.category-card__image-link img { transition: none; }
-  .category-card__image-link:hover, .category-card__image-link:hover img { transform: none; }
+@media (max-width: 680px) {
+  .category-card__atmosphere {
+    background: linear-gradient(0deg, var(--theme) 3%, transparent 80%), var(--category-form), var(--category-wash);
+  }
+  .has-stack .category-card { min-height: 0; }
+  .category-card__image-link { max-height: 37svh; }
+  .category-card__copy::before { inset: -1rem -2rem; }
 }
 
-/* The custom cursor sits behind the modal's browser top layer. */
-html.has-custom-cursor .category-reader { cursor: auto; }
-html.has-custom-cursor .category-reader :is(a, button) { cursor: pointer !important; }
+@media (prefers-reduced-motion: reduce) {
+  .category-backdrop, .category-card__image-link, .category-card__image-link img { transition: none; }
+  .category-card__image-link:hover, .category-card__image-link:hover img { transform: none; }
+}

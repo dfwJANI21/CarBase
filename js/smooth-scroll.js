@@ -7,33 +7,42 @@
     return;
   }
 
-  const lenis = new Lenis({
-    autoRaf: false,
-    anchors: true,
-    lerp: 0.085,
-    smoothWheel: true,
-    wheelMultiplier: 0.9,
-    touchMultiplier: 1,
-    respectReducedMotion: true
-  });
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  let lenis;
 
-  // Keep ScrollTrigger in sync with Lenis's virtual scroll position.
-  lenis.on("scroll", ScrollTrigger.update);
+  function connect() {
+    if (reducedMotion.matches || lenis) return;
+    lenis = new Lenis({
+      autoRaf: false,
+      anchors: true,
+      lerp: 0.085,
+      smoothWheel: true,
+      syncTouch: true,
+      wheelMultiplier: 0.9
+    });
 
-  // GSAP's ticker supplies the frame time Lenis needs (seconds -> milliseconds).
-  function updateLenis(time) {
-    lenis.raf(time * 1000);
+    lenis.on("scroll", ScrollTrigger.update);
+    gsap.ticker.add(updateLenis);
+    gsap.ticker.lagSmoothing(0);
+    window.carBaseLenis = lenis;
   }
 
-  gsap.ticker.add(updateLenis);
-  gsap.ticker.lagSmoothing(0);
+  function updateLenis(time) {
+    lenis?.raf(time * 1000);
+  }
 
-  // Expose the instance for debugging and future page interactions.
-  window.carBaseLenis = lenis;
-
-  // Clean up the shared ticker if the page is being unloaded.
-  window.addEventListener("pagehide", () => {
+  function disconnect() {
     gsap.ticker.remove(updateLenis);
-    lenis.destroy();
-  }, { once: true });
+    lenis?.destroy();
+    lenis = null;
+    delete window.carBaseLenis;
+  }
+
+  reducedMotion.addEventListener("change", () => {
+    if (reducedMotion.matches) disconnect();
+    else connect();
+  });
+  window.addEventListener("pagehide", disconnect);
+  window.addEventListener("pageshow", connect);
+  connect();
 })();

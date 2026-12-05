@@ -7,20 +7,19 @@ No framework and no build step: open `index.html` through any static server.
 python3 -m http.server 8000   # then open http://localhost:8000
 ```
 
-GSAP (+ ScrollTrigger, SplitText, Flip) and Lenis are loaded from CDNs in `index.html`.
+GSAP (+ ScrollTrigger, Flip) and Lenis are loaded from CDNs in `index.html`.
 
 ## Project structure
 
 ```
 index.html
 assets/
-  porscheeee.jpg_326fca31_2K.png
+  porsche-hero.webp
 
 css/
   base.css                  reset, global tokens and document defaults
   hero.css                  hero layout, car image and cloud canvas
   header.css                fixed header, navigation and scroll progress
-  preloader.css             loading screen
   cursor.css                custom cursor and pointer states
   motion-links.css          shared animated links and CTAs
   marquee.css               editorial marquee
@@ -35,7 +34,6 @@ js/
   header.js                 smart navigation header
   smooth-scroll.js          Lenis + ScrollTrigger sync
   cursor.js                 custom cursor and magnetic links
-  cloud-shader.js           WebGL cloud background
 ```
 
 Each CSS file owns one visible component. JavaScript data, markup rendering
@@ -43,7 +41,7 @@ and animation remain separate so each feature has one clear home.
 
 ## Car categories
 
-Select a category image to center it, then scroll to expand it into a full-screen
+The category cards stack as the page scrolls. Select an image to center it, then keep scrolling to expand it into a full-screen
 hero and see the featured cars. Close, Escape, and browser Back return to the
 category index. Each category has a shareable hash such as `#class-sports-cars`.
 

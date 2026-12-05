@@ -4,7 +4,6 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CarBase | Explore by Class</title>
-  <link rel="preconnect" href="https://images.unsplash.com">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -13,7 +12,6 @@
   <link rel="stylesheet" href="https://unpkg.com/lenis@1.3.29/dist/lenis.css">
   <link rel="stylesheet" href="css/hero.css">
   <link rel="stylesheet" href="css/header.css">
-  <link rel="stylesheet" href="css/preloader.css">
   <link rel="stylesheet" href="css/cursor.css">
   <link rel="stylesheet" href="css/motion-links.css">
   <link rel="stylesheet" href="css/marquee.css">
@@ -22,22 +20,6 @@
   <link rel="stylesheet" href="css/contact.css">
 </head>
 <body>
-  <div class="preloader" data-preloader aria-label="Loading CarBase">
-    <div class="preloader__top">
-      <span class="preloader__brand">CARBASE.</span>
-      <span class="preloader__note">AN AUTOMOTIVE VISUAL EXPERIENCE</span>
-    </div>
-    <div class="preloader__center">
-      <h2 class="preloader__title">BUILT TO<br>MOVE.</h2>
-      <span class="preloader__count" data-preloader-count>00</span>
-    </div>
-    <div class="preloader__bottom">
-      <span class="preloader__status">PREPARING THE EXPERIENCE</span>
-      <div class="preloader__track"><div class="preloader__bar" data-preloader-bar></div></div>
-      <span class="preloader__status">EST. 2026</span>
-    </div>
-  </div>
-
   <div class="custom-cursor" data-cursor aria-hidden="true">
     <span class="custom-cursor__ring"></span>
     <span class="custom-cursor__dot"></span>
@@ -53,15 +35,21 @@
   </header>
   <div class="scroll-progress" aria-hidden="true"></div>
 
-  <section class="hero" id="home">
-    <canvas class="clouds" data-cloud-shader aria-hidden="true"></canvas>
-    <img src="assets/porscheeee.jpg_326fca31_2K.png" alt="Porsche 911" class="hero-car">
-
-
-    <div class="hero-text">
-      <h1 class="build">BUILD TO</h1>
-      <h1 class="fly">FLY</h1>
+  <section class="hero" id="home" aria-labelledby="hero-title">
+    <div class="hero__warmth" aria-hidden="true"></div>
+    <div class="hero__course" aria-hidden="true"></div>
+    <div class="hero__content">
+      <p class="hero__eyebrow">THE AUTOMOTIVE EDIT</p>
+      <h1 class="hero__title" id="hero-title">
+        <span class="hero__mask"><span class="hero__word">BUILT TO</span></span>
+        <span class="hero__mask"><span class="hero__word hero__word--outline">FLY.</span></span>
+      </h1>
     </div>
+    <div class="hero__car-position">
+      <img src="assets/porsche-hero.webp" width="1217" height="1667" fetchpriority="high" alt="Dark Porsche 911 seen from above" class="hero-car">
+    </div>
+    <a class="hero__link" href="#cars"><span>Explore the cars</span><span aria-hidden="true">&darr;</span></a>
+    <p class="hero__caption">PORSCHE 911 <span aria-hidden="true">/</span> FROM ABOVE</p>
   </section>
 
   <section class="models" id="cars" aria-labelledby="models-title">
@@ -121,9 +109,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/SplitText.min.js" defer></script>
   <script src="https://unpkg.com/lenis@1.3.29/dist/lenis.min.js" defer></script>
-  <script src="js/cloud-shader.js" defer></script>
   <script src="js/smooth-scroll.js" defer></script>
   <script src="js/header.js" defer></script>
   <script src="js/car-class-data.js" defer></script>

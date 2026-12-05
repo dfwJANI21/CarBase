@@ -1,135 +1,49 @@
-/* CARBASE — PAGE ANIMATIONS
-   Code order follows the page: section headings, hero, categories, marquee.
-   Dedicated components own their logic in header.js, cursor.js and
-   car-categories.js.
-*/
-
-/* 01 / SECTION HEADINGS — split lines and reveal on entry. */
-function revealHeading(element) {
-  if (!element) return;
-  if (!window.SplitText) {
-    gsap.from(element, {
-      y: 48, autoAlpha: 0, duration: 0.9, ease: "power4.out",
-      scrollTrigger: { trigger: element, start: "top 88%", once: true }
-    });
-    return;
-  }
-  window.SplitText.create(element, {
-    type: "lines", mask: "lines", autoSplit: true, aria: "auto",
-    onSplit(split) {
-      return gsap.from(split.lines, {
-        yPercent: 112, autoAlpha: 0, duration: 1.05, stagger: 0.16,
-        ease: "power4.out",
-        scrollTrigger: { trigger: element, start: "top 88%", once: true }
-      });
-    }
-  });
-}
-function revealPageHeadings() {
-  revealHeading(document.querySelector(".models-heading h2"));
-  revealHeading(document.querySelector(".about-section__title"));
-  revealHeading(document.querySelector(".contact-section__title"));
-}
-
-/* 02 / HERO INTRO — preloader, car entrance, header and split headline. */
-function playIntro() {
-  const preloader=document.querySelector("[data-preloader]");
-  const count=document.querySelector("[data-preloader-count]");
-  const bar=document.querySelector("[data-preloader-bar]");
-  const heroCar=document.querySelector(".hero-car");
-  const heroTitles=document.querySelectorAll(".hero-text h1");
-  let titleSplit=null;
-  if(window.SplitText&&heroTitles.length) {
-    titleSplit=window.SplitText.create(Array.from(heroTitles),{type:"chars",mask:"chars",aria:"auto"});
-  }
-  const progress={value:0};
-  const intro=gsap.timeline({
-    defaults:{ease:"power3.out"},
-    onComplete:()=>{if(preloader)preloader.remove();}
-  });
-  if(preloader&&count&&bar) {
-    intro.to(progress,{
-      value:100,duration:1.35,ease:"power2.inOut",
-      onUpdate:()=>{count.textContent=String(Math.round(progress.value)).padStart(2,"0");}
-    },0);
-    intro.to(bar,{scaleX:1,duration:1.35,ease:"power2.inOut"},0);
-    intro.to(preloader,{yPercent:-100,duration:0.9,ease:"power4.inOut"},1.2);
-  }
-  if(heroCar) {
-    intro.fromTo(heroCar,
-      {x:-70,y:-99926,scale:0.72,autoAlpha:0},
-      {x:0,y:0,scale:0.72,autoAlpha:1,duration:1.45,ease:"power4.out"},
-      preloader?0.85:0
-    );
-    gsap.to(heroCar,{
-      y:-7,duration:4.2,repeat:-1,yoyo:true,ease:"sine.inOut",
-      delay:preloader?2:0.6
-    });
-  }
-  intro.fromTo(".header",
-    {y:-28,autoAlpha:0},
-    {y:0,autoAlpha:1,duration:0.75,ease:"power3.out"},
-    preloader?1.25:0.15
-  );
-  if(titleSplit?.chars?.length) {
-    intro.from(titleSplit.chars,{
-      yPercent:115,autoAlpha:0,duration:0.95,stagger:0.035,ease:"power4.out"
-    },preloader?1.05:0.25);
-  } else {
-    intro.fromTo(".hero-text",
-      {y:40,autoAlpha:0},
-      {y:0,autoAlpha:1,duration:0.9},
-      preloader?1.05:0.25
-    );
-  }
-}
-
-/* 03 / HERO SCROLL — pin the hero and move the car, cloud canvas and copy together. */
-function createHeroScroll() {
-  const hero=document.querySelector(".hero");
-  const heroCar=document.querySelector(".hero-car");
-  if(!hero||!heroCar)return;
-  gsap.set(heroCar,{scale:0.72});
-  const heroTimeline=gsap.timeline({
-    scrollTrigger:{
-      trigger:hero,start:"top top",end:"+=125%",scrub:1,pin:true,anticipatePin:1
-    }
-  });
-  heroTimeline
-    .to(heroCar,{xPercent:-7,rotate:-12,yPercent:-10,scale:1.42,ease:"none"},0)
-    .to(".clouds",{scale:1.08,ease:"none"},0)
-    .to(".hero-text",{yPercent:-90,filter:"blur(5.5px)",autoAlpha:0,ease:"none"},0)
-    .to(".header",{y:1,autoAlpha:1,ease:"none"},0);
-}
-
-/* 04 / CAR STORIES — initialize after the hero pin is registered. */
-function setupCarCategories() {
+﻿/* The car and headline use separate layers on entry and during scroll. */
+(() => {
   window.CarBaseCategories?.initMotion();
-}
-
-/* 05 / MARQUEE — seamless continuous ticker. */
-function setupMarquee() {
-  const track=document.querySelector("[data-marquee]");
-  if(!track||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-  gsap.to(track,{xPercent:-50,duration:28,repeat:-1,ease:"none"});
-}
-
-/* 06 / PAGE INITIALIZATION */
-function initMotion() {
-  createHeroScroll();
-  setupCarCategories();
-  setupMarquee();
-  revealPageHeadings();
-  ScrollTrigger.refresh();
-}
-function startWhenReady() {
-  document.fonts.ready.then(()=>{playIntro();initMotion();});
-}
-if (window.gsap && window.ScrollTrigger) {
+  if (!window.gsap || !window.ScrollTrigger) return;
   gsap.registerPlugin(ScrollTrigger);
-  if (window.SplitText) gsap.registerPlugin(window.SplitText);
-  if (document.readyState === "complete") startWhenReady();
-  else window.addEventListener("load", startWhenReady, { once: true });
-} else {
-  document.querySelector("[data-preloader]")?.remove();
-}
+
+  gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
+    const hero = document.querySelector(".hero");
+    const car = hero.querySelector(".hero-car");
+    const words = hero.querySelectorAll(".hero__word");
+    const course = hero.querySelector(".hero__course");
+
+    if (window.scrollY < 48 && !location.hash) {
+      gsap.timeline({ defaults: { ease: "power3.out" } })
+        .from(words, { yPercent: 118, duration: 1.1, stagger: .11 }, 0)
+        .from(car, { xPercent: -22, yPercent: -13, rotation: -13, scale: .86, opacity: 0, duration: 1.35 }, .15)
+        .from(".hero__eyebrow, .hero__link, .hero__caption", { y: 15, opacity: 0, duration: .6, stagger: .09 }, .55);
+    }
+
+    gsap.timeline({
+      defaults: { ease: "none" },
+      scrollTrigger: {
+        trigger: hero, start: "top top", end: "+=105%", pin: true, scrub: true,
+        anticipatePin: 1, invalidateOnRefresh: true, refreshPriority: 1
+      }
+    })
+      .to(".hero__mask:first-child", { xPercent: -21, yPercent: -35, opacity: 0, duration: .67 }, 0)
+      .to(".hero__mask:last-child", { xPercent: 24, yPercent: 44, opacity: 0, duration: .76 }, .04)
+      .to(".hero__eyebrow, .hero__caption", { y: -24, opacity: 0, duration: .4 }, 0)
+      .to(".hero__car-position", {
+        x: () => innerWidth * .19, y: () => innerHeight * .4, rotation: 23, scale: 1.42,
+        opacity: 0, duration: 1, ease: "power1.in"
+      }, 0)
+      .to(course, { scale: 1.32, xPercent: -9, yPercent: -8, rotation: -8, duration: 1 }, 0)
+      .to(".hero__warmth", { opacity: 1, duration: .83 }, .17);
+
+    document.querySelectorAll(".models-heading h2, [data-split-heading]").forEach((heading) => {
+      gsap.from(heading, {
+        y: 44, opacity: 0, duration: .87, ease: "power3.out",
+        scrollTrigger: { trigger: heading, start: "top 91%", once: true }
+      });
+    });
+
+    const track = document.querySelector("[data-marquee]");
+    if (track) gsap.to(track, { xPercent: -50, duration: 28, repeat: -1, ease: "none" });
+  });
+
+  document.fonts.ready.then(() => ScrollTrigger.refresh());
+})();
