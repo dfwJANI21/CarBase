@@ -1,10 +1,8 @@
 /* CARBASE — PAGE ANIMATIONS
-   Code order follows the page: section headings, hero, car stories, marquee.
+   Code order follows the page: section headings, hero, categories, marquee.
    Dedicated components own their logic in header.js, cursor.js and
-   car-story-animations.js.
+   car-categories.js.
 */
-gsap.registerPlugin(ScrollTrigger);
-if (window.SplitText) gsap.registerPlugin(window.SplitText);
 
 /* 01 / SECTION HEADINGS — split lines and reveal on entry. */
 function revealHeading(element) {
@@ -105,8 +103,8 @@ function createHeroScroll() {
 }
 
 /* 04 / CAR STORIES — initialize after the hero pin is registered. */
-function setupCarStories() {
-  if(window.CarBaseStories)window.CarBaseStories.init();
+function setupCarCategories() {
+  window.CarBaseCategories?.initMotion();
 }
 
 /* 05 / MARQUEE — seamless continuous ticker. */
@@ -119,7 +117,7 @@ function setupMarquee() {
 /* 06 / PAGE INITIALIZATION */
 function initMotion() {
   createHeroScroll();
-  setupCarStories();
+  setupCarCategories();
   setupMarquee();
   revealPageHeadings();
   ScrollTrigger.refresh();
@@ -127,6 +125,11 @@ function initMotion() {
 function startWhenReady() {
   document.fonts.ready.then(()=>{playIntro();initMotion();});
 }
-if(document.readyState==="complete")startWhenReady();
-else window.addEventListener("load",startWhenReady,{once:true});
-window.addEventListener("load",()=>ScrollTrigger.refresh(),{once:true});
+if (window.gsap && window.ScrollTrigger) {
+  gsap.registerPlugin(ScrollTrigger);
+  if (window.SplitText) gsap.registerPlugin(window.SplitText);
+  if (document.readyState === "complete") startWhenReady();
+  else window.addEventListener("load", startWhenReady, { once: true });
+} else {
+  document.querySelector("[data-preloader]")?.remove();
+}

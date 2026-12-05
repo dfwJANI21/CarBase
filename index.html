@@ -17,9 +17,7 @@
   <link rel="stylesheet" href="css/cursor.css">
   <link rel="stylesheet" href="css/motion-links.css">
   <link rel="stylesheet" href="css/marquee.css">
-  <link rel="stylesheet" href="css/car-stories.css">
-  <link rel="stylesheet" href="css/car-story-typography.css">
-  <link rel="stylesheet" href="css/story-rail.css">
+  <link rel="stylesheet" href="css/car-categories.css">
   <link rel="stylesheet" href="css/about.css">
   <link rel="stylesheet" href="css/contact.css">
 </head>
@@ -72,7 +70,12 @@
       <h2 id="models-title">FIND YOUR KIND<br>OF DRIVE.</h2>
     </div>
 
-    <div class="car-stories" data-car-stories></div>
+    <div class="category-index" data-category-index>
+      <nav class="category-nav" aria-label="Car classes"></nav>
+      <div class="category-backdrops" aria-hidden="true"></div>
+      <div class="category-cards"></div>
+    </div>
+    <noscript><p>Enable JavaScript to explore the four car classes.</p></noscript>
   </section>
 
   <section class="motion-marquee" aria-label="CarBase philosophy">
@@ -124,9 +127,9 @@
   <script src="js/smooth-scroll.js" defer></script>
   <script src="js/header.js" defer></script>
   <script src="js/car-class-data.js" defer></script>
-  <script src="js/car-story-renderer.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/Flip.min.js" defer></script>
+  <script src="js/car-categories.js" defer></script>
   <script src="js/cursor.js" defer></script>
-  <script src="js/car-story-animations.js" defer></script>
   <script src="js/page-animations.js" defer></script>
 </body>
 </html>

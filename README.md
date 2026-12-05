@@ -7,7 +7,7 @@ No framework and no build step: open `index.html` through any static server.
 python3 -m http.server 8000   # then open http://localhost:8000
 ```
 
-GSAP (+ ScrollTrigger, SplitText) and Lenis are loaded from CDNs in `index.html`.
+GSAP (+ ScrollTrigger, SplitText, Flip) and Lenis are loaded from CDNs in `index.html`.
 
 ## Project structure
 
@@ -24,16 +24,13 @@ css/
   cursor.css                custom cursor and pointer states
   motion-links.css          shared animated links and CTAs
   marquee.css               editorial marquee
-  car-stories.css
-  car-story-typography.css  Manrope typography for the car story content panel
-  story-rail.css             desktop story progress rail
+  car-categories.css        category cards, themes and the full-screen reader
   about.css                 About section
   contact.css               Contact section and footer
 
 js/
   car-class-data.js         single source of truth for class content
-  car-story-renderer.js     builds story sections and the side rail
-  car-story-animations.js   story reveals, parallax, stacking and progress
+  car-categories.js         category index, shared-image motion and lineups
   page-animations.js        headings, hero intro/scroll and marquee
   header.js                 smart navigation header
   smooth-scroll.js          Lenis + ScrollTrigger sync
@@ -44,32 +41,15 @@ js/
 Each CSS file owns one visible component. JavaScript data, markup rendering
 and animation remain separate so each feature has one clear home.
 
-## Car class stories
+## Car categories
 
-The stories are a stack of full-width sections that slide over each other.
+Select a category image to center it, then scroll to expand it into a full-screen
+hero and see the featured cars. Close, Escape, and browser Back return to the
+category index. Each category has a shareable hash such as `#class-sports-cars`.
 
-**Add or edit a class:** change `js/car-class-data.js`. Copy an object, set its
-text, `bg` / `accent` colours, photo, three `facts` and three 1-5 `traits`, and the
-section, the rail dot and the motion all appear automatically.
-
-**Motion (`js/car-story-animations.js`)**, one function per scene:
-
-| Scene | What it does | Where |
-| --- | --- | --- |
-| Iris reveal | photo opens from a rounded window to full bleed, scrubbed | all sizes |
-| Copy reveal | title lines rise from masks, text fades up, footer line draws in | all sizes |
-| Photo parallax | photo drifts inside its frame | all sizes |
-| 3D stack | the covered story tips back, blurs and dims | desktop |
-| Progress rail | odometer, scroll-filled line, accent colour shift, click-to-jump dots | desktop |
-| Velocity skew | photos and titles lean with scroll speed | desktop |
-
-`gsap.matchMedia()` switches between desktop, mobile and reduced-motion. With
-`prefers-reduced-motion` nothing animates and everything is visible. Every start
-state is set by GSAP, never in CSS, so the content also shows if scripts fail.
-
-Stories use `position: sticky`, so each one has a zero-height marker element
-before it (created in `cards.js`). ScrollTrigger measures those markers instead
-of the sticky boxes, which keeps positions correct after resizes.
+To add a category, copy an entry in `js/car-class-data.js` and give it a unique
+slug, theme colors, photograph, and featured models. The index and reader share
+that data. Reduced-motion preferences show the hero and lineup immediately.
 
 ## Header
 
