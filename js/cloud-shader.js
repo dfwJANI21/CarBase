@@ -1,6 +1,6 @@
 (function() {
   // Select the fullscreen canvas
-  const canvas = document.querySelector('.clouds');
+  const canvas = document.querySelector('[data-cloud-shader]');
   if (!canvas) return;
 
   // Create WebGL context
@@ -197,7 +197,7 @@
 
   // Resize handling – must be defined after uniform locations exist
   const setSize = () => {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
     const w = Math.max(1, Math.floor(canvas.clientWidth * dpr));
     const h = Math.max(1, Math.floor(canvas.clientHeight * dpr));
     if (canvas.width !== w || canvas.height !== h) {
@@ -219,9 +219,11 @@
     pointerTarget.y = event.clientY / Math.max(1, window.innerHeight);
   }, { passive: true });
 
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  let frame;
   const start = performance.now();
   const render = (now) => {
-    const elapsed = (now - start) * 0.001; // seconds
+    const elapsed = reduced.matches ? 0 : (now - start) * 0.001; // seconds
     // Smooth the pointer values so the cloud response feels atmospheric.
     pointerCurrent.x += (pointerTarget.x - pointerCurrent.x) * 0.045;
     pointerCurrent.y += (pointerTarget.y - pointerCurrent.y) * 0.045;
@@ -229,7 +231,13 @@
 
     gl.uniform1f(u_time, elapsed);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
-    requestAnimationFrame(render);
+    if (!reduced.matches) frame = requestAnimationFrame(render);
   };
-  requestAnimationFrame(render);
+  function redraw() {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(render);
+  }
+  reduced.addEventListener("change", redraw);
+  window.addEventListener("resize", () => { if (reduced.matches) redraw(); });
+  redraw();
 })();

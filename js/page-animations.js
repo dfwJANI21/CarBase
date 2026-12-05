@@ -1,49 +1,112 @@
-﻿/* The car and headline use separate layers on entry and during scroll. */
+/* Short scroll chapters share one cloud canvas and one viewport. */
 (() => {
-  window.CarBaseCategories?.initMotion();
   if (!window.gsap || !window.ScrollTrigger) return;
+
+  const showcase = document.querySelector("[data-showcase]");
+  const scenes = gsap.utils.toArray(".scene", showcase).map((panel) => ({
+    panel,
+    car: panel.querySelector(".scene__car"),
+    heading: panel.querySelector("h2"),
+    copy: panel.querySelectorAll(".scene__model, .scene__description")
+  }));
+  const links = gsap.utils.toArray(".showcase__controls nav a", showcase);
+  const brand = showcase.querySelector(".showcase__brand");
+  const last = scenes.length - 1;
+  const instruction = showcase.querySelector(".showcase__instruction");
+
   gsap.registerPlugin(ScrollTrigger);
+  gsap.matchMedia().add("(min-height: 440px) and (prefers-reduced-motion: no-preference)", () => {
+    showcase.classList.add("has-motion");
+    let active = 0;
+    let swap;
+    let drift;
 
-  gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
-    const hero = document.querySelector(".hero");
-    const car = hero.querySelector(".hero-car");
-    const words = hero.querySelectorAll(".hero__word");
-    const course = hero.querySelector(".hero__course");
-
-    if (window.scrollY < 48 && !location.hash) {
-      gsap.timeline({ defaults: { ease: "power3.out" } })
-        .from(words, { yPercent: 118, duration: 1.1, stagger: .11 }, 0)
-        .from(car, { xPercent: -22, yPercent: -13, rotation: -13, scale: .86, opacity: 0, duration: 1.35 }, .15)
-        .from(".hero__eyebrow, .hero__link, .hero__caption", { y: 15, opacity: 0, duration: .6, stagger: .09 }, .55);
+    function float(car) {
+      drift = gsap.to(car, { y: -12, duration: 2.25, ease: "sine.inOut", repeat: -1, yoyo: true });
     }
 
-    gsap.timeline({
-      defaults: { ease: "none" },
-      scrollTrigger: {
-        trigger: hero, start: "top top", end: "+=105%", pin: true, scrub: true,
-        anticipatePin: 1, invalidateOnRefresh: true, refreshPriority: 1
-      }
-    })
-      .to(".hero__mask:first-child", { xPercent: -21, yPercent: -35, opacity: 0, duration: .67 }, 0)
-      .to(".hero__mask:last-child", { xPercent: 24, yPercent: 44, opacity: 0, duration: .76 }, .04)
-      .to(".hero__eyebrow, .hero__caption", { y: -24, opacity: 0, duration: .4 }, 0)
-      .to(".hero__car-position", {
-        x: () => innerWidth * .19, y: () => innerHeight * .4, rotation: 23, scale: 1.42,
-        opacity: 0, duration: 1, ease: "power1.in"
-      }, 0)
-      .to(course, { scale: 1.32, xPercent: -9, yPercent: -8, rotation: -8, duration: 1 }, 0)
-      .to(".hero__warmth", { opacity: 1, duration: .83 }, .17);
+    function select(index, immediate = false) {
+      if (index === active && !immediate) return;
+      const previous = scenes[active];
+      const next = scenes[index];
+      const direction = index >= active ? 1 : -1;
+      active = index;
+      instruction.firstChild.nodeValue = index === last ? "Scroll up to revisit " : "Scroll to change cars ";
+      instruction.lastElementChild.textContent = index === last ? "\u2191" : "\u2193";
+      swap?.kill();
+      drift?.kill();
 
-    document.querySelectorAll(".models-heading h2, [data-split-heading]").forEach((heading) => {
-      gsap.from(heading, {
-        y: 44, opacity: 0, duration: .87, ease: "power3.out",
-        scrollTrigger: { trigger: heading, start: "top 91%", once: true }
+      scenes.forEach(({ panel }, i) => {
+        panel.setAttribute("aria-hidden", String(i !== index));
+        if (i === index) links[i].setAttribute("aria-current", "true");
+        else links[i].removeAttribute("aria-current");
+        if (panel !== previous.panel && panel !== next.panel) gsap.set(panel, { visibility: "hidden" });
       });
+
+      gsap.set(next.panel, { visibility: "visible" });
+      if (immediate) {
+        if (next !== previous) gsap.set(previous.panel, { visibility: "hidden" });
+        gsap.set([next.car, next.heading, ...next.copy], { clearProps: "transform,opacity" });
+        float(next.car);
+        return;
+      }
+
+      swap = gsap.timeline({
+        defaults: { ease: "power3.inOut" },
+        onComplete() {
+          gsap.set(previous.panel, { visibility: "hidden" });
+          float(next.car);
+        }
+      });
+      swap
+        .to(previous.car, { xPercent: -52 * direction, yPercent: 13, rotation: -8 * direction, opacity: 0, duration: .46 }, 0)
+        .to(previous.heading, { yPercent: 108, duration: .36 }, 0)
+        .to(previous.copy, { y: -12, opacity: 0, duration: .23 }, 0)
+        .fromTo(next.car,
+          { xPercent: 57 * direction, yPercent: -15, y: 0, rotation: 9 * direction, opacity: 0 },
+          { xPercent: 0, yPercent: 0, rotation: 0, opacity: 1, duration: .66 }, .09)
+        .fromTo(next.heading, { yPercent: 112 }, { yPercent: 0, duration: .59 }, .14)
+        .fromTo(next.copy, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: .38, stagger: .045 }, .31);
+    }
+
+    const trigger = ScrollTrigger.create({
+      trigger: showcase,
+      start: "top top",
+      end: "bottom bottom",
+      onUpdate(self) { select(Math.round(self.progress * last)); }
     });
 
-    const track = document.querySelector("[data-marquee]");
-    if (track) gsap.to(track, { xPercent: -50, duration: 28, repeat: -1, ease: "none" });
-  });
+    function goTo(index, immediate = false) {
+      const destination = trigger.start + (trigger.end - trigger.start) * index / last;
+      const lenis = window.carBaseLenis;
+      if (lenis) lenis.scrollTo(destination, { immediate, duration: .48 });
+      else window.scrollTo({ top: destination, behavior: immediate ? "instant" : "smooth" });
+    }
 
-  document.fonts.ready.then(() => ScrollTrigger.refresh());
+    function navigate(event) {
+      if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+      event.preventDefault();
+      event.stopPropagation();
+      goTo(Math.max(0, links.indexOf(event.currentTarget)));
+    }
+
+    [...links, brand].forEach((link) => link.addEventListener("click", navigate));
+    const hashIndex = scenes.findIndex(({ panel }) => "#" + panel.id === location.hash);
+    if (hashIndex >= 0) goTo(hashIndex, true);
+    select(Math.round(trigger.progress * last), true);
+    document.fonts.ready.then(() => ScrollTrigger.refresh());
+
+    return () => {
+      swap?.kill();
+      drift?.kill();
+      showcase.classList.remove("has-motion");
+      scenes.forEach(({ panel, car, heading, copy }) => {
+        panel.removeAttribute("aria-hidden");
+        panel.style.removeProperty("visibility");
+        gsap.set([car, heading, ...copy], { clearProps: "transform,opacity" });
+      });
+      links.forEach((link) => link.removeAttribute("aria-current"));
+      [...links, brand].forEach((link) => link.removeEventListener("click", navigate));
+    };
+  });
 })();

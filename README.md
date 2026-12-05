@@ -1,64 +1,14 @@
 # CarBase
 
-A motion-heavy, single-page car site built with plain HTML, CSS and JavaScript.
-No framework and no build step: open `index.html` through any static server.
+A single-screen automotive showcase built with HTML, CSS, WebGL, and JavaScript.
+Serve the repository with `python -m http.server 8000` and open
+`http://localhost:8000`.
 
-```bash
-python3 -m http.server 8000   # then open http://localhost:8000
-```
+Each short scroll advances through the four cars. The category links jump
+directly to a car. The same cloud shader runs behind every composition.
+GSAP, ScrollTrigger, and Lenis load from CDNs. With reduced motion or without
+the motion libraries, the car scenes are displayed in a vertical list.
 
-GSAP (+ ScrollTrigger, Flip) and Lenis are loaded from CDNs in `index.html`.
-
-## Project structure
-
-```
-index.html
-assets/
-  porsche-hero.webp
-
-css/
-  base.css                  reset, global tokens and document defaults
-  hero.css                  hero layout, car image and cloud canvas
-  header.css                fixed header, navigation and scroll progress
-  cursor.css                custom cursor and pointer states
-  motion-links.css          shared animated links and CTAs
-  marquee.css               editorial marquee
-  car-categories.css        category cards, themes and the full-screen reader
-  about.css                 About section
-  contact.css               Contact section and footer
-
-js/
-  car-class-data.js         single source of truth for class content
-  car-categories.js         category index, shared-image motion and lineups
-  page-animations.js        headings, hero intro/scroll and marquee
-  header.js                 smart navigation header
-  smooth-scroll.js          Lenis + ScrollTrigger sync
-  cursor.js                 custom cursor and magnetic links
-```
-
-Each CSS file owns one visible component. JavaScript data, markup rendering
-and animation remain separate so each feature has one clear home.
-
-## Car categories
-
-The category cards stack as the page scrolls. Select an image to center it, then keep scrolling to expand it into a full-screen
-hero and see the featured cars. Close, Escape, and browser Back return to the
-category index. Each category has a shareable hash such as `#class-sports-cars`.
-
-To add a category, copy an entry in `js/car-class-data.js` and give it a unique
-slug, theme colors, photograph, and featured models. The index and reader share
-that data. Reduced-motion preferences show the hero and lineup immediately.
-
-## Header
-
-`js/header.js` + `css/header.css`. It is fixed, stays transparent over the sky at the
-top, and becomes a frosted dark bar after ~40px of scrolling. It hides while you
-scroll down and returns on the first scroll up. It stays visible near the top,
-while a nav link is scrolling the page, and while keyboard focus is inside it.
-The link of the section you are in gets an underline, and a thin lime line at the
-top of the screen shows page progress.
-
-## Photos
-
-Photos come from Unsplash; credits are in `js/car-class-data.js`. Each photo is
-served as a responsive `srcset` and falls back to a coloured panel if it fails to load.
+The car markup lives in `index.html`, the layout in `css/hero.css`, the
+transitions in `js/page-animations.js`, and the cloud rendering in
+`js/cloud-shader.js`. The transparent WebP artwork is bundled with the site.
