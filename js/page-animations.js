@@ -11,8 +11,6 @@
   }));
   const links = gsap.utils.toArray(".showcase__controls nav a", showcase);
   const brand = showcase.querySelector(".showcase__brand");
-  const last = scenes.length - 1;
-  const instruction = showcase.querySelector(".showcase__instruction");
 
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   showcase.classList.add("has-motion");
@@ -24,14 +22,16 @@
     drift = gsap.to(car, { y: -12, duration: 2.25, ease: "sine.inOut", repeat: -1, yoyo: true });
   }
 
+  function offstage(car, below) {
+    const radius = Math.hypot(car.offsetWidth, car.offsetHeight) / 2;
+    return (below ? car.offsetParent.clientHeight + radius : -radius) - car.offsetTop;
+  }
+
   function select(index, immediate = false) {
     if (index === active && !immediate) return;
     const previous = scenes[active];
     const next = scenes[index];
-    const direction = index >= active ? 1 : -1;
     active = index;
-    instruction.firstChild.nodeValue = index === last ? "Scroll up to revisit " : "Scroll to change cars ";
-    instruction.lastElementChild.textContent = index === last ? "\u2191" : "\u2193";
     swap?.kill();
     drift?.kill();
 
@@ -42,7 +42,8 @@
       if (panel !== previous.panel && panel !== next.panel) gsap.set(panel, { visibility: "hidden" });
     });
 
-    gsap.set(next.panel, { visibility: "visible" });
+    gsap.set(previous.panel, { visibility: "visible", zIndex: 0 });
+    gsap.set(next.panel, { visibility: "visible", zIndex: 1 });
     if (immediate || reduced.matches) {
       if (next !== previous) gsap.set(previous.panel, { visibility: "hidden" });
       gsap.set([next.car, next.heading, ...next.copy], { clearProps: "transform,opacity" });
@@ -58,14 +59,14 @@
       }
     });
     swap
-      .to(previous.car, { xPercent: -52 * direction, yPercent: 13, rotation: -8 * direction, opacity: 0, duration: .46 }, 0)
-      .to(previous.heading, { yPercent: 108, duration: .36 }, 0)
-      .to(previous.copy, { y: -12, opacity: 0, duration: .23 }, 0)
+      .to(previous.car, { y: () => offstage(previous.car, true), rotation: 5, opacity: 0, duration: .55, ease: "power2.in" }, 0)
+      .to(previous.heading, { yPercent: 108, duration: .38 }, 0)
+      .to(previous.copy, { y: 22, opacity: 0, duration: .25 }, 0)
       .fromTo(next.car,
-        { xPercent: 57 * direction, yPercent: -15, y: 0, rotation: 9 * direction, opacity: 0 },
-        { xPercent: 0, yPercent: 0, rotation: 0, opacity: 1, duration: .66 }, .09)
-      .fromTo(next.heading, { yPercent: 112 }, { yPercent: 0, duration: .59 }, .14)
-      .fromTo(next.copy, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: .38, stagger: .045 }, .31);
+        { xPercent: 0, yPercent: 0, y: () => offstage(next.car, false), rotation: -6, opacity: 1 },
+        { y: 0, rotation: 0, duration: .72, ease: "power3.out" }, .16)
+      .fromTo(next.heading, { yPercent: -115 }, { yPercent: 0, duration: .64 }, .19)
+      .fromTo(next.copy, { y: -16, opacity: 0 }, { y: 0, opacity: 1, duration: .44, stagger: .07 }, .34);
   }
 
   let wheelDistance = 0;
@@ -77,10 +78,8 @@
   function step(direction) {
     const now = performance.now();
     if (now < acceptingStepAt) return;
-    const next = gsap.utils.clamp(0, last, active + direction);
-    if (next === active) return;
-    acceptingStepAt = now + 570;
-    select(next);
+    acceptingStepAt = now + (reduced.matches ? 155 : 840);
+    select(gsap.utils.wrap(0, scenes.length, active + direction));
   }
 
   function wheel(event) {
@@ -145,6 +144,15 @@
   showcase.addEventListener("touchend", onTouchEnd, { passive: true });
   select(0, true);
   followHash();
+  if (!reduced.matches) {
+    const opening = scenes[active];
+    drift?.kill();
+    swap = gsap.timeline({ onComplete: () => float(opening.car) });
+    swap.fromTo(opening.car, { y: () => offstage(opening.car, false) },
+      { y: 0, duration: .9, ease: "power3.out" }, 0)
+      .from(opening.heading, { yPercent: -112, duration: .62, ease: "power3.out" }, .16)
+      .from(opening.copy, { y: -14, opacity: 0, duration: .44, stagger: .06 }, .34);
+  }
 
   reduced.addEventListener("change", () => select(active, true));
 })();
