@@ -57,39 +57,48 @@
 }
 
 .scene {
-  --title-width: 11vw;
+  --title-width: 16vw;
   --car-angle: -22deg;
   min-height: 38rem;
   position: relative;
   isolation: isolate;
   overflow: clip;
 }
-.scene--sports { --title-width: 13.3vw; }
-.scene--super { --title-width: 14vw; --car-angle: -12deg; }
-.scene--suv { --title-width: 20vw; --car-angle: -11deg; }
-.scene--luxury { --title-width: 11.7vw; --car-angle: -12deg; }
+.scene--sports { --title-width: 16.6vw; }
+.scene--super { --title-width: 17.5vw; --car-angle: -12deg; }
+.scene--suv { --title-width: 37vw; --car-angle: -11deg; }
+.scene--luxury { --title-width: 14.1vw; --car-angle: -12deg; }
 
 .scene__title-mask {
   position: absolute;
-  inset: auto var(--gutter) 13%;
+  inset: auto clamp(.45rem, 3vw, 3.5rem) 13%;
   overflow: clip;
   text-align: center;
 }
 
 .scene h2 {
-  font: 800 clamp(2.6rem, min(var(--title-width), 25svh), 17rem)/.84 "Barlow Condensed", Impact, "Arial Narrow", sans-serif;
-  letter-spacing: -.022em;
+  font: 800 clamp(2.6rem, min(var(--title-width), 44svh), 29rem)/.84 "Barlow Condensed", Impact, "Arial Narrow", sans-serif;
+  letter-spacing: -.038em;
   text-transform: uppercase;
   white-space: nowrap;
   padding: 0 .04em .13em;
-  text-shadow: 0 .04em .17em #11223855;
+  color: #f2f7ee;
+}
+
+@supports (background-clip: text) and (-webkit-text-stroke: 1px white) {
+  .scene h2 {
+    background: linear-gradient(180deg, #fbfff7 26%, #e4f0e6 63%, transparent 94%);
+    background-clip: text;
+    color: transparent;
+    -webkit-text-stroke: max(1px, .009em) #e8f4ecb5;
+  }
 }
 
 .scene__car {
   position: absolute;
   z-index: 1;
-  left: 28%;
-  top: 11%;
+  left: 50%;
+  top: 50%;
   width: min(48vw, 89svh, 48rem);
   height: min(44vw, 83svh, 42rem);
   object-fit: contain;
@@ -168,14 +177,14 @@ html:has(.showcase.has-motion) { overflow: hidden; }
 
 @media (max-width: 680px) {
   .scene { min-height: 33rem; }
-  .scene__car { width: 81vw; height: min(87vw, 45svh); top: 47%; }
+  .scene__car { width: 81vw; height: min(87vw, 45svh); }
   .scene__model, .scene__description { top: 20%; }
   .scene__description { width: min(40vw, 10rem); text-align: right; }
-  .scene__title-mask { inset: auto .65rem 21%; }
-  .scene--sports { --title-width: 16vw; }
-  .scene--super { --title-width: 16vw; }
-  .scene--suv { --title-width: 25vw; }
-  .scene--luxury { --title-width: 13.2vw; }
+  .scene__title-mask { inset: auto .35rem 20%; }
+  .scene--sports { --title-width: 17vw; }
+  .scene--super { --title-width: 17vw; }
+  .scene--suv { --title-width: 45vw; }
+  .scene--luxury { --title-width: 13.75vw; }
   .showcase__masthead h1 { font-size: .58rem; }
   .showcase__controls { align-items: flex-start; flex-direction: column; }
   .showcase__controls nav { width: 100%; justify-content: space-between; }
