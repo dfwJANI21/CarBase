@@ -25,6 +25,7 @@ css/
   motion-links.css          shared animated links and CTAs
   marquee.css               editorial marquee
   car-stories.css
+  car-story-typography.css  Manrope typography for the car story content panel
   story-rail.css             desktop story progress rail
   about.css                 About section
   contact.css               Contact section and footer
