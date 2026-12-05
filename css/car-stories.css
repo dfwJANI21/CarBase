@@ -82,7 +82,7 @@
   margin: 0 auto;
   transform-origin: 50% 0%;
   will-change: transform, filter;
-  border-radius: 84px;
+  
   overflow: hidden;
 }
 
@@ -119,6 +119,7 @@
   object-fit: cover;
   object-position: center;
   will-change: transform;
+  border-radius: 4px;
 }
 
 .car-story__visual.is-fallback {
