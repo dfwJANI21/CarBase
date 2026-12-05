@@ -202,7 +202,7 @@
 .car-story__description {
   max-width: 520px;
   margin: 0;
-  color: rgba(255, 255, 255, 0.9);
+  color: rgb(23, 198, 7); 
   font: 400 clamp(16px, 1.45vw, 21px)/1.8 'Poppins', sans-serif;
 }
 
