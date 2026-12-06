@@ -7,6 +7,7 @@ import { installCurlCursor } from './curl-cursor.js';
 /* Wheel, swipe, and keys cue transitions on a single stage. */
 (() => {
   const showcase = document.querySelector("[data-showcase]");
+  const stage = showcase.querySelector(".showcase__stage");
   const scenes = Array.from(showcase.querySelectorAll(".scene"), (panel) => ({
     panel,
     car: panel.querySelector(".scene__car-frame"),
@@ -17,16 +18,27 @@ import { installCurlCursor } from './curl-cursor.js';
     copy: panel.querySelectorAll(".scene__model, .scene__description")
   }));
 
-  // Measure the actual font, including the fallback, before fitting it to the mask.
-  const titleObserver = new ResizeObserver(() => {
-    const available = scenes.map(({ heading }) => (heading.parentElement.clientWidth - 8) / heading.offsetWidth);
-    scenes.forEach(({ heading }, i) => heading.style.setProperty("--title-fit", Math.min(1, available[i])));
+  // Reuse layout data from the observer so a wheel event never has to measure car frames.
+  let stageHeight = window.innerHeight;
+  const titleWidths = new WeakMap();
+  const geometryObserver = new ResizeObserver((entries) => {
+    for (const entry of entries) {
+      if (entry.target === stage) stageHeight = entry.contentRect.height;
+      else titleWidths.set(entry.target, entry.borderBoxSize[0].inlineSize);
+    }
+    for (const { heading } of scenes) {
+      const titleWidth = titleWidths.get(heading);
+      const maskWidth = titleWidths.get(heading.parentElement);
+      if (titleWidth && maskWidth) {
+        heading.style.setProperty("--title-fit", Math.min(1, (maskWidth - 8) / titleWidth));
+      }
+    }
   });
-  scenes.forEach(({ heading }) => {
-    titleObserver.observe(heading);
-    titleObserver.observe(heading.parentElement);
-  });
-
+  geometryObserver.observe(stage);
+  for (const { heading } of scenes) {
+    geometryObserver.observe(heading, { box: "border-box" });
+    geometryObserver.observe(heading.parentElement, { box: "border-box" });
+  }
   installCurlCursor(document.querySelector(".showcase__cursor"));
   const links = gsap.utils.toArray(".showcase__controls nav a", showcase);
   const brand = showcase.querySelector(".showcase__brand");
@@ -39,6 +51,7 @@ import { installCurlCursor } from './curl-cursor.js';
   let active;
   let swap;
   let drift;
+  let queuedDirection = 0;
 
   // Leave the drop on the frame and the detail zoom on the button.
   const moveCutouts = scenes.map(({ image }) => {
@@ -92,6 +105,7 @@ import { installCurlCursor } from './curl-cursor.js';
   function openDetails(scene) {
     if (scene !== scenes[active] || exploring) return;
     exploring = scene;
+    queuedDirection = 0;
     showcase.classList.add("is-exploring");
     scene.panel.classList.add("is-exploring");
     scene.trigger.setAttribute("aria-expanded", "true");
@@ -131,12 +145,6 @@ import { installCurlCursor } from './curl-cursor.js';
     drift = gsap.to(car, { y: -12, duration: 2.25, ease: "sine.inOut", repeat: -1, yoyo: true });
   }
 
-  function offstage(car, below) {
-    const radius = Math.hypot(car.offsetWidth, car.offsetHeight) / 2;
-    const center = car.offsetTop + car.offsetHeight / 2;
-    return (below ? car.offsetParent.clientHeight + radius : -radius) - center;
-  }
-
   function select(index, immediate = false) {
     if (index === active && !immediate) return;
     closeDetails();
@@ -144,7 +152,9 @@ import { installCurlCursor } from './curl-cursor.js';
     const previous = scenes[active];
     const next = scenes[index];
     active = index;
+    queuedDirection = 0;
     swap?.kill();
+    swap = undefined;
     drift?.kill();
 
     scenes.forEach(({ panel }, i) => {
@@ -164,16 +174,22 @@ import { installCurlCursor } from './curl-cursor.js';
       return;
     }
 
+    const travel = stageHeight * 1.25;
     swap = gsap.timeline({
       defaults: { ease: "power3.inOut" },
       onComplete() {
+        swap = undefined;
         if (previous) gsap.set(previous.panel, { visibility: "hidden" });
-        float(next.car);
+
+        const direction = queuedDirection;
+        queuedDirection = 0;
+        if (direction && !exploring && !menu.isOpen()) step(direction);
+        else float(next.car);
       }
     });
     if (previous) {
       swap
-        .to(previous.car, { y: () => offstage(previous.car, true), rotation: 5, opacity: 0, duration: .55, ease: "power2.in" }, 0)
+        .to(previous.car, { y: travel, rotation: 5, opacity: 0, duration: .55, ease: "power2.in" }, 0)
         .to(previous.heading, { yPercent: 108, duration: .38 }, 0)
         .to(previous.copy, { y: 22, opacity: 0, duration: .25 }, 0);
     }
@@ -181,7 +197,7 @@ import { installCurlCursor } from './curl-cursor.js';
     const entrance = previous ? .16 : 0;
     swap
       .fromTo(next.car,
-        { y: () => offstage(next.car, false), rotation: -6, opacity: 1 },
+        { y: -travel, rotation: -6, opacity: 1 },
         { y: 0, rotation: 0, duration: .72, ease: "power3.out" }, entrance)
       .fromTo(next.heading, { yPercent: -115 }, { yPercent: 0, duration: .64 }, entrance + .03)
       .fromTo(next.copy, { y: -16, opacity: 0 }, { y: 0, opacity: 1, duration: .44, stagger: .07 }, entrance + .18);
@@ -191,19 +207,20 @@ import { installCurlCursor } from './curl-cursor.js';
   let lastWheelAt = -Infinity;
   let usedWheelGesture = false;
   let touchStart;
-  let acceptingStepAt = 0;
 
   function step(direction) {
-    const now = performance.now();
-    if (now < acceptingStepAt) return;
-    acceptingStepAt = now + (reduced.matches ? 155 : 840);
+    if (exploring || menu.isOpen()) return;
+    if (swap?.isActive()) {
+      queuedDirection = direction;
+      return;
+    }
     select(gsap.utils.wrap(0, scenes.length, active + direction));
   }
 
   function wheel({ event, deltaX, deltaY }) {
     if (event.ctrlKey || exploring) return;
     event.preventDefault();
-    const now = performance.now();
+    const now = event.timeStamp;
     if (now - lastWheelAt > 155) {
       usedWheelGesture = false;
       wheelDistance = 0;
@@ -260,6 +277,7 @@ import { installCurlCursor } from './curl-cursor.js';
     event.preventDefault();
     closeDetails();
     menu.close(menuRoot.contains(event.currentTarget));
+    queuedDirection = 0;
     select(Math.max(0, scenes.findIndex(({ panel }) => event.currentTarget.hash === "#" + panel.id)));
   }
 
@@ -275,6 +293,11 @@ import { installCurlCursor } from './curl-cursor.js';
   const controls = [...links, homeLink, brand];
   controls.forEach((link) => link.addEventListener("click", navigate));
   new Lenis({
+    // This stage stays fixed. Let only the scrollable panels refresh their dimensions.
+    wrapper: stage,
+    content: stage,
+    eventsTarget: window,
+    autoResize: false,
     autoRaf: true,
     allowNestedScroll: "smooth",
     virtualScroll(input) {
@@ -284,6 +307,17 @@ import { installCurlCursor } from './curl-cursor.js';
       return false;
     }
   });
+  const panelSizeObserver = new ResizeObserver((entries) => {
+    requestAnimationFrame(() => {
+      for (const { target, contentRect } of entries) {
+        if (contentRect.height > 0) Lenis.get(target)?.resize();
+      }
+    });
+  });
+  stage.querySelectorAll(".car-details, .morph-menu__links, .morph-menu__subpanel").forEach((panel) => {
+    panelSizeObserver.observe(panel);
+  });
+
   window.addEventListener("keydown", onKey);
   window.addEventListener("hashchange", followHash);
   showcase.addEventListener("touchstart", onTouchStart, { passive: true });

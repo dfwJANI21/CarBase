@@ -5,6 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Explore four different expressions of automotive design.">
   <title>CarBase | Explore by Class</title>
+  <script>
+    document.documentElement.classList.add("has-showcase");
+    window.addEventListener("error", (event) => {
+      const moduleFailed = event.target instanceof HTMLScriptElement && event.target.type === "module";
+      if ((moduleFailed || event instanceof ErrorEvent) && !document.querySelector(".showcase.has-motion")) {
+        document.documentElement.classList.remove("has-showcase");
+      }
+    }, true);
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Manrope:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
