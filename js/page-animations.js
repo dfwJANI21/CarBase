@@ -36,12 +36,12 @@ import { installCurlCursor } from './curl-cursor.js';
 
   // Leave the drop on the frame and the detail zoom on the button.
   const moveCutouts = scenes.map(({ image }) => {
-    const properties = ["x", "y", "rotationX", "rotationY"];
+    const properties = ["x", "y"];
     const setters = properties.map((property) =>
       gsap.quickTo(image, property, { duration: .42, ease: "power3.out" })
     );
     return (x, y, immediate = false) => {
-      const targets = [-x * 12, -y * 8, -y * 3, x * 5];
+      const targets = [-x * 12, -y * 8];
       setters.forEach((set, index) => {
         const tween = set(targets[index]);
         if (immediate) tween.progress(1);
