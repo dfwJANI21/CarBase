@@ -3,7 +3,7 @@
   const showcase = document.querySelector("[data-showcase]");
   const scenes = Array.from(showcase.querySelectorAll(".scene"), (panel) => ({
     panel,
-    car: panel.querySelector(".scene__car"),
+    car: panel.querySelector(".scene__car-frame"),
     heading: panel.querySelector("h2"),
     copy: panel.querySelectorAll(".scene__model, .scene__description")
   }));
@@ -24,7 +24,7 @@
 
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   showcase.classList.add("has-motion");
-  let active = 0;
+  let active;
   let swap;
   let drift;
 
@@ -34,7 +34,8 @@
 
   function offstage(car, below) {
     const radius = Math.hypot(car.offsetWidth, car.offsetHeight) / 2;
-    return (below ? car.offsetParent.clientHeight + radius : -radius) - car.offsetTop;
+    const center = car.offsetTop + car.offsetHeight / 2;
+    return (below ? car.offsetParent.clientHeight + radius : -radius) - center;
   }
 
   function select(index, immediate = false) {
@@ -49,13 +50,13 @@
       panel.setAttribute("aria-hidden", String(i !== index));
       if (i === index) links[i].setAttribute("aria-current", "true");
       else links[i].removeAttribute("aria-current");
-      if (panel !== previous.panel && panel !== next.panel) gsap.set(panel, { visibility: "hidden" });
+      if (panel !== previous?.panel && panel !== next.panel) gsap.set(panel, { visibility: "hidden" });
     });
 
-    gsap.set(previous.panel, { visibility: "visible", zIndex: 0 });
+    if (previous && previous !== next) gsap.set(previous.panel, { zIndex: 0 });
     gsap.set(next.panel, { visibility: "visible", zIndex: 1 });
     if (immediate || reduced.matches) {
-      if (next !== previous) gsap.set(previous.panel, { visibility: "hidden" });
+      if (previous && previous !== next) gsap.set(previous.panel, { visibility: "hidden" });
       gsap.set([next.car, next.heading, ...next.copy], { clearProps: "transform,opacity" });
       if (!reduced.matches) float(next.car);
       return;
@@ -64,19 +65,24 @@
     swap = gsap.timeline({
       defaults: { ease: "power3.inOut" },
       onComplete() {
-        gsap.set(previous.panel, { visibility: "hidden" });
+        if (previous) gsap.set(previous.panel, { visibility: "hidden" });
         float(next.car);
       }
     });
+    if (previous) {
+      swap
+        .to(previous.car, { y: () => offstage(previous.car, true), rotation: 5, opacity: 0, duration: .55, ease: "power2.in" }, 0)
+        .to(previous.heading, { yPercent: 108, duration: .38 }, 0)
+        .to(previous.copy, { y: 22, opacity: 0, duration: .25 }, 0);
+    }
+
+    const entrance = previous ? .16 : 0;
     swap
-      .to(previous.car, { y: () => offstage(previous.car, true), rotation: 5, opacity: 0, duration: .55, ease: "power2.in" }, 0)
-      .to(previous.heading, { yPercent: 108, duration: .38 }, 0)
-      .to(previous.copy, { y: 22, opacity: 0, duration: .25 }, 0)
       .fromTo(next.car,
-        { xPercent: 0, yPercent: 0, y: () => offstage(next.car, false), rotation: -6, opacity: 1 },
-        { y: 0, rotation: 0, duration: .72, ease: "power3.out" }, .16)
-      .fromTo(next.heading, { yPercent: -115 }, { yPercent: 0, duration: .64 }, .19)
-      .fromTo(next.copy, { y: -16, opacity: 0 }, { y: 0, opacity: 1, duration: .44, stagger: .07 }, .34);
+        { y: () => offstage(next.car, false), rotation: -6, opacity: 1 },
+        { y: 0, rotation: 0, duration: .72, ease: "power3.out" }, entrance)
+      .fromTo(next.heading, { yPercent: -115 }, { yPercent: 0, duration: .64 }, entrance + .03)
+      .fromTo(next.copy, { y: -16, opacity: 0 }, { y: 0, opacity: 1, duration: .44, stagger: .07 }, entrance + .18);
   }
 
   let wheelDistance = 0;
@@ -140,8 +146,12 @@
     select(Math.max(0, links.indexOf(event.currentTarget)));
   }
 
+  function hashScene() {
+    return scenes.findIndex(({ panel }) => "#" + panel.id === location.hash);
+  }
+
   function followHash() {
-    const hashIndex = scenes.findIndex(({ panel }) => "#" + panel.id === location.hash);
+    const hashIndex = hashScene();
     if (hashIndex >= 0) select(hashIndex, true);
   }
 
@@ -152,17 +162,7 @@
   window.addEventListener("hashchange", followHash);
   showcase.addEventListener("touchstart", onTouchStart, { passive: true });
   showcase.addEventListener("touchend", onTouchEnd, { passive: true });
-  select(0, true);
-  followHash();
-  if (!reduced.matches) {
-    const opening = scenes[active];
-    drift?.kill();
-    swap = gsap.timeline({ onComplete: () => float(opening.car) });
-    swap.fromTo(opening.car, { y: () => offstage(opening.car, false) },
-      { y: 0, duration: .9, ease: "power3.out" }, 0)
-      .from(opening.heading, { yPercent: -112, duration: .62, ease: "power3.out" }, .16)
-      .from(opening.copy, { y: -14, opacity: 0, duration: .44, stagger: .06 }, .34);
-  }
+  select(Math.max(0, hashScene()));
 
   reduced.addEventListener("change", () => select(active, true));
 })();
