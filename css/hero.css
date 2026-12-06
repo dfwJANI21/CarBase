@@ -16,6 +16,23 @@
   background: #405a7a url("../assets/cloud-shader-still.webp") center top / cover no-repeat;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .has-motion .showcase__stage:not(:has(.showcase__clouds.is-rendering))::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -3;
+    background: url("../assets/cloud-shader-still.webp") center top / cover no-repeat;
+    pointer-events: none;
+    animation: cloud-drift 24s -6s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes cloud-drift {
+  from { transform: translate3d(-4.5%, -.8%, 0) scale(1.12); }
+  to { transform: translate3d(4.5%, .8%, 0) scale(1.12); }
+}
+
 .showcase__clouds, .showcase__shade {
   position: absolute;
   inset: 0;
