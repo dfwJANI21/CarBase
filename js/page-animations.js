@@ -28,7 +28,8 @@ import { installCurlCursor } from './curl-cursor.js';
   });
 
   installCurlCursor(document.querySelector(".showcase__cursor"));
-  const links = gsap.utils.toArray(".showcase__controls nav a", showcase);
+  const classNav = showcase.querySelector(".showcase__controls nav");
+  const links = Array.from(classNav.querySelectorAll("a"));
   const brand = showcase.querySelector(".showcase__brand");
   const menuRoot = showcase.querySelector("[data-morph-menu]");
   const menu = installMorphMenu(menuRoot);
@@ -144,6 +145,7 @@ import { installCurlCursor } from './curl-cursor.js';
     const previous = scenes[active];
     const next = scenes[index];
     active = index;
+    classNav.style.setProperty("--active-class", index);
     swap?.kill();
     drift?.kill();
 

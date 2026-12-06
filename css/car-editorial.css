@@ -14,35 +14,39 @@
 }
 
 .scene__description {
-  top: 51%;
-  width: clamp(10rem, 21vw, 18rem);
-  font-weight: 600;
+  top: 49%;
+  width: clamp(11rem, 22vw, 20rem);
+  padding-left: .85rem;
+  border-left: 1px solid #eff4ed75;
+  color: var(--paper);
+  font-family: var(--editorial);
+  text-shadow: 0 1px 3px #101927e6, 0 2px 12px #101927b0;
 }
 
 .scene__lede {
-  font: italic 400 clamp(1.8rem, 3.5vw, 3.75rem)/.83 "Instrument Serif", Georgia, serif;
-  letter-spacing: -.035em;
+  font-size: clamp(1.7rem, 3.1vw, 3.45rem);
+  font-weight: 650;
+  line-height: .96;
+  letter-spacing: -.065em;
   text-wrap: balance;
 }
 
 .scene__body {
-  margin-top: .85rem;
-  font-size: clamp(.75rem, 1.04vw, .95rem);
-  line-height: 1.55;
-  max-width: 33ch;
+  margin-top: .6rem;
+  font-size: clamp(.79rem, 1.14vw, 1.03rem);
+  font-weight: 500;
+  line-height: 1.45;
+  max-width: 29ch;
 }
 
 .scene__detail {
   display: grid;
-  gap: .14rem;
-  margin-top: .95rem;
-  padding-top: .55rem;
-  border-top: 1px solid #eff4ed66;
+  gap: .2rem;
+  margin-top: .85rem;
 }
 
-.scene__detail dt { font-size: .61rem; letter-spacing: .115em; font-weight: 800; }
-.scene__detail dd { font-size: .8rem; }
-
+.scene__detail dt { color: #d7f8ac; font: 600 .6rem/1.2 var(--annotation); letter-spacing: .08em; }
+.scene__detail dd { font: 500 .74rem/1.3 var(--annotation); }
 @media (max-width: 680px) {
   .scene__model {
     top: 17%;
@@ -51,22 +55,28 @@
   }
   .scene__description {
     top: 16%;
-    width: min(46vw, 13rem);
+    width: min(48vw, 13rem);
+    padding-left: .55rem;
   }
-  .scene__lede { font-size: clamp(1.55rem, 7vw, 2.5rem); }
-  .scene__body { margin-top: .45rem; font-size: .68rem; line-height: 1.42; }
-  .scene__detail { margin-top: .55rem; padding-top: .35rem; }
+  .scene__lede { font-size: clamp(1.25rem, 5.9vw, 2rem); }
+  .scene__body { margin-top: .45rem; font-size: .74rem; line-height: 1.34; }
+  .scene__detail { margin-top: .55rem; }
   .scene__detail dd { font-size: .69rem; }
 }
 
 @media (max-height: 610px) {
   .scene__description { top: 56%; }
-  .scene__lede { font-size: clamp(1.55rem, 5.4vh, 2.6rem); }
+  .scene__lede { font-size: clamp(1.4rem, 5vh, 2.45rem); }
   .scene__body { margin-top: .4rem; }
-  .scene__detail { margin-top: .45rem; padding-top: .35rem; }
+  .scene__detail { margin-top: .45rem; }
 }
 
 @media (max-height: 610px) and (max-width: 680px) {
   .scene__description { top: 13%; }
   .scene__model { top: 14%; }
+  .scene__lede { font-size: clamp(1.2rem, 5.3vw, 1.7rem); }
+}
+
+@media (max-width: 360px) {
+  .scene__detail { display: none; }
 }

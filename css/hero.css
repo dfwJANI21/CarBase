@@ -1,6 +1,8 @@
 /* Shared cloud stage and four foreground compositions. */
 .showcase {
   --paper: #eff4ed;
+  --editorial: "Bricolage Grotesque", "Manrope", Arial, sans-serif;
+  --annotation: "IBM Plex Mono", Consolas, monospace;
   --ink: #101824;
   --gutter: clamp(1.1rem, 6vw, 6.75rem);
   color: var(--paper);
@@ -142,19 +144,43 @@
 
 .showcase__controls { padding-block: .9rem 1.35rem; }
 .showcase__controls nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .4rem clamp(.8rem, 2.5vw, 2.5rem);
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: min(37rem, 54vw);
+  border-top: 1px solid #eff4ed52;
+}
+.has-motion .showcase__controls nav::after {
+  content: "";
+  position: absolute;
+  inset: -1px auto auto 0;
+  width: 25%;
+  height: 2px;
+  background: #d7f8ac;
+  transform: translateX(calc(var(--active-class, 0) * 100%));
+  transition: transform 490ms cubic-bezier(.22, 1, .36, 1);
+  pointer-events: none;
 }
 .showcase__controls a {
-  color: inherit;
+  display: grid;
+  align-content: center;
+  padding: .5rem .35rem .4rem;
+  min-height: 2.55rem;
+  min-width: 0;
+  color: #eff4eddb;
+  text-align: center;
   text-decoration: none;
-  padding-block: .4rem;
-  font-size: .75rem;
-  font-weight: 700;
-  border-bottom: 2px solid transparent;
+  font: 500 clamp(.65rem, 1.05vw, .8rem)/1.15 var(--annotation);
+  transition: color 180ms ease, translate 220ms cubic-bezier(.22, 1, .36, 1);
 }
-.showcase__controls a:hover, .showcase__controls a[aria-current] { border-color: #d7f8ac; }
+.showcase__controls a[aria-current] { color: #d7f8ac; }
+@media (hover: hover) {
+  .showcase__controls a:hover { color: #fff; translate: 0 -.15rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .showcase__controls nav::after, .showcase__controls a { transition: none; }
+  .showcase__controls a:hover { translate: none; }
+}
 .showcase a:focus-visible { outline: 2px solid #d7f8ac; outline-offset: 4px; }
 .showcase__instruction { display: none; font-size: .72rem; white-space: nowrap; font-weight: 700; }
 .showcase__instruction span { padding-left: .5rem; }
@@ -191,8 +217,7 @@ html:has(.showcase.has-motion) { overflow: hidden; }
   .scene--luxury { --title-width: 13vw; }
   .showcase__masthead h1 { font-size: .58rem; }
   .showcase__controls { align-items: flex-start; flex-direction: column; }
-  .showcase__controls nav { width: 100%; justify-content: space-between; }
-  .showcase__controls a { font-size: .66rem; }
+  .showcase__controls nav { width: 100%; }
   .showcase__instruction { font-size: .63rem; }
 }
 
