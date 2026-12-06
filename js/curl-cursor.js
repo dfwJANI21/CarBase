@@ -1,86 +1,73 @@
-// Spring trail adapted from Ksenia Kondrashova's curly cursor (see CURSOR-LICENSE.txt).
+// Ksenia Kondrashova's original trail motion and taper. See CURSOR-LICENSE.txt.
 export function installCurlCursor(canvas) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
+
   const enabled = matchMedia("(any-pointer: fine) and (prefers-reduced-motion: no-preference)");
-  const points = Array.from({ length: 27 }, () => ({ x: 0, y: 0, dx: 0, dy: 0 }));
-  const pointer = { x: 0, y: 0 };
+  const pointer = { x: innerWidth / 2, y: innerHeight / 2 };
+  const points = Array.from({ length: 40 }, () => ({ ...pointer, dx: 0, dy: 0 }));
+  const spring = .4;
+  const friction = .5;
+  const widthFactor = .3;
+  let mouseMoved = false;
   let frame = 0;
-  let ratio = 1;
-  let lastMove = -Infinity;
-  let previousFrame = 0;
 
   function resize() {
-    ratio = Math.min(devicePixelRatio || 1, 1.5);
-    canvas.width = Math.round(innerWidth * ratio);
-    canvas.height = Math.round(innerHeight * ratio);
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    canvas.width = innerWidth;
+    canvas.height = innerHeight;
   }
 
-  function draw(now) {
-    ctx.clearRect(0, 0, canvas.width / ratio, canvas.height / ratio);
-    const opacity = Math.min(1, 1 - (now - lastMove) / 420);
-    if (opacity <= 0) {
-      frame = 0;
-      return;
+  function draw(time) {
+    if (!mouseMoved) {
+      pointer.x = (.5 + .3 * Math.cos(.002 * time) * Math.sin(.005 * time)) * innerWidth;
+      pointer.y = (.5 + .2 * Math.cos(.005 * time) + .1 * Math.cos(.01 * time)) * innerHeight;
     }
 
-    const elapsed = Math.min(3, (now - previousFrame) / (1000 / 60));
-    previousFrame = now;
-    // Attach the head to the pointer and let only the tail lag and curl.
-    points[0].x = pointer.x;
-    points[0].y = pointer.y;
-    const steps = Math.max(1, Math.ceil(elapsed));
-    const step = elapsed / steps;
-    const friction = .52 ** step;
-    const spring = .46 * step;
-    for (let tick = 0; tick < steps; tick++) {
-      for (let i = 1; i < points.length; i++) {
-        const point = points[i];
-        const anchor = points[i - 1];
-        point.dx = (point.dx + (anchor.x - point.x) * spring) * friction;
-        point.dy = (point.dy + (anchor.y - point.y) * spring) * friction;
-        point.x += point.dx * step;
-        point.y += point.dy * step;
-      }
-    }
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    points.forEach((point, i) => {
+      const anchor = i === 0 ? pointer : points[i - 1];
+      const pull = i === 0 ? .4 * spring : spring;
+      point.dx = (point.dx + (anchor.x - point.x) * pull) * friction;
+      point.dy = (point.dy + (anchor.y - point.y) * pull) * friction;
+      point.x += point.dx;
+      point.y += point.dy;
+    });
+
     ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(points[0].x, points[0].y);
     for (let i = 1; i < points.length - 1; i++) {
-      const before = points[i - 1];
       const point = points[i];
-      const after = points[i + 1];
-      const x = i === 1 ? before.x : (before.x + point.x) / 2;
-      const y = i === 1 ? before.y : (before.y + point.y) / 2;
-      const endX = (point.x + after.x) / 2;
-      const endY = (point.y + after.y) / 2;
-      if (Math.hypot(endX - x, endY - y) < .3) continue;
-      const taper = 1 - i / points.length;
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.quadraticCurveTo(point.x, point.y, endX, endY);
-      ctx.strokeStyle = `rgba(225, 250, 181, ${opacity * taper * .73})`;
-      ctx.lineWidth = .65 + taper * 4;
+      const next = points[i + 1];
+      ctx.quadraticCurveTo(point.x, point.y, (point.x + next.x) / 2, (point.y + next.y) / 2);
+      ctx.lineWidth = widthFactor * (points.length - i);
       ctx.stroke();
     }
+    const tip = points.at(-1);
+    ctx.lineTo(tip.x, tip.y);
+    ctx.stroke();
     frame = requestAnimationFrame(draw);
+  }
+
+  function aim(event) {
+    if (!enabled.matches) return;
+    pointer.x = event.clientX;
+    pointer.y = event.clientY;
   }
 
   window.addEventListener("pointermove", (event) => {
     if (!enabled.matches || event.pointerType !== "mouse") return;
-    pointer.x = event.clientX;
-    pointer.y = event.clientY;
-    lastMove = performance.now();
-    if (frame) return;
-    for (const point of points) Object.assign(point, pointer, { dx: 0, dy: 0 });
-    previousFrame = lastMove;
-    frame = requestAnimationFrame(draw);
+    mouseMoved = true;
+    aim(event);
   }, { passive: true });
-
+  window.addEventListener("click", aim, { passive: true });
   window.addEventListener("resize", resize);
-  enabled.addEventListener("change", () => {
+
+  function syncPreference() {
     cancelAnimationFrame(frame);
-    frame = 0;
     resize();
-  });
-  resize();
+    if (enabled.matches) draw(0);
+  }
+  enabled.addEventListener("change", syncPreference);
+  syncPreference();
 }
