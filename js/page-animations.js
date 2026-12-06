@@ -40,6 +40,7 @@ import { installCurlCursor } from './curl-cursor.js';
   let active;
   let swap;
   let drift;
+  let queuedDirection = 0;
 
   // Leave the drop on the frame and the detail zoom on the button.
   const moveCutouts = scenes.map(({ image }) => {
@@ -61,7 +62,7 @@ import { installCurlCursor } from './curl-cursor.js';
   }
 
   window.addEventListener("pointermove", (event) => {
-    if (reduced.matches || event.pointerType !== "mouse") return;
+    if (reduced.matches || swap?.isActive() || event.pointerType !== "mouse") return;
     const x = gsap.utils.clamp(-1, 1, event.clientX / innerWidth * 2 - 1);
     const y = gsap.utils.clamp(-1, 1, event.clientY / innerHeight * 2 - 1);
     moveCutouts[active]?.(x, y);
@@ -76,6 +77,7 @@ import { installCurlCursor } from './curl-cursor.js';
   function openDetails(scene) {
     if (scene !== scenes[active] || exploring) return;
     exploring = scene;
+    queuedDirection = 0;
     showcase.classList.add("is-exploring");
     scene.panel.classList.add("is-exploring");
     scene.trigger.setAttribute("aria-expanded", "true");
@@ -126,7 +128,9 @@ import { installCurlCursor } from './curl-cursor.js';
     active = index;
     showcase.dataset.carClass = next.panel.id;
     classNav.style.setProperty("--active-class", index);
+    queuedDirection = 0;
     swap?.kill();
+    swap = undefined;
     drift?.kill();
 
     scenes.forEach(({ panel }, i) => {
@@ -149,43 +153,50 @@ import { installCurlCursor } from './curl-cursor.js';
     swap = gsap.timeline({
       defaults: { ease: "power3.inOut" },
       onComplete() {
+        swap = undefined;
         if (previous) gsap.set(previous.panel, { visibility: "hidden" });
-        float(next.car);
+
+        const direction = queuedDirection;
+        queuedDirection = 0;
+        if (direction && !exploring && !menu.isOpen()) step(direction);
+        else float(next.car);
       }
     });
     if (previous) {
       swap
-        .to(previous.car, { y: () => offstage(previous.car, true), rotation: 5, opacity: 0, duration: .55, ease: "power2.in" }, 0)
+        .to(previous.car, { y: () => offstage(previous.car, true), rotation: 5, opacity: 0, duration: .47, ease: "power2.in" }, 0)
         .to(previous.heading, { yPercent: 108, duration: .38 }, 0)
         .to(previous.copy, { y: 22, opacity: 0, duration: .25 }, 0);
     }
 
-    const entrance = previous ? .16 : 0;
+    const entrance = previous ? .11 : 0;
     swap
       .fromTo(next.car,
         { y: () => offstage(next.car, false), rotation: -6, opacity: 1 },
-        { y: 0, rotation: 0, duration: .72, ease: "power3.out" }, entrance)
-      .fromTo(next.heading, { yPercent: -115 }, { yPercent: 0, duration: .64 }, entrance + .03)
-      .fromTo(next.copy, { y: -16, opacity: 0 }, { y: 0, opacity: 1, duration: .44, stagger: .07 }, entrance + .18);
+        { y: 0, rotation: 0, duration: .56, ease: "power3.out" }, entrance)
+      .fromTo(next.heading, { yPercent: -115 }, { yPercent: 0, duration: .53 }, entrance + .03)
+      .fromTo(next.copy, { y: -16, opacity: 0 }, { y: 0, opacity: 1, duration: .36, stagger: .06 }, entrance + .14);
   }
 
   let wheelDistance = 0;
   let lastWheelAt = -Infinity;
   let usedWheelGesture = false;
   let touchStart;
-  let acceptingStepAt = 0;
 
   function step(direction) {
-    const now = performance.now();
-    if (now < acceptingStepAt) return;
-    acceptingStepAt = now + (reduced.matches ? 155 : 840);
+    if (exploring || menu.isOpen()) return;
+    if (swap?.isActive()) {
+      // Keep one pending gesture so rapid input doesn't turn into a long queue.
+      queuedDirection = direction;
+      return;
+    }
     select(gsap.utils.wrap(0, scenes.length, active + direction));
   }
 
   function wheel({ event, deltaX, deltaY }) {
     if (event.ctrlKey || exploring) return;
     event.preventDefault();
-    const now = performance.now();
+    const now = event.timeStamp;
     if (now - lastWheelAt > 155) {
       usedWheelGesture = false;
       wheelDistance = 0;
@@ -193,7 +204,7 @@ import { installCurlCursor } from './curl-cursor.js';
     lastWheelAt = now;
     if (usedWheelGesture) return;
     wheelDistance += Math.abs(deltaX) > Math.abs(deltaY) ? deltaX : deltaY;
-    if (Math.abs(wheelDistance) < 32) return;
+    if (Math.abs(wheelDistance) < 16) return;
     usedWheelGesture = true;
     step(Math.sign(wheelDistance));
   }
@@ -242,6 +253,7 @@ import { installCurlCursor } from './curl-cursor.js';
     event.preventDefault();
     closeDetails();
     menu.close(menuRoot.contains(event.currentTarget));
+    queuedDirection = 0;
     select(Math.max(0, scenes.findIndex(({ panel }) => event.currentTarget.hash === "#" + panel.id)));
   }
 

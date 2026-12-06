@@ -125,7 +125,11 @@
   height: 100%;
   object-fit: contain;
   rotate: var(--car-angle);
-  filter: drop-shadow(1.35rem 2.1rem 1.65rem #1018249e);
+  filter: drop-shadow(.65rem 1.15rem 1rem #1018248c);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scene[aria-hidden="false"] .scene__car { will-change: transform; }
 }
 
 .scene__model, .scene__description {
