@@ -9,6 +9,7 @@ import { installCurlCursor } from './curl-cursor.js';
     car: panel.querySelector(".scene__car-frame"),
     heading: panel.querySelector("h2"),
     trigger: panel.querySelector(".scene__car-trigger"),
+    image: panel.querySelector(".scene__car"),
     details: panel.querySelector(".car-details"),
     copy: panel.querySelectorAll(".scene__model, .scene__description")
   }));
@@ -32,6 +33,35 @@ import { installCurlCursor } from './curl-cursor.js';
   let active;
   let swap;
   let drift;
+
+  // Leave the drop on the frame and the detail zoom on the button.
+  const moveCutouts = scenes.map(({ image }) => {
+    const properties = ["x", "y", "rotationX", "rotationY"];
+    const setters = properties.map((property) =>
+      gsap.quickTo(image, property, { duration: .42, ease: "power3.out" })
+    );
+    return (x, y, immediate = false) => {
+      const targets = [-x * 12, -y * 8, -y * 3, x * 5];
+      setters.forEach((set, index) => {
+        const tween = set(targets[index]);
+        if (immediate) tween.progress(1);
+      });
+    };
+  });
+
+  function resetCutout(index, immediate = false) {
+    moveCutouts[index]?.(0, 0, immediate);
+  }
+
+  window.addEventListener("pointermove", (event) => {
+    if (reduced.matches || event.pointerType !== "mouse") return;
+    const x = gsap.utils.clamp(-1, 1, event.clientX / innerWidth * 2 - 1);
+    const y = gsap.utils.clamp(-1, 1, event.clientY / innerHeight * 2 - 1);
+    moveCutouts[active]?.(x, y);
+  }, { passive: true });
+  document.documentElement.addEventListener("pointerleave", () => resetCutout(active));
+  window.addEventListener("blur", () => resetCutout(active));
+
   let exploring;
   let unmountAtmosphere;
   const atmosphere = document.createElement("div");
@@ -103,6 +133,7 @@ import { installCurlCursor } from './curl-cursor.js';
   function select(index, immediate = false) {
     if (index === active && !immediate) return;
     closeDetails();
+    resetCutout(active, reduced.matches);
     const previous = scenes[active];
     const next = scenes[index];
     active = index;

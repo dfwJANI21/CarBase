@@ -9,6 +9,7 @@
   color: inherit;
   font: inherit;
   pointer-events: none;
+  perspective: 900px;
   transition: transform 720ms cubic-bezier(.22, 1, .36, 1);
 }
 
