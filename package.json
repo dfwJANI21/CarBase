@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build --base=./",
+    "build:watch": "npm run build -- --watch",
     "preview": "vite preview"
   },
   "dependencies": {
