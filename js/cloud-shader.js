@@ -195,11 +195,14 @@
   gl.uniform3f(u_skyTop, 0.6, 0.7, 0.9);
   gl.uniform3f(u_skyBottom, 0.2, 0.3, 0.5);
 
+  const pixelBudgets = [360000, 240000, 160000];
+  let qualityTier = 0;
+
   // Resize handling – must be defined after uniform locations exist
   const setSize = () => {
     // Cloud detail is soft, so a smaller buffer leaves room for the foreground motion.
     const area = Math.max(1, canvas.clientWidth * canvas.clientHeight);
-    const dpr = Math.min(window.devicePixelRatio || 1, Math.sqrt(360000 / area));
+    const dpr = Math.min(window.devicePixelRatio || 1, Math.sqrt(pixelBudgets[qualityTier] / area));
     const w = Math.max(1, Math.floor(canvas.clientWidth * dpr));
     const h = Math.max(1, Math.floor(canvas.clientHeight * dpr));
     if (canvas.width !== w || canvas.height !== h) {
@@ -224,9 +227,24 @@
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let frame;
   let lastDraw = -Infinity;
+  let lastTick;
+  let missedFrames = 0;
+  let lastQualityChange = performance.now();
   let ready = false;
   const start = performance.now();
   const render = (now) => {
+    const interval = now - (lastTick ?? now);
+    lastTick = now;
+    if (!reduced.matches && interval < 100 && qualityTier < pixelBudgets.length - 1) {
+      missedFrames = interval > 25 ? missedFrames + 1 : Math.max(0, missedFrames - 1);
+      if (missedFrames >= 12 && now - lastQualityChange > 1500) {
+        qualityTier++;
+        missedFrames = 0;
+        lastQualityChange = now;
+        setSize();
+        lastDraw = -Infinity;
+      }
+    }
     if (!reduced.matches && now - lastDraw < 31) {
       frame = requestAnimationFrame(render);
       return;
@@ -249,6 +267,7 @@
   function redraw() {
     if (gl.isContextLost()) return;
     cancelAnimationFrame(frame);
+    lastTick = undefined;
     lastDraw = -Infinity;
     frame = requestAnimationFrame(render);
   }
