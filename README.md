@@ -7,18 +7,16 @@ Run `npm install` and `npm run dev` to start the site. Use
 `npm run build` to generate the static site in `dist/`, and
 `npm run preview` to serve that build locally.
 
-### VS Code Live Server
+### VS Code Live Server and Five Server
 
 Open the CarBase folder in VS Code. Run `npm install` once, then run
-`npm run build:watch` in the terminal and leave it running. Once the first
-build finishes, click **Go Live**. The workspace setting serves `dist/` and
-Vite rebuilds that folder when source files change. If Live Server was already
-running, stop it and start it again to pick up the new root.
+`npm run build:watch` and leave it running. Once the first build finishes,
+start your server from the status bar. The Live Server workspace setting and
+the separate Five Server config both serve `dist/`.
 
-Live Server serves static files. Vite bundles npm imports
-like GSAP and Lenis before the browser loads them. For a single build, use
-`npm run build` instead of the watch command.
-
+Restart the extension server if it was already running. If an older server
+still serves the project root, open `http://127.0.0.1:5500/dist/` directly.
+The root source files depend on Vite to resolve npm imports like GSAP and Lenis.
 A wheel gesture, swipe, arrow key, or category link changes cars. Click or
 focus and activate a car to open its details. Use Escape or Back to showcase
 to return. The category links stay available while details are open. Reduced
