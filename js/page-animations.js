@@ -1,3 +1,5 @@
+import Lenis from 'lenis';
+import 'lenis/dist/lenis.css';
 import { gsap } from 'gsap';
 import { installCurlCursor } from './curl-cursor.js';
 
@@ -103,6 +105,7 @@ import { installCurlCursor } from './curl-cursor.js';
     scene.panel.classList.remove("is-exploring");
     showcase.classList.remove("is-exploring");
     scene.trigger.setAttribute("aria-expanded", "false");
+    Lenis.get(scene.details)?.reset();
     scene.details.hidden = true;
     unmountAtmosphere?.();
     unmountAtmosphere = undefined;
@@ -193,7 +196,7 @@ import { installCurlCursor } from './curl-cursor.js';
     select(gsap.utils.wrap(0, scenes.length, active + direction));
   }
 
-  function wheel(event) {
+  function wheel({ event, deltaX, deltaY }) {
     if (event.ctrlKey || exploring) return;
     event.preventDefault();
     const now = performance.now();
@@ -203,8 +206,7 @@ import { installCurlCursor } from './curl-cursor.js';
     }
     lastWheelAt = now;
     if (usedWheelGesture) return;
-    const units = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1;
-    wheelDistance += (Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY) * units;
+    wheelDistance += Math.abs(deltaX) > Math.abs(deltaY) ? deltaX : deltaY;
     if (Math.abs(wheelDistance) < 32) return;
     usedWheelGesture = true;
     step(Math.sign(wheelDistance));
@@ -260,7 +262,16 @@ import { installCurlCursor } from './curl-cursor.js';
 
   const controls = [...links, brand];
   controls.forEach((link) => link.addEventListener("click", navigate));
-  window.addEventListener("wheel", wheel, { passive: false });
+  new Lenis({
+    autoRaf: true,
+    allowNestedScroll: "smooth",
+    virtualScroll(input) {
+      // Use wheel gestures for scene changes; smooth actual scrolling inside open details.
+      if (exploring) return true;
+      if (input.event.type === "wheel") wheel(input);
+      return false;
+    }
+  });
   window.addEventListener("keydown", onKey);
   window.addEventListener("hashchange", followHash);
   showcase.addEventListener("touchstart", onTouchStart, { passive: true });
