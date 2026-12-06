@@ -1,16 +1,16 @@
-/* The white surface grows out of the top-right toggle. */
+/* The black surface grows out of the top-right toggle. */
 .showcase__masthead { z-index: 5; }
 .showcase__masthead h1 { margin-inline-start: auto; margin-inline-end: .9rem; }
 .showcase.has-motion:has(.morph-menu.is-open) { touch-action: pan-y pinch-zoom; }
 
 .morph-menu {
-  --toggle-width: 6.4rem;
-  --toggle-height: 2.5rem;
-  --menu-width: min(13.25rem, calc(100vw - 2 * var(--gutter)));
-  --menu-height: min(10.5rem, calc(100svh - 4rem));
-  --about-width: min(24rem, calc(100vw - 2 * var(--gutter) - var(--menu-width) - .65rem));
-  --paper: #fff;
-  --ink: #172231;
+  --toggle-width: 7.15rem;
+  --toggle-height: 2.8rem;
+  --menu-width: min(16.5rem, calc(100vw - 2 * var(--gutter)));
+  --menu-height: min(14.25rem, calc(100svh - 4rem));
+  --subpanel-width: min(28rem, calc(100vw - 2 * var(--gutter) - var(--menu-width) - .65rem));
+  --panel-bg: #080808;
+  --panel-fg: #f5f4ef;
   --spring: cubic-bezier(.2, 1.1, .35, 1);
   position: relative;
   display: none;
@@ -29,15 +29,15 @@
   overflow: hidden;
   border: 0;
   border-radius: 999px;
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--panel-bg);
+  color: var(--panel-fg);
   font: 800 .76rem Manrope, sans-serif;
   letter-spacing: .06em;
   text-transform: uppercase;
   cursor: pointer;
   transition: background-color 220ms, color 220ms, scale 320ms var(--spring);
 }
-.morph-menu.is-open .morph-menu__toggle { background: var(--ink); color: var(--paper); }
+.morph-menu.is-open .morph-menu__toggle { background: var(--panel-fg); color: var(--panel-bg); }
 .morph-menu__toggle:active { scale: .95; }
 .morph-menu__labels,
 .morph-menu__word {
@@ -57,14 +57,14 @@
   .morph-menu__toggle:hover { scale: 1.045; }
   .morph-menu__toggle:hover .morph-menu__word > span { translate: 0 -100%; }
 }
-.morph-menu :is(button, a):focus-visible { outline: 2px solid #2e5878; outline-offset: 3px; }
+.morph-menu :is(button, a):focus-visible { outline: 2px solid #d7f8ac; outline-offset: 3px; }
 .morph-menu__toggle:focus-visible { outline-color: #d7f8ac; }
 
-.morph-menu__panel, .morph-menu__about {
+.morph-menu__panel, .morph-menu__subpanel {
   position: absolute;
   border-radius: 1.3rem;
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--panel-bg);
+  color: var(--panel-fg);
   visibility: hidden;
 }
 .morph-menu__panel {
@@ -89,7 +89,7 @@
   height: var(--menu-height);
   overscroll-behavior: contain;
   overflow: auto;
-  padding: 3.15rem 1.25rem .8rem;
+  padding: 3.75rem 1.45rem 1rem;
 }
 .morph-menu__links > li {
   list-style: none;
@@ -97,6 +97,7 @@
   perspective-origin: left bottom;
 }
 .morph-menu__links > li:nth-child(2) { --order: 1; }
+.morph-menu__links > li:nth-child(3) { --order: 2; }
 .morph-menu__links :is(a, button) {
   display: flex;
   align-items: center;
@@ -110,7 +111,7 @@
   color: inherit;
   cursor: pointer;
   text-decoration: none;
-  font: 400 clamp(2rem, 6vw, 2.65rem)/1.02 "Instrument Serif", Georgia, serif;
+  font: 400 clamp(2.35rem, 7vw, 3.05rem)/1.02 "Instrument Serif", Georgia, serif;
   transition: transform 280ms ease, opacity 190ms ease;
 }
 .morph-menu.is-open .morph-menu__links :is(a, button) {
@@ -133,43 +134,43 @@
   opacity: 1;
 }
 
-.morph-menu__about {
+.morph-menu__subpanel {
   z-index: 0;
   inset: 0 calc(var(--menu-width) + .65rem) auto auto;
-  width: var(--about-width);
+  width: var(--subpanel-width);
   max-height: calc(100svh - 4rem);
   overflow: auto;
   overscroll-behavior: contain;
   display: grid;
   gap: .8rem;
   padding: 3.1rem 1.45rem 1.45rem;
-  clip-path: inset(0 0 calc(100% - 2.5rem) calc(100% - 6.4rem) round 1.3rem);
+  clip-path: inset(0 0 calc(100% - var(--toggle-height)) calc(100% - var(--toggle-width)) round 1.3rem);
   opacity: 0;
   transform: translateX(.6rem);
   transition: clip-path 460ms var(--spring), opacity 240ms, transform 460ms var(--spring), visibility 0s 480ms;
 }
-.morph-menu.is-about-open .morph-menu__about {
+.morph-menu__subpanel.is-active {
   visibility: visible;
   clip-path: inset(0 round 1.3rem);
   opacity: 1;
   transform: none;
   transition-delay: 0s;
 }
-.morph-menu__about > * {
+.morph-menu__subpanel > * {
   opacity: 0;
   translate: 0 .5rem;
   transition: opacity 220ms, translate 280ms var(--spring);
 }
-.morph-menu.is-about-open .morph-menu__about > * {
+.morph-menu__subpanel.is-active > * {
   opacity: 1;
   translate: none;
   transition-delay: 140ms;
 }
-.morph-menu__about h2 {
+.morph-menu__subpanel h2 {
   font: 400 clamp(2.35rem, 5vw, 3.6rem)/.95 "Instrument Serif", Georgia, serif;
   letter-spacing: -.025em;
 }
-.morph-menu__about h2:focus { outline: none; }
+.morph-menu__subpanel h2:focus { outline: none; }
 .morph-menu__back {
   position: absolute;
   inset: .9rem auto auto 1.45rem;
@@ -181,15 +182,15 @@
   font: 800 .72rem Manrope, sans-serif;
 }
 .morph-menu__back:hover { text-decoration: underline; text-underline-offset: .2em; }
-.morph-menu__about p { font: 600 .84rem/1.55 Manrope, sans-serif; }
-.morph-menu__about address {
+.morph-menu__subpanel p { font: 600 .84rem/1.55 Manrope, sans-serif; }
+.morph-menu__subpanel address {
   display: grid;
   gap: .38rem;
   padding-top: .65rem;
-  border-top: 1px solid #17223130;
+  border-top: 1px solid #f5f4ef38;
   font: 750 .82rem/1.4 Manrope, sans-serif;
 }
-.morph-menu__about a {
+.morph-menu__subpanel a {
   justify-self: start;
   color: inherit;
   overflow-wrap: anywhere;
@@ -197,8 +198,12 @@
 }
 
 @media (max-width: 620px) {
-  .morph-menu { --about-width: min(24rem, calc(100vw - 2 * var(--gutter))); }
-  .morph-menu__about {
+  .morph-menu {
+    --subpanel-width: min(28rem, calc(100vw - 2 * var(--gutter)));
+    --menu-height: min(12.5rem, 52svh);
+  }
+  .morph-menu__links { padding-top: 3.25rem; }
+  .morph-menu__subpanel {
     inset: calc(var(--menu-height) + .55rem) 0 auto auto;
     max-height: calc(100svh - var(--menu-height) - 3.85rem);
   }
