@@ -28,3 +28,11 @@ The car content is in `index.html`, the transitions in
 `js/page-animations.js`, and the clouds in `js/cloud-shader.js`.
 The cursor trail adapts Ksenia Kondrashova's canvas demo. See
 [CURSOR-LICENSE.txt](CURSOR-LICENSE.txt).
+
+### Porsche 911 3D model
+
+The optional Carrera 4S viewer uses the model by
+[Karol Miklas / Lionsharp Studios](https://sketchfab.com/3d-models/free-porsche-911-carrera-4s-d01b254483794de3819786d93e0e1ebf),
+licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+The Draco-compressed GLB comes from [PlayCanvas](https://developer.playcanvas.com/user-manual/web-components/loading-models/).
+CarBase leaves the asset file intact and hides its display plane when rendering.

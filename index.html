@@ -77,15 +77,32 @@
           </div>
           <aside class="car-details" id="sports-cars-details" aria-labelledby="sports-cars-detail-title" data-accent="#ffc5b6" hidden>
             <button type="button" class="car-details__close"><span aria-hidden="true">←</span> Back to showcase</button>
-            <h3 id="sports-cars-detail-title" tabindex="-1"><span class="car-details__marque">Porsche</span><span class="car-details__name">911</span></h3>
-            <p class="car-details__intro">Round headlights rise above a low nose, while the flat-six sits behind the rear wheels. On this example, a fixed wing stands above the decklid.</p>
-            <dl class="car-details__specs">
+            <h3 id="sports-cars-detail-title" tabindex="-1"><span class="car-details__marque"><span data-photo-copy>Porsche</span><span data-model-copy hidden>Porsche · Carrera 4S</span></span><span class="car-details__name">911</span></h3>
+            <p class="car-details__intro" data-photo-copy>Round headlights rise above a low nose, while the flat-six sits behind the rear wheels. On this example, a fixed wing stands above the decklid.</p>
+            <dl class="car-details__specs" data-photo-copy>
               <div><dt>Engine</dt><dd>Rear-mounted flat-six</dd></div>
               <div><dt>Rear wing</dt><dd>Fixed wing above the decklid</dd></div>
               <div><dt>Silhouette</dt><dd>Round headlights and a sloping roof</dd></div>
             </dl>
+            <p class="car-details__intro" data-model-copy hidden>Rotate the Carrera 4S to see how its wide rear arches taper into the tail and how the low nose frames the round headlights.</p>
+            <dl class="car-details__specs" data-model-copy hidden>
+              <div><dt>Engine</dt><dd>Rear-mounted flat-six</dd></div>
+              <div><dt>Drive</dt><dd>All-wheel drive</dd></div>
+              <div><dt>Bodywork</dt><dd>Wide rear arches</dd></div>
+            </dl>
+            <button type="button" class="car-details__view-3d" aria-controls="porsche-viewer" aria-expanded="false">View Carrera 4S in 3D <span aria-hidden="true">↗</span></button>
+            <span class="porsche-viewer__status" role="status"></span>
             <a href="https://newsroom.porsche.com/en/press-kits/60-Years-Porsche-911/Die-Idee-Porsche.html">Read the 911 story</a>
           </aside>
+          <section class="porsche-viewer" id="porsche-viewer" aria-label="Porsche 911 Carrera 4S interactive model" hidden>
+            <div class="porsche-viewer__canvas"></div>
+            <div class="porsche-viewer__controls" role="group" aria-label="Model view controls">
+              <button type="button" data-turn="-1" aria-label="Rotate model left">←</button>
+              <button type="button" data-reset-view>Reset view</button>
+              <button type="button" data-turn="1" aria-label="Rotate model right">→</button>
+            </div>
+            <p class="porsche-viewer__credit"><a href="https://sketchfab.com/3d-models/free-porsche-911-carrera-4s-d01b254483794de3819786d93e0e1ebf">Model by Karol Miklas / Lionsharp Studios</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></p>
+          </section>
         </section>
         <section class="scene scene--super" id="supercars" aria-labelledby="super-title">
           <div class="scene__title-mask"><h2 id="super-title">Supercars</h2></div>
