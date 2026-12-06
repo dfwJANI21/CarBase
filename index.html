@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="css/hero.css">
   <link rel="stylesheet" href="css/car-editorial.css">
   <link rel="stylesheet" href="css/car-details.css">
+  <link rel="stylesheet" href="css/morph-menu.css">
 </head>
 <body>
   <main class="showcase" id="home" aria-label="CarBase automotive showcase" data-showcase>
@@ -21,6 +22,19 @@
       <header class="showcase__masthead">
         <a class="showcase__brand" href="#sports-cars" aria-label="CarBase, first car">CARBASE<span>.</span></a>
         <h1>Four ways to drive</h1>
+        <div class="morph-menu" data-morph-menu>
+          <button type="button" class="morph-menu__toggle" aria-label="Car class menu" aria-expanded="false" aria-controls="masthead-menu">
+            <span class="morph-menu__labels" aria-hidden="true"><span>Menu</span><span>Close</span></span>
+          </button>
+          <nav class="morph-menu__panel" id="masthead-menu" aria-label="Car class menu" inert>
+            <ul class="morph-menu__links">
+              <li><a href="#sports-cars">Sports cars</a></li>
+              <li><a href="#supercars">Supercars</a></li>
+              <li><a href="#suvs">SUVs</a></li>
+              <li><a href="#luxury-sedans">Luxury sedans</a></li>
+            </ul>
+          </nav>
+        </div>
       </header>
 
       <div class="showcase__scenes">

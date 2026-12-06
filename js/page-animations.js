@@ -1,3 +1,4 @@
+import { installMorphMenu } from './morph-menu.js';
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import { gsap } from 'gsap';
@@ -29,6 +30,9 @@ import { installCurlCursor } from './curl-cursor.js';
   installCurlCursor(document.querySelector(".showcase__cursor"));
   const links = gsap.utils.toArray(".showcase__controls nav a", showcase);
   const brand = showcase.querySelector(".showcase__brand");
+  const menuRoot = showcase.querySelector("[data-morph-menu]");
+  const menu = installMorphMenu(menuRoot);
+  const menuLinks = Array.from(menuRoot.querySelectorAll("a"));
 
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   showcase.classList.add("has-motion");
@@ -146,8 +150,10 @@ import { installCurlCursor } from './curl-cursor.js';
     scenes.forEach(({ panel }, i) => {
       panel.inert = i !== index;
       panel.setAttribute("aria-hidden", String(i !== index));
-      if (i === index) links[i].setAttribute("aria-current", "true");
-      else links[i].removeAttribute("aria-current");
+      for (const link of [links[i], menuLinks[i]]) {
+        if (i === index) link.setAttribute("aria-current", "true");
+        else link.removeAttribute("aria-current");
+      }
       if (panel !== previous?.panel && panel !== next.panel) gsap.set(panel, { visibility: "hidden" });
     });
 
@@ -213,7 +219,7 @@ import { installCurlCursor } from './curl-cursor.js';
   }
 
   function onTouchStart(event) {
-    touchStart = !exploring && event.touches.length === 1 ? event.touches[0] : null;
+    touchStart = !exploring && !menu.isOpen() && event.touches.length === 1 ? event.touches[0] : null;
   }
 
   function onTouchEnd(event) {
@@ -228,6 +234,13 @@ import { installCurlCursor } from './curl-cursor.js';
 
   function onKey(event) {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (menu.isOpen()) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        menu.close(true);
+      }
+      return;
+    }
     if (exploring) {
       if (event.key === "Escape") {
         event.preventDefault();
@@ -248,7 +261,8 @@ import { installCurlCursor } from './curl-cursor.js';
     if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
     event.preventDefault();
     closeDetails();
-    select(Math.max(0, links.indexOf(event.currentTarget)));
+    menu.close(menuRoot.contains(event.currentTarget));
+    select(Math.max(0, scenes.findIndex(({ panel }) => event.currentTarget.hash === "#" + panel.id)));
   }
 
   function hashScene() {
@@ -260,14 +274,14 @@ import { installCurlCursor } from './curl-cursor.js';
     if (hashIndex >= 0) select(hashIndex, true);
   }
 
-  const controls = [...links, brand];
+  const controls = [...links, ...menuLinks, brand];
   controls.forEach((link) => link.addEventListener("click", navigate));
   new Lenis({
     autoRaf: true,
     allowNestedScroll: "smooth",
     virtualScroll(input) {
       // Use wheel gestures for scene changes; smooth actual scrolling inside open details.
-      if (exploring) return true;
+      if (exploring || menu.isOpen()) return true;
       if (input.event.type === "wheel") wheel(input);
       return false;
     }
