@@ -12,8 +12,8 @@
   transition: transform 720ms cubic-bezier(.22, 1, .36, 1);
 }
 
-.has-motion .scene__car-trigger { cursor: pointer; }
-.has-motion .scene__car-trigger > * { pointer-events: auto; }
+.has-showcase .scene__car-trigger { cursor: pointer; }
+.has-showcase .scene__car-trigger > * { pointer-events: auto; }
 .scene__car-trigger:focus-visible, .car-details__close:focus-visible {
   outline: 2px solid #d7f8ac;
   outline-offset: 5px;
@@ -35,7 +35,7 @@
   white-space: nowrap;
   transition: background-color 200ms, color 200ms;
 }
-.has-motion .scene__car-cta { display: flex; }
+.has-showcase .scene__car-cta { display: flex; }
 .scene__car-trigger:hover .scene__car-cta,
 .scene__car-trigger:focus-visible .scene__car-cta { background: #d7f8ac; color: #182231; }
 

@@ -1,7 +1,7 @@
 /* The black surface grows out of the top-right toggle. */
 .showcase__masthead { z-index: 5; }
 .showcase__masthead h1 { margin-inline-start: auto; margin-inline-end: .9rem; }
-.showcase.has-motion:has(.morph-menu.is-open) { touch-action: pan-y pinch-zoom; }
+.has-showcase .showcase:has(.morph-menu.is-open) { touch-action: pan-y pinch-zoom; }
 
 .morph-menu {
   --toggle-width: 7.15rem;
@@ -18,7 +18,7 @@
   block-size: var(--toggle-height);
   isolation: isolate;
 }
-.has-motion .morph-menu { display: block; }
+.has-showcase .morph-menu { display: block; }
 
 .morph-menu__toggle {
   position: relative;
@@ -209,7 +209,7 @@
   }
 }
 @media (max-width: 480px) {
-  .has-motion .showcase__masthead h1 {
+  .has-showcase .showcase__masthead h1 {
     position: absolute;
     width: 1px;
     height: 1px;
