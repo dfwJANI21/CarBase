@@ -1,4 +1,4 @@
-/* Shared cloud stage and four foreground compositions. */
+/* The car cutouts share a stage with four color palettes. */
 .showcase {
   --paper: #eff4ed;
   --editorial: "Bricolage Grotesque", "Manrope", Arial, sans-serif;
@@ -6,48 +6,45 @@
   --ink: #101824;
   --gutter: clamp(1.1rem, 6vw, 6.75rem);
   color: var(--paper);
-  background: #304762;
+  background: #24171f;
 }
 
 .showcase__stage {
   position: relative;
   isolation: isolate;
   min-height: 100svh;
-  background: #405a7a url("../assets/cloud-shader-still.webp") center top / cover no-repeat;
 }
 
-/* The stage keeps moving when live WebGL is too expensive or unavailable. */
-@media (prefers-reduced-motion: no-preference) {
-  .has-motion .showcase__stage:not(:has(.showcase__clouds.is-rendering))::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -3;
-    background: url("../assets/cloud-shader-still.webp") center top / cover no-repeat;
-    pointer-events: none;
-    animation: cloud-fallback-drift 24s -6s ease-in-out infinite alternate;
-  }
-}
-@keyframes cloud-fallback-drift {
-  from { transform: translate3d(-4.5%, -.8%, 0) scale(1.12); }
-  to { transform: translate3d(4.5%, .8%, 0) scale(1.12); }
-}
-
-.showcase__clouds, .showcase__shade {
+.showcase__palette {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-.showcase__clouds { z-index: -2; height: 100svh; visibility: hidden; }
-.showcase__clouds.is-rendering { visibility: visible; }
-.showcase__shade {
   z-index: -1;
-  background: linear-gradient(0deg, #101927cc, transparent 37%, #17223655 64%, #142134c9);
+  background:
+    linear-gradient(0deg, var(--ground), transparent 36%),
+    radial-gradient(ellipse at 59% 45%, var(--light), var(--hue) 42%, var(--ground) 84%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 640ms ease, visibility 0s 640ms;
+}
+.palette--sports { --ground: #24171f; --hue: #72404c; --light: #c78176; }
+.palette--super { --ground: #251a20; --hue: #784c39; --light: #c99b68; }
+.palette--suv { --ground: #162523; --hue: #4b5e43; --light: #91a17a; }
+.palette--luxury { --ground: #1c1e32; --hue: #535675; --light: #989bb9; }
+
+.showcase[data-car-class="sports-cars"] .palette--sports,
+.showcase[data-car-class="supercars"] .palette--super,
+.showcase[data-car-class="suvs"] .palette--suv,
+.showcase[data-car-class="luxury-sedans"] .palette--luxury {
+  z-index: -2;
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .showcase__palette { transition: none; }
+}
 .showcase__masthead, .showcase__controls {
   position: relative;
   z-index: 2;
@@ -107,8 +104,8 @@
   text-transform: uppercase;
   white-space: nowrap;
   padding: .035em .04em .11em;
-  color: #172231;
-  text-shadow: 0 1px 0 #b8cbd44f;
+  color: #211a20;
+  text-shadow: 0 1px 0 #fff2d640;
 }
 
 /* The frame supplies the resting position. Only the frame is animated. */

@@ -124,6 +124,7 @@ import { installCurlCursor } from './curl-cursor.js';
     const previous = scenes[active];
     const next = scenes[index];
     active = index;
+    showcase.dataset.carClass = next.panel.id;
     classNav.style.setProperty("--active-class", index);
     swap?.kill();
     drift?.kill();

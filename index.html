@@ -15,10 +15,12 @@
   <link rel="stylesheet" href="css/morph-menu.css">
 </head>
 <body>
-  <main class="showcase" id="home" aria-label="CarBase automotive showcase" data-showcase>
+  <main class="showcase" id="home" aria-label="CarBase automotive showcase" data-showcase data-car-class="sports-cars">
     <div class="showcase__stage">
-      <canvas class="showcase__clouds" data-cloud-shader aria-hidden="true"></canvas>
-      <div class="showcase__shade" aria-hidden="true"></div>
+      <div class="showcase__palette palette--sports" aria-hidden="true"></div>
+      <div class="showcase__palette palette--super" aria-hidden="true"></div>
+      <div class="showcase__palette palette--suv" aria-hidden="true"></div>
+      <div class="showcase__palette palette--luxury" aria-hidden="true"></div>
       <header class="showcase__masthead">
         <a class="showcase__brand" href="#sports-cars" aria-label="CarBase, first car">CARBASE<span>.</span></a>
         <h1>Four ways to drive</h1>
@@ -194,7 +196,6 @@
   </main>
 
   <canvas class="showcase__cursor" aria-hidden="true"></canvas>
-  <script type="module" src="js/cloud-shader.js"></script>
   <script type="module" src="js/page-animations.js"></script>
 </body>
 </html>

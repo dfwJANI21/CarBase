@@ -1,6 +1,6 @@
 # CarBase
 
-A single-screen automotive showcase with the original WebGL clouds, GSAP
+A single-screen automotive showcase with a color palette for each car class, GSAP
 transitions, a canvas cursor trail, and CSS accents in the detail view.
 
 Run `npm install` and `npm run dev` to start the site. Use
@@ -23,6 +23,6 @@ to return. The category links stay available while details are open. Reduced
 motion disables the cursor trail and decorative outlines and shortens the transitions.
 
 The car content is in `index.html`, the transitions in
-`js/page-animations.js`, and the clouds in `js/cloud-shader.js`.
+`js/page-animations.js`, and the color palettes in `css/hero.css`.
 The cursor trail adapts Ksenia Kondrashova's canvas demo. See
 [CURSOR-LICENSE.txt](CURSOR-LICENSE.txt).
