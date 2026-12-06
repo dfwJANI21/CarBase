@@ -1,10 +1,16 @@
-/* The floating panel grows out of the toggle in the upper-right corner. */
+/* The white surface grows out of the top-right toggle. */
 .showcase__masthead { z-index: 5; }
 .showcase__masthead h1 { margin-inline-start: auto; margin-inline-end: .9rem; }
+.showcase.has-motion:has(.morph-menu.is-open) { touch-action: pan-y pinch-zoom; }
 
 .morph-menu {
   --toggle-width: 6.4rem;
   --toggle-height: 2.5rem;
+  --menu-width: min(13.25rem, calc(100vw - 2 * var(--gutter)));
+  --menu-height: min(10.5rem, calc(100svh - 4rem));
+  --about-width: min(24rem, calc(100vw - 2 * var(--gutter) - var(--menu-width) - .65rem));
+  --paper: #fff;
+  --ink: #172231;
   --spring: cubic-bezier(.2, 1.1, .35, 1);
   position: relative;
   display: none;
@@ -16,50 +22,62 @@
 
 .morph-menu__toggle {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   width: 100%;
   height: 100%;
   padding: 0;
   overflow: hidden;
   border: 0;
   border-radius: 999px;
-  background: #151e2b;
-  color: #eff4ed;
+  background: var(--paper);
+  color: var(--ink);
   font: 800 .76rem Manrope, sans-serif;
   letter-spacing: .06em;
   text-transform: uppercase;
   cursor: pointer;
-  transition: background-color 220ms, color 220ms;
+  transition: background-color 220ms, color 220ms, scale 320ms var(--spring);
 }
-.morph-menu.is-open .morph-menu__toggle { background: #d7f8ac; color: #151e2b; }
-.morph-menu__labels {
+.morph-menu.is-open .morph-menu__toggle { background: var(--ink); color: var(--paper); }
+.morph-menu__toggle:active { scale: .95; }
+.morph-menu__labels,
+.morph-menu__word {
   display: block;
   height: 100%;
-  transition: transform 390ms var(--spring);
 }
-.morph-menu__labels span {
+.morph-menu__labels { transition: transform 390ms var(--spring); }
+.morph-menu__word { overflow: hidden; }
+.morph-menu__word > span {
   display: grid;
-  align-items: center;
+  place-items: center;
   height: 100%;
+  transition: translate 350ms var(--spring);
 }
 .morph-menu.is-open .morph-menu__labels { transform: translateY(-100%); }
-.morph-menu :is(button, a):focus-visible { outline: 2px solid #eff4ed; outline-offset: 3px; }
+@media (hover: hover) {
+  .morph-menu__toggle:hover { scale: 1.045; }
+  .morph-menu__toggle:hover .morph-menu__word > span { translate: 0 -100%; }
+}
+.morph-menu :is(button, a):focus-visible { outline: 2px solid #2e5878; outline-offset: 3px; }
+.morph-menu__toggle:focus-visible { outline-color: #d7f8ac; }
 
-.morph-menu__panel {
+.morph-menu__panel, .morph-menu__about {
   position: absolute;
+  border-radius: 1.3rem;
+  background: var(--paper);
+  color: var(--ink);
+  visibility: hidden;
+}
+.morph-menu__panel {
+  z-index: 1;
   inset: 0 0 auto auto;
   width: var(--toggle-width);
   height: var(--toggle-height);
   overflow: clip;
-  border-radius: 1.3rem;
-  background: #151e2b;
-  color: #eff4ed;
-  visibility: hidden;
   transition: width 520ms var(--spring), height 520ms var(--spring), visibility 0s 530ms;
 }
 .morph-menu.is-open .morph-menu__panel {
-  width: min(23rem, calc(100vw - 2 * var(--gutter)));
-  height: min(17.25rem, calc(100svh - 4rem));
+  width: var(--menu-width);
+  height: var(--menu-height);
   visibility: visible;
   transition-delay: 0s;
 }
@@ -67,11 +85,11 @@
   display: grid;
   align-content: start;
   gap: .25rem;
-  width: min(23rem, calc(100vw - 2 * var(--gutter)));
-  height: min(17.25rem, calc(100svh - 4rem));
+  width: var(--menu-width);
+  height: var(--menu-height);
   overscroll-behavior: contain;
   overflow: auto;
-  padding: 3.2rem 1.45rem 1rem;
+  padding: 3.15rem 1.25rem .8rem;
 }
 .morph-menu__links > li {
   list-style: none;
@@ -79,40 +97,112 @@
   perspective-origin: left bottom;
 }
 .morph-menu__links > li:nth-child(2) { --order: 1; }
-.morph-menu__links > li:nth-child(3) { --order: 2; }
-.morph-menu__links > li:nth-child(4) { --order: 3; }
-
-.morph-menu__links a {
+.morph-menu__links :is(a, button) {
   display: flex;
   align-items: center;
   width: fit-content;
+  padding: 0;
+  border: 0;
+  background: transparent;
   opacity: 0;
   transform: translateY(.8rem) rotateX(-58deg);
   transform-origin: bottom left;
   color: inherit;
+  cursor: pointer;
   text-decoration: none;
-  font: 400 clamp(1.9rem, 6vw, 2.85rem)/1.02 "Instrument Serif", Georgia, serif;
-  transition: transform 280ms ease, opacity 190ms ease, color 180ms;
+  font: 400 clamp(2rem, 6vw, 2.65rem)/1.02 "Instrument Serif", Georgia, serif;
+  transition: transform 280ms ease, opacity 190ms ease;
 }
-.morph-menu.is-open .morph-menu__links a {
+.morph-menu.is-open .morph-menu__links :is(a, button) {
   opacity: 1;
   transform: none;
-  transition: transform 455ms var(--spring), opacity 280ms ease, color 180ms;
-  transition-delay: calc(120ms + var(--order, 0) * 46ms), calc(120ms + var(--order, 0) * 46ms), 0s;
+  transition: transform 455ms var(--spring), opacity 280ms ease;
+  transition-delay: calc(120ms + var(--order, 0) * 46ms);
 }
-.morph-menu__links a::before {
+.morph-menu__links :is(a, button)::before {
   content: "→";
   display: block;
   width: 0;
   overflow: hidden;
   opacity: 0;
-  color: #d7f8ac;
   font: 400 .85rem/1 Manrope, sans-serif;
   transition: width 240ms var(--spring), opacity 160ms ease;
 }
-.morph-menu__links a:is(:hover, :focus-visible, [aria-current])::before { width: 1.55rem; opacity: 1; }
-.morph-menu__links a[aria-current] { color: #d7f8ac; }
+.morph-menu__links :is(a, button):is(:hover, :focus-visible, [aria-expanded="true"])::before {
+  width: 1.45rem;
+  opacity: 1;
+}
 
+.morph-menu__about {
+  z-index: 0;
+  inset: 0 calc(var(--menu-width) + .65rem) auto auto;
+  width: var(--about-width);
+  max-height: calc(100svh - 4rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  gap: .8rem;
+  padding: 3.1rem 1.45rem 1.45rem;
+  clip-path: inset(0 0 calc(100% - 2.5rem) calc(100% - 6.4rem) round 1.3rem);
+  opacity: 0;
+  transform: translateX(.6rem);
+  transition: clip-path 460ms var(--spring), opacity 240ms, transform 460ms var(--spring), visibility 0s 480ms;
+}
+.morph-menu.is-about-open .morph-menu__about {
+  visibility: visible;
+  clip-path: inset(0 round 1.3rem);
+  opacity: 1;
+  transform: none;
+  transition-delay: 0s;
+}
+.morph-menu__about > * {
+  opacity: 0;
+  translate: 0 .5rem;
+  transition: opacity 220ms, translate 280ms var(--spring);
+}
+.morph-menu.is-about-open .morph-menu__about > * {
+  opacity: 1;
+  translate: none;
+  transition-delay: 140ms;
+}
+.morph-menu__about h2 {
+  font: 400 clamp(2.35rem, 5vw, 3.6rem)/.95 "Instrument Serif", Georgia, serif;
+  letter-spacing: -.025em;
+}
+.morph-menu__about h2:focus { outline: none; }
+.morph-menu__back {
+  position: absolute;
+  inset: .9rem auto auto 1.45rem;
+  padding: .2rem .2rem .2rem 0;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  font: 800 .72rem Manrope, sans-serif;
+}
+.morph-menu__back:hover { text-decoration: underline; text-underline-offset: .2em; }
+.morph-menu__about p { font: 600 .84rem/1.55 Manrope, sans-serif; }
+.morph-menu__about address {
+  display: grid;
+  gap: .38rem;
+  padding-top: .65rem;
+  border-top: 1px solid #17223130;
+  font: 750 .82rem/1.4 Manrope, sans-serif;
+}
+.morph-menu__about a {
+  justify-self: start;
+  color: inherit;
+  overflow-wrap: anywhere;
+  text-underline-offset: .2em;
+}
+
+@media (max-width: 620px) {
+  .morph-menu { --about-width: min(24rem, calc(100vw - 2 * var(--gutter))); }
+  .morph-menu__about {
+    inset: calc(var(--menu-height) + .55rem) 0 auto auto;
+    max-height: calc(100svh - var(--menu-height) - 3.85rem);
+  }
+}
 @media (max-width: 480px) {
   .has-motion .showcase__masthead h1 {
     position: absolute;
@@ -123,7 +213,6 @@
     white-space: nowrap;
   }
 }
-
 @media (prefers-reduced-motion: reduce) {
   .morph-menu *, .morph-menu *::before { transition: none !important; }
 }

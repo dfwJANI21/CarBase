@@ -32,7 +32,7 @@ import { installCurlCursor } from './curl-cursor.js';
   const brand = showcase.querySelector(".showcase__brand");
   const menuRoot = showcase.querySelector("[data-morph-menu]");
   const menu = installMorphMenu(menuRoot);
-  const menuLinks = Array.from(menuRoot.querySelectorAll("a"));
+  const homeLink = menuRoot.querySelector("[data-menu-home]");
 
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   showcase.classList.add("has-motion");
@@ -150,10 +150,8 @@ import { installCurlCursor } from './curl-cursor.js';
     scenes.forEach(({ panel }, i) => {
       panel.inert = i !== index;
       panel.setAttribute("aria-hidden", String(i !== index));
-      for (const link of [links[i], menuLinks[i]]) {
-        if (i === index) link.setAttribute("aria-current", "true");
-        else link.removeAttribute("aria-current");
-      }
+      if (i === index) links[i].setAttribute("aria-current", "true");
+      else links[i].removeAttribute("aria-current");
       if (panel !== previous?.panel && panel !== next.panel) gsap.set(panel, { visibility: "hidden" });
     });
 
@@ -237,7 +235,7 @@ import { installCurlCursor } from './curl-cursor.js';
     if (menu.isOpen()) {
       if (event.key === "Escape") {
         event.preventDefault();
-        menu.close(true);
+        menu.escape();
       }
       return;
     }
@@ -274,7 +272,7 @@ import { installCurlCursor } from './curl-cursor.js';
     if (hashIndex >= 0) select(hashIndex, true);
   }
 
-  const controls = [...links, ...menuLinks, brand];
+  const controls = [...links, homeLink, brand];
   controls.forEach((link) => link.addEventListener("click", navigate));
   new Lenis({
     autoRaf: true,

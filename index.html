@@ -23,17 +23,28 @@
         <a class="showcase__brand" href="#sports-cars" aria-label="CarBase, first car">CARBASE<span>.</span></a>
         <h1>Four ways to drive</h1>
         <div class="morph-menu" data-morph-menu>
-          <button type="button" class="morph-menu__toggle" aria-label="Car class menu" aria-expanded="false" aria-controls="masthead-menu">
-            <span class="morph-menu__labels" aria-hidden="true"><span>Menu</span><span>Close</span></span>
+          <button type="button" class="morph-menu__toggle" aria-label="Site menu" aria-expanded="false" aria-controls="masthead-menu">
+            <span class="morph-menu__labels" aria-hidden="true">
+              <span class="morph-menu__word"><span>Menu</span><span>Menu ↗</span></span>
+              <span class="morph-menu__word"><span>Close</span><span>Close ×</span></span>
+            </span>
           </button>
-          <nav class="morph-menu__panel" id="masthead-menu" aria-label="Car class menu" inert>
+          <nav class="morph-menu__panel" id="masthead-menu" aria-label="Site navigation" inert>
             <ul class="morph-menu__links">
-              <li><a href="#sports-cars">Sports cars</a></li>
-              <li><a href="#supercars">Supercars</a></li>
-              <li><a href="#suvs">SUVs</a></li>
-              <li><a href="#luxury-sedans">Luxury sedans</a></li>
+              <li><a href="#sports-cars" data-menu-home>Home</a></li>
+              <li><button type="button" data-menu-about aria-expanded="false" aria-controls="masthead-about">About</button></li>
             </ul>
           </nav>
+          <section class="morph-menu__about" id="masthead-about" aria-labelledby="masthead-about-title" inert>
+            <h2 id="masthead-about-title" tabindex="-1">About CarBase</h2>
+            <button type="button" class="morph-menu__back" data-menu-back><span aria-hidden="true">←</span> Back</button>
+            <p>CarBase is an interactive showcase of four approaches to car design, from the Porsche 911 to the Mercedes-Benz S-Class. Scroll through the lineup and select a car for a closer look.</p>
+            <address>
+              <a href="mailto:jainamjani112@gmail.com">jainamjani112@gmail.com</a>
+              <a href="tel:+918200826943">(+91) 8200826943</a>
+              <a href="https://github.com/dfwJANI21">GitHub <span aria-hidden="true">↗</span></a>
+            </address>
+          </section>
         </div>
       </header>
 
