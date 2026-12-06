@@ -3,7 +3,7 @@ export function installCurlCursor(canvas) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   const enabled = matchMedia("(any-pointer: fine) and (prefers-reduced-motion: no-preference)");
-  const points = Array.from({ length: 24 }, () => ({ x: 0, y: 0, dx: 0, dy: 0 }));
+  const points = Array.from({ length: 27 }, () => ({ x: 0, y: 0, dx: 0, dy: 0 }));
   const pointer = { x: 0, y: 0 };
   let frame = 0;
   let ratio = 1;
@@ -33,7 +33,7 @@ export function installCurlCursor(canvas) {
     const steps = Math.max(1, Math.ceil(elapsed));
     const step = elapsed / steps;
     const friction = .52 ** step;
-    const spring = .62 * step;
+    const spring = .46 * step;
     for (let tick = 0; tick < steps; tick++) {
       for (let i = 1; i < points.length; i++) {
         const point = points[i];
