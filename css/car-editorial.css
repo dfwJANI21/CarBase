@@ -14,7 +14,7 @@
 }
 
 .scene__description {
-  top: 61%;
+  top: 51%;
   width: clamp(10rem, 21vw, 18rem);
   font-weight: 600;
 }
