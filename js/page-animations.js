@@ -2,6 +2,7 @@ import { installMorphMenu } from './morph-menu.js';
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import { gsap } from 'gsap';
+import { installCurlCursor } from './curl-cursor.js';
 
 /* Wheel, swipe, and keys cue transitions on a single stage. */
 (() => {
@@ -26,6 +27,7 @@ import { gsap } from 'gsap';
     titleObserver.observe(heading.parentElement);
   });
 
+  installCurlCursor(document.querySelector(".showcase__cursor"));
   const classNav = showcase.querySelector(".showcase__controls nav");
   const links = Array.from(classNav.querySelectorAll("a"));
   const brand = showcase.querySelector(".showcase__brand");
