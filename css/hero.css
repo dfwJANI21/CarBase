@@ -119,7 +119,7 @@
   font-family: Manrope, Arial, sans-serif;
   text-shadow: 0 1px 12px #152033;
 }
-.scene__model { left: var(--gutter); }
+.scene__model { right: var(--gutter); text-align: right; }
 .scene__model span {
   font-size: clamp(.55rem, .95vw, .77rem);
   font-weight: 800;
@@ -133,7 +133,7 @@
   font-weight: 800;
 }
 .scene__description {
-  right: var(--gutter);
+  left: var(--gutter);
   width: min(16vw, 13rem);
   font-size: clamp(.72rem, 1.2vw, 1rem);
   line-height: 1.55;
@@ -183,7 +183,7 @@ html:has(.showcase.has-motion) { overflow: hidden; }
   .scene { min-height: 33rem; }
   .scene__car-frame { width: 73vw; height: min(77vw, 43svh); bottom: 4%; }
   .scene__model, .scene__description { top: 20%; }
-  .scene__description { width: min(40vw, 10rem); text-align: right; }
+  .scene__description { width: min(40vw, 10rem); }
   .scene__title-mask { inset: 64% .5rem auto; }
   .scene--sports { --title-width: 16.6vw; }
   .scene--super { --title-width: 17vw; }

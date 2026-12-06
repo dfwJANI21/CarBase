@@ -59,7 +59,7 @@
   --reveal: 150ms;
   position: absolute;
   z-index: 3;
-  inset: max(5rem, 10%) clamp(1.4rem, 4.8vw, 6rem) max(4rem, 8%) auto;
+  inset: max(5rem, 10%) auto max(4rem, 8%) var(--gutter);
   width: clamp(13rem, 23vw, 23rem);
   container-type: inline-size;
   overflow-x: hidden;
@@ -151,7 +151,7 @@
 }
 
 @keyframes reveal-details {
-  from { opacity: 0; transform: translate(1.1rem, .45rem); }
+  from { opacity: 0; transform: translate(-1.1rem, .45rem); }
   to { opacity: 1; transform: translate(0); }
 }
 
@@ -163,7 +163,7 @@
   .scene__car-cta { bottom: -.6rem; }
   .scene.is-exploring .scene__car-trigger { transform: translate(18vw, -18svh) scale(.68); }
   .car-details {
-    inset: 43% var(--gutter) 5rem max(var(--gutter), 19vw);
+    inset: 43% max(var(--gutter), 19vw) 5rem var(--gutter);
     width: auto;
     align-content: start;
     gap: .65rem;
