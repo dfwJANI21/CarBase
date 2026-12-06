@@ -1,4 +1,3 @@
-import { installPorscheViewer } from './porsche-detail.js';
 import { installMorphMenu } from './morph-menu.js';
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
@@ -70,11 +69,6 @@ import { installCurlCursor } from './curl-cursor.js';
   document.documentElement.addEventListener("pointerleave", () => resetCutout(active));
   window.addEventListener("blur", () => resetCutout(active));
 
-  const porsche = scenes.find(({ panel }) => panel.id === "sports-cars");
-  const porscheViewer = installPorscheViewer(porsche.panel, (visible) => {
-    if (visible) removeAtmosphere();
-    else if (exploring === porsche) showAtmosphere(porsche);
-  });
   let exploring;
   let unmountAtmosphere;
   const atmosphere = document.createElement("div");
@@ -87,19 +81,13 @@ import { installCurlCursor } from './curl-cursor.js';
     if (reduced.matches) return;
     try {
       const { mountDetailAtmosphere } = await import("./detail-atmosphere.jsx");
-      if (exploring !== scene || reduced.matches || unmountAtmosphere || scene.panel.classList.contains("has-porsche-viewer")) return;
+      if (exploring !== scene || reduced.matches || unmountAtmosphere) return;
       scene.car.before(atmosphere);
       unmountAtmosphere = mountDetailAtmosphere(atmosphere, scene.details.dataset.accent);
     } catch {
       // The HTML panel and car animation are independent of WebGL.
       atmosphere.remove();
     }
-  }
-
-  function removeAtmosphere() {
-    unmountAtmosphere?.();
-    unmountAtmosphere = undefined;
-    atmosphere.remove();
   }
 
   function openDetails(scene) {
@@ -119,13 +107,14 @@ import { installCurlCursor } from './curl-cursor.js';
     if (!exploring) return;
     const scene = exploring;
     exploring = null;
-    if (scene === porsche) porscheViewer.close();
     scene.panel.classList.remove("is-exploring");
     showcase.classList.remove("is-exploring");
     scene.trigger.setAttribute("aria-expanded", "false");
     Lenis.get(scene.details)?.reset();
     scene.details.hidden = true;
-    removeAtmosphere();
+    unmountAtmosphere?.();
+    unmountAtmosphere = undefined;
+    atmosphere.remove();
     instruction.innerHTML = defaultInstruction;
     if (restoreFocus) scene.trigger.focus({ preventScroll: true });
   }

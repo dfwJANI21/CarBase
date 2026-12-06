@@ -73,7 +73,7 @@
   font: 500 clamp(.85rem, 1.18vw, 1.03rem)/1.44 var(--editorial);
   text-shadow: 0 1px 4px #101927, 0 2px 12px #101927b0;
 }
-.car-details[hidden], .car-details [hidden] { display: none; }
+.car-details[hidden] { display: none; }
 .scene--sports .car-details { --accent: #ffc5b6; }
 .scene--super .car-details { --accent: #ffd498; }
 .scene--suv .car-details { --accent: #d8eca2; }
@@ -193,64 +193,4 @@
   .scene__car-trigger, .scene__title-mask { transition: none; }
   .car-details > * { animation: none; }
   .showcase__cursor { display: none; }
-}
-
-.car-details__view-3d {
-  justify-self: start;
-  padding: .5rem .7rem;
-  border: 1px solid #eff4ed90;
-  background: #10192770;
-  color: var(--paper);
-  font: 600 .72rem/1.2 var(--annotation);
-  cursor: pointer;
-}
-.car-details__view-3d:hover { border-color: var(--accent); color: var(--accent); }
-.porsche-viewer__status { font: 500 .7rem/1.3 var(--annotation); }
-.porsche-viewer__status:empty { display: none; }
-.porsche-viewer {
-  position: absolute;
-  z-index: 2;
-  inset: 11% var(--gutter) 13% max(33vw, 19rem);
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto auto;
-  justify-items: stretch;
-  gap: .4rem;
-}
-.porsche-viewer[hidden] { display: none; }
-.porsche-viewer__canvas {
-  min-width: 0;
-  min-height: 0;
-  opacity: 0;
-  pointer-events: none;
-  cursor: grab;
-  touch-action: none;
-}
-.porsche-viewer__canvas:active { cursor: grabbing; }
-.porsche-viewer__controls, .porsche-viewer__credit {
-  visibility: hidden;
-  justify-self: center;
-  font: 500 .65rem/1.35 var(--annotation);
-  text-shadow: 0 1px 3px #101927;
-}
-.porsche-viewer__controls { display: flex; gap: .45rem; }
-.porsche-viewer__controls button {
-  min-height: 2rem;
-  padding: .3rem .65rem;
-  border: 1px solid #eff4ed72;
-  border-radius: 999px;
-  background: #1019279c;
-  color: var(--paper);
-  font: inherit;
-  cursor: pointer;
-}
-.porsche-viewer__controls button:hover { border-color: #d7f8ac; }
-.porsche-viewer__credit { text-align: center; color: var(--paper); }
-.porsche-viewer__credit a { color: inherit; text-underline-offset: .15em; }
-.has-porsche-viewer :is(.scene__car-frame, .showcase__atmosphere) { visibility: hidden; }
-.has-porsche-viewer .porsche-viewer__canvas { opacity: 1; pointer-events: auto; }
-.has-porsche-viewer :is(.porsche-viewer__controls, .porsche-viewer__credit) { visibility: visible; }
-
-@media (max-width: 680px) {
-  .porsche-viewer { inset: 4.75rem var(--gutter) 58% var(--gutter); gap: .25rem; }
-  .porsche-viewer__controls button { min-height: 1.65rem; }
 }
