@@ -70,25 +70,8 @@ import { installCurlCursor } from './curl-cursor.js';
   window.addEventListener("blur", () => resetCutout(active));
 
   let exploring;
-  let unmountAtmosphere;
-  const atmosphere = document.createElement("div");
-  atmosphere.className = "showcase__atmosphere";
-  atmosphere.setAttribute("aria-hidden", "true");
   const instruction = showcase.querySelector(".showcase__instruction");
   const defaultInstruction = instruction.innerHTML;
-
-  async function showAtmosphere(scene) {
-    if (reduced.matches) return;
-    try {
-      const { mountDetailAtmosphere } = await import("./detail-atmosphere.jsx");
-      if (exploring !== scene || reduced.matches || unmountAtmosphere) return;
-      scene.car.before(atmosphere);
-      unmountAtmosphere = mountDetailAtmosphere(atmosphere, scene.details.dataset.accent);
-    } catch {
-      // The HTML panel and car animation are independent of WebGL.
-      atmosphere.remove();
-    }
-  }
 
   function openDetails(scene) {
     if (scene !== scenes[active] || exploring) return;
@@ -100,7 +83,6 @@ import { installCurlCursor } from './curl-cursor.js';
     scene.details.scrollTop = 0;
     scene.details.querySelector("h3").focus({ preventScroll: true });
     instruction.textContent = "Choose a class to switch cars";
-    showAtmosphere(scene);
   }
 
   function closeDetails(restoreFocus = false) {
@@ -112,9 +94,6 @@ import { installCurlCursor } from './curl-cursor.js';
     scene.trigger.setAttribute("aria-expanded", "false");
     Lenis.get(scene.details)?.reset();
     scene.details.hidden = true;
-    unmountAtmosphere?.();
-    unmountAtmosphere = undefined;
-    atmosphere.remove();
     instruction.innerHTML = defaultInstruction;
     if (restoreFocus) scene.trigger.focus({ preventScroll: true });
   }

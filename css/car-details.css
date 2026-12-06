@@ -53,7 +53,6 @@
 .scene.is-exploring :is(.scene__description, .scene__model) { visibility: hidden; }
 
 .car-details {
-  --accent: #d7f8ac;
   --reveal: 150ms;
   position: absolute;
   z-index: 3;
@@ -74,10 +73,10 @@
   text-shadow: 0 1px 4px #101927, 0 2px 12px #101927b0;
 }
 .car-details[hidden] { display: none; }
-.scene--sports .car-details { --accent: #ffc5b6; }
-.scene--super .car-details { --accent: #ffd498; }
-.scene--suv .car-details { --accent: #d8eca2; }
-.scene--luxury .car-details { --accent: #dfd2ff; }
+.scene--sports { --accent: #ffc5b6; }
+.scene--super { --accent: #ffd498; }
+.scene--suv { --accent: #d8eca2; }
+.scene--luxury { --accent: #dfd2ff; }
 
 .car-details > * {
   animation: reveal-details 510ms var(--reveal) both cubic-bezier(.22, 1, .36, 1);
@@ -144,14 +143,28 @@
   text-underline-offset: .25em;
 }
 .showcase.is-exploring { touch-action: pan-y pinch-zoom; }
-.showcase__atmosphere {
+/* The outlines formerly needed a second WebGL canvas. */
+.scene.is-exploring::before,
+.scene.is-exploring::after {
+  content: "";
   position: absolute;
   z-index: 0;
-  inset: 50% auto auto 57%;
-  translate: -50% -36%;
-  width: min(48vw, 47rem);
-  height: min(54svh, 34rem);
+  inset: 55% auto auto 57%;
+  width: min(39vw, 38rem);
+  aspect-ratio: 2.75;
+  border: 1px solid var(--accent, #d7f8ac);
+  border-radius: 50%;
+  opacity: .36;
+  transform: translate(-50%, -50%) rotate(23deg);
   pointer-events: none;
+  animation: outline-in 650ms ease-out both;
+}
+.scene.is-exploring::after {
+  width: min(44vw, 43rem);
+  opacity: .24;
+}
+@keyframes outline-in {
+  from { opacity: 0; }
 }
 .showcase__cursor {
   position: fixed;
@@ -181,7 +194,12 @@
     gap: .65rem;
     padding-block: .25rem .65rem;
   }
-  .showcase__atmosphere { inset: 26% auto auto 68%; width: 67vw; height: 31svh; }
+  .scene.is-exploring::before,
+  .scene.is-exploring::after {
+    inset: 28% auto auto 68%;
+    width: 56vw;
+  }
+  .scene.is-exploring::after { width: 63vw; }
 }
 
 @media (max-height: 540px) and (min-width: 681px) {
@@ -192,5 +210,5 @@
 @media (prefers-reduced-motion: reduce) {
   .scene__car-trigger, .scene__title-mask { transition: none; }
   .car-details > * { animation: none; }
-  .showcase__cursor { display: none; }
+  .showcase__cursor, .scene.is-exploring::before, .scene.is-exploring::after { display: none; }
 }
