@@ -1,13 +1,18 @@
 # CarBase
 
-A single-screen automotive showcase built with HTML, CSS, WebGL, and JavaScript.
-Serve the repository with `python -m http.server 8000` and open
-`http://localhost:8000`.
+A single-screen automotive showcase with the original WebGL clouds, GSAP
+transitions, a canvas cursor trail, and a React Three Fiber detail effect.
 
-A wheel gesture, swipe, or arrow key changes cars in place. The category
-links jump directly to a car. The same cloud shader runs behind every
-composition. GSAP drives transitions. Reduced motion swaps the cars instantly. Without JavaScript, the four scenes are displayed as a vertical list.
+Run `npm install` and `npm run dev` to start the site. Use
+`npm run build` to generate the static site in `dist/`, and
+`npm run preview` to serve that build locally.
 
-The car markup lives in `index.html`, the layout in `css/hero.css`, the
-transitions in `js/page-animations.js`, and the cloud rendering in
-`js/cloud-shader.js`. The transparent WebP artwork is bundled with the site.
+A wheel gesture, swipe, arrow key, or category link changes cars. Click or
+focus and activate a car to open its details. Use Escape or Back to showcase
+to return. The category links stay available while details are open. Reduced
+motion disables the cursor trail and 3D detail effect and shortens the transitions.
+
+The car content is in `index.html`, the transitions in
+`js/page-animations.js`, and the clouds in `js/cloud-shader.js`.
+The cursor trail adapts Ksenia Kondrashova's canvas demo. See
+[CURSOR-LICENSE.txt](CURSOR-LICENSE.txt).

@@ -1,3 +1,6 @@
+import { gsap } from 'gsap';
+import { installCurlCursor } from './curl-cursor.js';
+
 /* Wheel, swipe, and keys cue transitions on a single stage. */
 (() => {
   const showcase = document.querySelector("[data-showcase]");
@@ -5,6 +8,8 @@
     panel,
     car: panel.querySelector(".scene__car-frame"),
     heading: panel.querySelector("h2"),
+    trigger: panel.querySelector(".scene__car-trigger"),
+    details: panel.querySelector(".car-details"),
     copy: panel.querySelectorAll(".scene__model, .scene__description")
   }));
 
@@ -18,7 +23,7 @@
     titleObserver.observe(heading.parentElement);
   });
 
-  if (!window.gsap) return;
+  installCurlCursor(document.querySelector(".showcase__cursor"));
   const links = gsap.utils.toArray(".showcase__controls nav a", showcase);
   const brand = showcase.querySelector(".showcase__brand");
 
@@ -27,6 +32,63 @@
   let active;
   let swap;
   let drift;
+  let exploring;
+  let unmountAtmosphere;
+  const atmosphere = document.createElement("div");
+  atmosphere.className = "showcase__atmosphere";
+  atmosphere.setAttribute("aria-hidden", "true");
+  const instruction = showcase.querySelector(".showcase__instruction");
+  const defaultInstruction = instruction.innerHTML;
+
+  async function showAtmosphere(scene) {
+    if (reduced.matches) return;
+    try {
+      const { mountDetailAtmosphere } = await import("./detail-atmosphere.jsx");
+      if (exploring !== scene || reduced.matches || unmountAtmosphere) return;
+      scene.car.before(atmosphere);
+      unmountAtmosphere = mountDetailAtmosphere(atmosphere, scene.details.dataset.accent);
+    } catch {
+      // The HTML panel and car animation are independent of WebGL.
+      atmosphere.remove();
+    }
+  }
+
+  function openDetails(scene) {
+    if (scene !== scenes[active] || exploring) return;
+    exploring = scene;
+    showcase.classList.add("is-exploring");
+    scene.panel.classList.add("is-exploring");
+    scene.trigger.setAttribute("aria-expanded", "true");
+    scene.details.hidden = false;
+    scene.details.scrollTop = 0;
+    scene.details.querySelector("h3").focus({ preventScroll: true });
+    instruction.textContent = "Choose a class to switch cars";
+    showAtmosphere(scene);
+  }
+
+  function closeDetails(restoreFocus = false) {
+    if (!exploring) return;
+    const scene = exploring;
+    exploring = null;
+    scene.panel.classList.remove("is-exploring");
+    showcase.classList.remove("is-exploring");
+    scene.trigger.setAttribute("aria-expanded", "false");
+    scene.details.hidden = true;
+    unmountAtmosphere?.();
+    unmountAtmosphere = undefined;
+    atmosphere.remove();
+    instruction.innerHTML = defaultInstruction;
+    if (restoreFocus) scene.trigger.focus({ preventScroll: true });
+  }
+
+  scenes.forEach((scene) => {
+    scene.trigger.removeAttribute("tabindex");
+    scene.trigger.addEventListener("click", () => {
+      if (exploring === scene) closeDetails(true);
+      else openDetails(scene);
+    });
+    scene.details.querySelector(".car-details__close").addEventListener("click", () => closeDetails(true));
+  });
 
   function float(car) {
     drift = gsap.to(car, { y: -12, duration: 2.25, ease: "sine.inOut", repeat: -1, yoyo: true });
@@ -40,6 +102,7 @@
 
   function select(index, immediate = false) {
     if (index === active && !immediate) return;
+    closeDetails();
     const previous = scenes[active];
     const next = scenes[index];
     active = index;
@@ -47,6 +110,7 @@
     drift?.kill();
 
     scenes.forEach(({ panel }, i) => {
+      panel.inert = i !== index;
       panel.setAttribute("aria-hidden", String(i !== index));
       if (i === index) links[i].setAttribute("aria-current", "true");
       else links[i].removeAttribute("aria-current");
@@ -99,7 +163,7 @@
   }
 
   function wheel(event) {
-    if (event.ctrlKey) return;
+    if (event.ctrlKey || exploring) return;
     event.preventDefault();
     const now = performance.now();
     if (now - lastWheelAt > 155) {
@@ -116,7 +180,7 @@
   }
 
   function onTouchStart(event) {
-    touchStart = event.touches.length === 1 ? event.touches[0] : null;
+    touchStart = !exploring && event.touches.length === 1 ? event.touches[0] : null;
   }
 
   function onTouchEnd(event) {
@@ -131,6 +195,13 @@
 
   function onKey(event) {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (exploring) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeDetails(true);
+      }
+      return;
+    }
     const direction = {
       ArrowRight: 1, ArrowDown: 1, PageDown: 1,
       ArrowLeft: -1, ArrowUp: -1, PageUp: -1
@@ -143,6 +214,7 @@
   function navigate(event) {
     if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
     event.preventDefault();
+    closeDetails();
     select(Math.max(0, links.indexOf(event.currentTarget)));
   }
 
@@ -164,5 +236,9 @@
   showcase.addEventListener("touchend", onTouchEnd, { passive: true });
   select(Math.max(0, hashScene()));
 
-  reduced.addEventListener("change", () => select(active, true));
+  reduced.addEventListener("change", () => {
+    const scene = exploring;
+    select(active, true);
+    if (scene) openDetails(scene);
+  });
 })();

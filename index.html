@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/hero.css">
   <link rel="stylesheet" href="css/car-editorial.css">
+  <link rel="stylesheet" href="css/car-details.css">
 </head>
 <body>
   <main class="showcase" id="home" aria-label="CarBase automotive showcase" data-showcase>
@@ -26,8 +27,11 @@
         <section class="scene scene--sports" id="sports-cars" aria-labelledby="sports-title">
           <div class="scene__title-mask"><h2 id="sports-title">Sports cars</h2></div>
           <div class="scene__car-frame">
-            <img class="scene__car" src="assets/porsche-hero.webp" width="1217" height="1667"
+              <button type="button" class="scene__car-trigger" tabindex="-1" aria-label="Explore Porsche 911" aria-controls="sports-cars-details" aria-expanded="false">
+              <img class="scene__car" src="assets/porsche-hero.webp" width="1217" height="1667"
                  alt="Blue Porsche 911 with a raised rear wing" fetchpriority="high">
+              <span class="scene__car-cta" aria-hidden="true">Explore <span>↗</span></span>
+            </button>
           </div>
           <div class="scene__model">
             <span>PORSCHE</span>
@@ -39,12 +43,26 @@
             <p class="scene__body">The low seating position and compact shape make the road feel close. The 911 turns an ordinary bend into a reason to take the long way.</p>
             <dl class="scene__detail"><dt>DRIVING CHARACTER</dt><dd>Balance and response</dd></dl>
           </div>
+          <aside class="car-details" id="sports-cars-details" aria-labelledby="sports-cars-detail-title" data-accent="#ffc5b6" hidden>
+            <button type="button" class="car-details__close"><span aria-hidden="true">←</span> Back to showcase</button>
+            <h3 id="sports-cars-detail-title" tabindex="-1">Porsche 911</h3>
+            <p>The shape starts with the engine. It sits behind the rear axle, leaving room for a low nose and giving the 911 its sloping rear profile.</p>
+            <dl>
+              <div><dt>Layout</dt><dd>Rear-mounted flat-six</dd></div>
+              <div><dt>Design signature</dt><dd>Round headlights and a roofline that tapers into the tail</dd></div>
+              <div><dt>Look closer</dt><dd>The raised rear wing gives this cutout a track-focused silhouette.</dd></div>
+            </dl>
+            <a href="https://newsroom.porsche.com/en/press-kits/60-Years-Porsche-911/Die-Idee-Porsche.html">Read the 911 story</a>
+          </aside>
         </section>
         <section class="scene scene--super" id="supercars" aria-labelledby="super-title">
           <div class="scene__title-mask"><h2 id="super-title">Supercars</h2></div>
           <div class="scene__car-frame">
-            <img class="scene__car" src="assets/supercar-cutout.webp" width="867" height="831"
+              <button type="button" class="scene__car-trigger" tabindex="-1" aria-label="Explore The supercar" aria-controls="supercars-details" aria-expanded="false">
+              <img class="scene__car" src="assets/supercar-cutout.webp" width="867" height="831"
                  alt="Black supercar with a low, sculpted body" decoding="async">
+              <span class="scene__car-cta" aria-hidden="true">Explore <span>↗</span></span>
+            </button>
           </div>
           <div class="scene__model">
             <span>ENGINEERED FOR</span>
@@ -56,12 +74,25 @@
             <p class="scene__body">A low nose, broad stance and sculpted body make the purpose clear. Every surface is an opportunity to manage the air around the car.</p>
             <dl class="scene__detail"><dt>DESIGN FOCUS</dt><dd>Aerodynamics</dd></dl>
           </div>
+          <aside class="car-details" id="supercars-details" aria-labelledby="supercars-detail-title" data-accent="#ffd498" hidden>
+            <button type="button" class="car-details__close"><span aria-hidden="true">←</span> Back to showcase</button>
+            <h3 id="supercars-detail-title" tabindex="-1">The supercar</h3>
+            <p>This cutout puts the emphasis on the parts that work with the air. Follow the shape from the low nose, past the front wheels, and along the deep channels in the bodywork.</p>
+            <dl>
+              <div><dt>Stance</dt><dd>Low roof and wide footprint</dd></div>
+              <div><dt>Design focus</dt><dd>Airflow around and through the body</dd></div>
+              <div><dt>Look closer</dt><dd>The deep openings break up the sides and give the body its sculpted profile.</dd></div>
+            </dl>
+          </aside>
         </section>
         <section class="scene scene--suv" id="suvs" aria-labelledby="suv-title">
           <div class="scene__title-mask"><h2 id="suv-title">SUVs</h2></div>
           <div class="scene__car-frame">
-            <img class="scene__car" src="assets/suv-cutout.webp" width="875" height="906"
+              <button type="button" class="scene__car-trigger" tabindex="-1" aria-label="Explore Mercedes-Benz G-Class" aria-controls="suvs-details" aria-expanded="false">
+              <img class="scene__car" src="assets/suv-cutout.webp" width="875" height="906"
                  alt="Black Mercedes-Benz G-Class seen from above" decoding="async">
+              <span class="scene__car-cta" aria-hidden="true">Explore <span>↗</span></span>
+            </button>
           </div>
           <div class="scene__model">
             <span>MERCEDES-BENZ</span>
@@ -73,12 +104,26 @@
             <p class="scene__body">An upright cabin and short overhangs tell you what it was built for. The G-Class carries that off-road shape all the way into the city.</p>
             <dl class="scene__detail"><dt>SIGNATURE</dt><dd>Upright silhouette</dd></dl>
           </div>
+          <aside class="car-details" id="suvs-details" aria-labelledby="suvs-detail-title" data-accent="#d8eca2" hidden>
+            <button type="button" class="car-details__close"><span aria-hidden="true">←</span> Back to showcase</button>
+            <h3 id="suvs-detail-title" tabindex="-1">Mercedes-Benz G-Class</h3>
+            <p>The G-Class still wears its off-road origins on the outside. The upright glass and squared body make it unmistakable, while the ladder frame and locking differentials explain what it was built to do.</p>
+            <dl>
+              <div><dt>Construction</dt><dd>Ladder frame</dd></div>
+              <div><dt>Traction</dt><dd>All-wheel drive and locking differentials</dd></div>
+              <div><dt>Look closer</dt><dd>The flat roof and upright cabin leave the body’s proportions on full display.</dd></div>
+            </dl>
+            <a href="https://media.mercedes-benz.com/en/article/2dfc8832-6f0c-42ff-8303-c91ccf0b46cd">Read the G-Class story</a>
+          </aside>
         </section>
         <section class="scene scene--luxury" id="luxury-sedans" aria-labelledby="luxury-title">
           <div class="scene__title-mask"><h2 id="luxury-title">Luxury sedans</h2></div>
           <div class="scene__car-frame">
-            <img class="scene__car" src="assets/luxury-sedan-cutout.webp" width="865" height="791"
+              <button type="button" class="scene__car-trigger" tabindex="-1" aria-label="Explore Mercedes-Benz S-Class" aria-controls="luxury-sedans-details" aria-expanded="false">
+              <img class="scene__car" src="assets/luxury-sedan-cutout.webp" width="865" height="791"
                  alt="Black Mercedes-Benz luxury sedan with a chrome grille" decoding="async">
+              <span class="scene__car-cta" aria-hidden="true">Explore <span>↗</span></span>
+            </button>
           </div>
           <div class="scene__model">
             <span>MERCEDES-BENZ</span>
@@ -90,6 +135,16 @@
             <p class="scene__body">A long profile sets the pace for a cabin built around calm. The S-Class puts as much thought into the rear seat as it does into the drive.</p>
             <dl class="scene__detail"><dt>DESIGN FOCUS</dt><dd>Passenger comfort</dd></dl>
           </div>
+          <aside class="car-details" id="luxury-sedans-details" aria-labelledby="luxury-sedans-detail-title" data-accent="#dfd2ff" hidden>
+            <button type="button" class="car-details__close"><span aria-hidden="true">←</span> Back to showcase</button>
+            <h3 id="luxury-sedans-detail-title" tabindex="-1">Mercedes-Benz S-Class</h3>
+            <p>The long cabin is the point of the S-Class. Its proportions give rear passengers a major share of the space, while the upright grille sets off an otherwise understated body.</p>
+            <dl>
+              <div><dt>Body style</dt><dd>Flagship luxury saloon</dd></div>
+              <div><dt>Design focus</dt><dd>Rear passenger space and ride comfort</dd></div>
+              <div><dt>Look closer</dt><dd>The bright grille stands out against the dark body and gently curved bonnet.</dd></div>
+            </dl>
+          </aside>
         </section>
       </div>
 
@@ -105,8 +160,8 @@
     </div>
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js" defer></script>
-  <script src="js/cloud-shader.js" defer></script>
-  <script src="js/page-animations.js" defer></script>
+  <canvas class="showcase__cursor" aria-hidden="true"></canvas>
+  <script type="module" src="js/cloud-shader.js"></script>
+  <script type="module" src="js/page-animations.js"></script>
 </body>
 </html>

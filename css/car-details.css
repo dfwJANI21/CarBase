@@ -1,0 +1,151 @@
+/* Detail mode has its own transform, inside the frame GSAP uses for swaps. */
+.scene__car-trigger {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  pointer-events: none;
+  transition: transform 720ms cubic-bezier(.22, 1, .36, 1);
+}
+
+.has-motion .scene__car-trigger { cursor: pointer; }
+.has-motion .scene__car-trigger > * { pointer-events: auto; }
+.scene__car-trigger:focus-visible, .car-details__close:focus-visible {
+  outline: 2px solid #d7f8ac;
+  outline-offset: 5px;
+}
+.scene__car { transition: rotate 720ms cubic-bezier(.22, 1, .36, 1); }
+.scene__car-cta {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: -1.5rem;
+  translate: -50%;
+  display: none;
+  align-items: center;
+  gap: .55rem;
+  padding: .45rem .85rem;
+  border: 1px solid #eff4ed66;
+  border-radius: 99px;
+  background: #17283ee8;
+  font: 700 .74rem Manrope, sans-serif;
+  white-space: nowrap;
+  transition: background-color 200ms, color 200ms;
+}
+.has-motion .scene__car-cta { display: flex; }
+.scene__car-trigger:hover .scene__car-cta,
+.scene__car-trigger:focus-visible .scene__car-cta { background: #d7f8ac; color: #182231; }
+
+.scene__title-mask { transition: opacity 470ms, transform 720ms cubic-bezier(.22, 1, .36, 1); }
+.scene.is-exploring .scene__title-mask { opacity: .55; transform: translateX(-18%) scale(.78); }
+.scene.is-exploring .scene__car-trigger { transform: translate(7vw, 7svh) scale(.74); }
+.scene.is-exploring .scene__car { rotate: calc(var(--car-angle) + 8deg); }
+.scene.is-exploring .scene__car-cta,
+.scene.is-exploring :is(.scene__description, .scene__model) { visibility: hidden; }
+
+.car-details {
+  --accent: #d7f8ac;
+  position: absolute;
+  z-index: 3;
+  inset: max(5.5rem, 12%) var(--gutter) max(4.5rem, 9%) auto;
+  width: min(24vw, 23rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #eff4ed6b transparent;
+  touch-action: pan-y;
+  display: grid;
+  align-content: safe center;
+  gap: 1rem;
+  padding: .85rem 0 .85rem 1.15rem;
+  border-left: 1px solid #eff4ed58;
+  background: linear-gradient(90deg, #1423394a, transparent);
+  font: 600 .86rem/1.58 Manrope, Arial, sans-serif;
+  text-shadow: 0 1px 10px #101927;
+  animation: reveal-details 520ms 110ms both cubic-bezier(.22, 1, .36, 1);
+}
+.car-details[hidden] { display: none; }
+.scene--sports .car-details { --accent: #ffc5b6; }
+.scene--super .car-details { --accent: #ffd498; }
+.scene--suv .car-details { --accent: #d8eca2; }
+.scene--luxury .car-details { --accent: #dfd2ff; }
+.car-details h3 {
+  color: var(--paper);
+  font: 400 clamp(2.3rem, 4.4vw, 4.8rem)/.87 "Instrument Serif", Georgia, serif;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.car-details h3:focus { outline: none; }
+.car-details__close {
+  justify-self: start;
+  padding: .3rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: 800 .72rem Manrope, sans-serif;
+  cursor: pointer;
+}
+.car-details__close:hover { text-decoration: underline; text-underline-offset: .3em; }
+.car-details dl { display: grid; gap: .65rem; }
+.car-details dl > div { padding-top: .45rem; border-top: 1px solid #eff4ed48; }
+.car-details dt { color: var(--accent); font-size: .68rem; font-weight: 800; letter-spacing: .06em; }
+.car-details dd { margin-top: .1rem; }
+.car-details a { justify-self: start; color: var(--paper); text-underline-offset: .25em; }
+.showcase.is-exploring { touch-action: pan-y pinch-zoom; }
+.showcase__atmosphere {
+  position: absolute;
+  z-index: 0;
+  inset: 50% auto auto 57%;
+  translate: -50% -36%;
+  width: min(48vw, 47rem);
+  height: min(54svh, 34rem);
+  pointer-events: none;
+}
+.showcase__cursor {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+@keyframes reveal-details {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 900px) {
+  .car-details { width: min(27vw, 18rem); }
+}
+
+@media (max-width: 680px) {
+  .scene__car-cta { bottom: -.6rem; }
+  .scene.is-exploring .scene__car-trigger { transform: translate(18vw, -18svh) scale(.68); }
+  .scene.is-exploring .scene__title-mask { transform: translate(-12%, -25svh) scale(.82); }
+  .car-details {
+    inset: 43% var(--gutter) 5rem max(var(--gutter), 19vw);
+    width: auto;
+    align-content: start;
+    gap: .65rem;
+    padding: .25rem .65rem .65rem .9rem;
+    background: linear-gradient(110deg, #17283edb, #17283e80);
+  }
+  .car-details h3 { font-size: clamp(2rem, 9vw, 2.9rem); }
+  .showcase__atmosphere { inset: 26% auto auto 68%; width: 67vw; height: 31svh; }
+}
+
+@media (max-height: 540px) and (min-width: 681px) {
+  .car-details { inset-block: 4.75rem 4.25rem; align-content: start; }
+  .scene__car-cta { bottom: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene__car-trigger, .scene__car, .scene__title-mask { transition: none; }
+  .car-details { animation: none; }
+  .showcase__cursor { display: none; }
+}
