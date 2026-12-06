@@ -9,6 +9,7 @@
     antialias: false,
     premultipliedAlpha: false,
     powerPreference: 'low-power',
+    failIfMajorPerformanceCaveat: true,
   });
   if (!gl) return;
 
@@ -197,9 +198,10 @@
 
   // Resize handling – must be defined after uniform locations exist
   const setSize = () => {
+    if (gl.isContextLost()) return;
     // Cloud detail is soft, so a smaller buffer leaves room for the foreground motion.
     const area = Math.max(1, canvas.clientWidth * canvas.clientHeight);
-    const dpr = Math.min(window.devicePixelRatio || 1, Math.sqrt(360000 / area));
+    const dpr = Math.min(window.devicePixelRatio || 1, Math.sqrt(230000 / area));
     const w = Math.max(1, Math.floor(canvas.clientWidth * dpr));
     const h = Math.max(1, Math.floor(canvas.clientHeight * dpr));
     if (canvas.width !== w || canvas.height !== h) {
@@ -223,40 +225,66 @@
 
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let frame;
+  let lastTick;
   let lastDraw = -Infinity;
-  let ready = false;
+  let missedFrames = 0;
+  let sampleAfter = 0;
+  let usingFallback = false;
   const start = performance.now();
-  const render = (now) => {
-    if (!reduced.matches && now - lastDraw < 31) {
-      frame = requestAnimationFrame(render);
-      return;
-    }
-    lastDraw = now;
-    const elapsed = reduced.matches ? 0 : (now - start) * 0.001; // seconds
-    // Smooth the pointer values so the cloud response feels atmospheric.
-    pointerCurrent.x += (pointerTarget.x - pointerCurrent.x) * 0.045;
-    pointerCurrent.y += (pointerTarget.y - pointerCurrent.y) * 0.045;
-    gl.uniform2f(u_mouse, pointerCurrent.x, pointerCurrent.y);
 
-    gl.uniform1f(u_time, elapsed);
-    gl.drawArrays(gl.TRIANGLES, 0, 6);
-    if (!ready) {
-      canvas.classList.add("is-rendering");
-      ready = true;
-    }
-    if (!reduced.matches) frame = requestAnimationFrame(render);
-  };
-  function redraw() {
-    if (gl.isContextLost()) return;
+  function useFallback() {
+    usingFallback = true;
     cancelAnimationFrame(frame);
-    lastDraw = -Infinity;
-    frame = requestAnimationFrame(render);
+    canvas.classList.remove("is-rendering");
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
   }
+
+  function render(now) {
+    const interval = lastTick === undefined ? 0 : now - lastTick;
+    lastTick = now;
+    if (!reduced.matches && now > sampleAfter) {
+      // Sample animation frames, including those where the shader skips drawing.
+      missedFrames = interval > 25 && interval < 250
+        ? missedFrames + 1
+        : Math.max(0, missedFrames - 1);
+      if (missedFrames >= 14) {
+        useFallback();
+        return;
+      }
+    }
+
+    if (reduced.matches || now - lastDraw >= 40) {
+      lastDraw = now;
+      const elapsed = reduced.matches ? 0 : (now - start) * .001;
+      pointerCurrent.x += (pointerTarget.x - pointerCurrent.x) * .045;
+      pointerCurrent.y += (pointerTarget.y - pointerCurrent.y) * .045;
+      gl.uniform2f(u_mouse, pointerCurrent.x, pointerCurrent.y);
+      gl.uniform1f(u_time, elapsed);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+      canvas.classList.add("is-rendering");
+    }
+
+    if (!reduced.matches) frame = requestAnimationFrame(render);
+  }
+
+  function redraw() {
+    if (usingFallback || gl.isContextLost()) return;
+    cancelAnimationFrame(frame);
+    lastTick = undefined;
+    lastDraw = -Infinity;
+    missedFrames = 0;
+    sampleAfter = performance.now() + 1200;
+    if (!document.hidden) frame = requestAnimationFrame(render);
+  }
+
   canvas.addEventListener("webglcontextlost", () => {
     cancelAnimationFrame(frame);
     canvas.classList.remove("is-rendering");
+    // The static layer stays available for the rest of this visit.
+    usingFallback = true;
   });
   reduced.addEventListener("change", redraw);
+  document.addEventListener("visibilitychange", redraw);
   window.addEventListener("resize", () => { if (reduced.matches) redraw(); });
   redraw();
 })();
