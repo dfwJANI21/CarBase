@@ -5,19 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Explore four different expressions of automotive design.">
   <title>CarBase | Explore by Class</title>
-  <script>
-    document.documentElement.classList.add("has-showcase");
-    window.addEventListener("error", (event) => {
-      const moduleFailed = event.target instanceof HTMLScriptElement && event.target.type === "module";
-      if ((moduleFailed || event instanceof ErrorEvent) && !document.querySelector(".showcase.has-motion")) {
-        document.documentElement.classList.remove("has-showcase");
-      }
-    }, true);
-  </script>
-  <link rel="preload" href="assets/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Manrope:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/hero.css">
   <link rel="stylesheet" href="css/car-editorial.css">
@@ -25,12 +15,10 @@
   <link rel="stylesheet" href="css/morph-menu.css">
 </head>
 <body>
-  <main class="showcase" id="home" aria-label="CarBase automotive showcase" data-showcase data-car-class="sports-cars">
+  <main class="showcase" id="home" aria-label="CarBase automotive showcase" data-showcase>
     <div class="showcase__stage">
-      <div class="showcase__palette palette--sports" aria-hidden="true"></div>
-      <div class="showcase__palette palette--super" aria-hidden="true"></div>
-      <div class="showcase__palette palette--suv" aria-hidden="true"></div>
-      <div class="showcase__palette palette--luxury" aria-hidden="true"></div>
+      <canvas class="showcase__clouds" data-cloud-shader aria-hidden="true"></canvas>
+      <div class="showcase__shade" aria-hidden="true"></div>
       <header class="showcase__masthead">
         <a class="showcase__brand" href="#sports-cars" aria-label="CarBase, first car">CARBASE<span>.</span></a>
         <h1>Four ways to drive</h1>
@@ -83,18 +71,18 @@
             <small>The road car</small>
           </div>
           <div class="scene__description">
-            <p class="scene__lede">Engine over the rear axle</p>
-            <p class="scene__body">A flat-six sits behind the rear wheels. That leaves the nose low and gives the 911 its familiar teardrop profile.</p>
-            <dl class="scene__detail"><dt>LAYOUT</dt><dd>Rear engine</dd></dl>
+            <p class="scene__lede">Built around<br>the bends</p>
+            <p class="scene__body">The low seating position and compact shape make the road feel close. The 911 turns an ordinary bend into a reason to take the long way.</p>
+            <dl class="scene__detail"><dt>DRIVING CHARACTER</dt><dd>Balance and response</dd></dl>
           </div>
-          <aside class="car-details" id="sports-cars-details" aria-labelledby="sports-cars-detail-title" hidden>
+          <aside class="car-details" id="sports-cars-details" aria-labelledby="sports-cars-detail-title" data-accent="#ffc5b6" hidden>
             <button type="button" class="car-details__close"><span aria-hidden="true">←</span> Back to showcase</button>
             <h3 id="sports-cars-detail-title" tabindex="-1"><span class="car-details__marque">Porsche</span><span class="car-details__name">911</span></h3>
-            <p class="car-details__intro">Round headlights rise above a low nose, while the flat-six sits behind the rear wheels. On this example, a fixed wing stands above the decklid.</p>
-            <dl class="car-details__specs">
-              <div><dt>Engine</dt><dd>Rear-mounted flat-six</dd></div>
-              <div><dt>Rear wing</dt><dd>Fixed wing above the decklid</dd></div>
-              <div><dt>Silhouette</dt><dd>Round headlights and a sloping roof</dd></div>
+            <p>The shape starts with the engine. It sits behind the rear axle, leaving room for a low nose and giving the 911 its sloping rear profile.</p>
+            <dl>
+              <div><dt>Layout</dt><dd>Rear-mounted flat-six</dd></div>
+              <div><dt>Design signature</dt><dd>Round headlights and a roofline that tapers into the tail</dd></div>
+              <div><dt>Look closer</dt><dd>The raised rear wing gives this cutout a track-focused silhouette.</dd></div>
             </dl>
             <a href="https://newsroom.porsche.com/en/press-kits/60-Years-Porsche-911/Die-Idee-Porsche.html">Read the 911 story</a>
           </aside>
@@ -114,18 +102,18 @@
             <small>The supercar</small>
           </div>
           <div class="scene__description">
-            <p class="scene__lede">Built to move air</p>
-            <p class="scene__body">Follow the low nose around the front wheel and into the deep side intake. The bodywork shows where the air needs to go.</p>
-            <dl class="scene__detail"><dt>BODYWORK</dt><dd>Deep side intakes</dd></dl>
+            <p class="scene__lede">Shaped<br>by speed</p>
+            <p class="scene__body">A low nose, broad stance and sculpted body make the purpose clear. Every surface is an opportunity to manage the air around the car.</p>
+            <dl class="scene__detail"><dt>DESIGN FOCUS</dt><dd>Aerodynamics</dd></dl>
           </div>
-          <aside class="car-details" id="supercars-details" aria-labelledby="supercars-detail-title" hidden>
+          <aside class="car-details" id="supercars-details" aria-labelledby="supercars-detail-title" data-accent="#ffd498" hidden>
             <button type="button" class="car-details__close"><span aria-hidden="true">←</span> Back to showcase</button>
             <h3 id="supercars-detail-title" tabindex="-1"><span class="car-details__name">Supercar</span></h3>
-            <p class="car-details__intro">Start at the nose and trace the openings along the body. This car shows how a supercar can keep its silhouette low while leaving room to route air around the wheels and through the sides.</p>
-            <dl class="car-details__specs">
-              <div><dt>Front</dt><dd>Low nose and wide stance</dd></div>
-              <div><dt>Flanks</dt><dd>Recessed side intakes</dd></div>
-              <div><dt>Purpose</dt><dd>Airflow and cooling</dd></div>
+            <p>This cutout puts the emphasis on the parts that work with the air. Follow the shape from the low nose, past the front wheels, and along the deep channels in the bodywork.</p>
+            <dl>
+              <div><dt>Stance</dt><dd>Low roof and wide footprint</dd></div>
+              <div><dt>Design focus</dt><dd>Airflow around and through the body</dd></div>
+              <div><dt>Look closer</dt><dd>The deep openings break up the sides and give the body its sculpted profile.</dd></div>
             </dl>
           </aside>
         </section>
@@ -144,18 +132,18 @@
             <small>The utility car</small>
           </div>
           <div class="scene__description">
-            <p class="scene__lede">A shape built for trails</p>
-            <p class="scene__body">Short overhangs leave less bodywork ahead of the wheels. Under the square cabin, a ladder frame carries the load.</p>
-            <dl class="scene__detail"><dt>CHASSIS</dt><dd>Ladder frame</dd></dl>
+            <p class="scene__lede">Beyond<br>the asphalt</p>
+            <p class="scene__body">An upright cabin and short overhangs tell you what it was built for. The G-Class carries that off-road shape all the way into the city.</p>
+            <dl class="scene__detail"><dt>SIGNATURE</dt><dd>Upright silhouette</dd></dl>
           </div>
-          <aside class="car-details" id="suvs-details" aria-labelledby="suvs-detail-title" hidden>
+          <aside class="car-details" id="suvs-details" aria-labelledby="suvs-detail-title" data-accent="#d8eca2" hidden>
             <button type="button" class="car-details__close"><span aria-hidden="true">←</span> Back to showcase</button>
             <h3 id="suvs-detail-title" tabindex="-1"><span class="car-details__marque">Mercedes-Benz</span><span class="car-details__name">G-Class</span></h3>
-            <p class="car-details__intro">The upright glass and short ends make the G-Class easy to place on a tight trail. Low range helps it crawl, and the differential locks help maintain drive when a wheel lifts or loses grip.</p>
-            <dl class="car-details__specs">
-              <div><dt>Frame</dt><dd>Body on a ladder chassis</dd></div>
-              <div><dt>Traction</dt><dd>Three locking differentials</dd></div>
-              <div><dt>Gearing</dt><dd>Selectable low range</dd></div>
+            <p>The G-Class still wears its off-road origins on the outside. The upright glass and squared body make it unmistakable, while the ladder frame and locking differentials explain what it was built to do.</p>
+            <dl>
+              <div><dt>Construction</dt><dd>Ladder frame</dd></div>
+              <div><dt>Traction</dt><dd>All-wheel drive and locking differentials</dd></div>
+              <div><dt>Look closer</dt><dd>The flat roof and upright cabin leave the body’s proportions on full display.</dd></div>
             </dl>
             <a href="https://media.mercedes-benz.com/en/article/2dfc8832-6f0c-42ff-8303-c91ccf0b46cd">Read the G-Class story</a>
           </aside>
@@ -175,20 +163,19 @@
             <small>The flagship</small>
           </div>
           <div class="scene__description">
-            <p class="scene__lede">Designed from the rear seat</p>
-            <p class="scene__body">The long cabin leaves room to stretch out. On versions with the Executive rear seats, passengers can recline or adjust the leg support.</p>
-            <dl class="scene__detail"><dt>CABIN FOCUS</dt><dd>Rear-seat comfort</dd></dl>
+            <p class="scene__lede">Room<br>to breathe</p>
+            <p class="scene__body">A long profile sets the pace for a cabin built around calm. The S-Class puts as much thought into the rear seat as it does into the drive.</p>
+            <dl class="scene__detail"><dt>DESIGN FOCUS</dt><dd>Passenger comfort</dd></dl>
           </div>
-          <aside class="car-details" id="luxury-sedans-details" aria-labelledby="luxury-sedans-detail-title" hidden>
+          <aside class="car-details" id="luxury-sedans-details" aria-labelledby="luxury-sedans-detail-title" data-accent="#dfd2ff" hidden>
             <button type="button" class="car-details__close"><span aria-hidden="true">←</span> Back to showcase</button>
             <h3 id="luxury-sedans-detail-title" tabindex="-1"><span class="car-details__marque">Mercedes-Benz</span><span class="car-details__name">S-Class</span></h3>
-            <p class="car-details__intro">The S-Class treats the back seat as a place to spend time. Rear seat packages can add power recline, massage, and adjustable leg support. The long body makes that extra room visible from the outside.</p>
-            <dl class="car-details__specs">
-              <div><dt>Cabin</dt><dd>Long rear passenger compartment</dd></div>
-              <div><dt>Seating</dt><dd>Available power recline and massage</dd></div>
-              <div><dt>Comfort</dt><dd>Available rear leg support</dd></div>
+            <p>The long cabin is the point of the S-Class. Its proportions give rear passengers a major share of the space, while the upright grille sets off an otherwise understated body.</p>
+            <dl>
+              <div><dt>Body style</dt><dd>Flagship luxury saloon</dd></div>
+              <div><dt>Design focus</dt><dd>Rear passenger space and ride comfort</dd></div>
+              <div><dt>Look closer</dt><dd>The bright grille stands out against the dark body and gently curved bonnet.</dd></div>
             </dl>
-            <a href="https://media.mbusa.com/news/the-new-mercedes-benz-s-class-refined-in-every-detail">Read about S-Class comfort</a>
           </aside>
         </section>
       </div>
@@ -206,6 +193,7 @@
   </main>
 
   <canvas class="showcase__cursor" aria-hidden="true"></canvas>
+  <script type="module" src="js/cloud-shader.js"></script>
   <script type="module" src="js/page-animations.js"></script>
 </body>
 </html>

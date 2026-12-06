@@ -1,50 +1,34 @@
-/* The car cutouts share a stage with four color palettes. */
+/* Shared cloud stage and four foreground compositions. */
 .showcase {
   --paper: #eff4ed;
-  --editorial: "Bricolage Grotesque", "Manrope", Arial, sans-serif;
-  --annotation: "IBM Plex Mono", Consolas, monospace;
   --ink: #101824;
   --gutter: clamp(1.1rem, 6vw, 6.75rem);
   color: var(--paper);
-  background: #24171f;
+  background: #304762;
 }
 
 .showcase__stage {
   position: relative;
   isolation: isolate;
   min-height: 100svh;
+  background: #405a7a url("../assets/cloud-shader-still.webp") center top / cover no-repeat;
 }
 
-.showcase__palette {
+.showcase__clouds, .showcase__shade {
   position: absolute;
   inset: 0;
-  z-index: -1;
-  background:
-    linear-gradient(0deg, var(--ground), transparent 36%),
-    radial-gradient(ellipse at 59% 45%, var(--light), var(--hue) 42%, var(--ground) 84%);
-  opacity: 0;
-  visibility: hidden;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
-  transition: opacity 640ms ease, visibility 0s 640ms;
-}
-.palette--sports { --ground: #24171f; --hue: #72404c; --light: #c78176; }
-.palette--super { --ground: #251a20; --hue: #784c39; --light: #c99b68; }
-.palette--suv { --ground: #162523; --hue: #4b5e43; --light: #91a17a; }
-.palette--luxury { --ground: #1c1e32; --hue: #535675; --light: #989bb9; }
-
-.showcase[data-car-class="sports-cars"] .palette--sports,
-.showcase[data-car-class="supercars"] .palette--super,
-.showcase[data-car-class="suvs"] .palette--suv,
-.showcase[data-car-class="luxury-sedans"] .palette--luxury {
-  z-index: -2;
-  opacity: 1;
-  visibility: visible;
-  transition-delay: 0s;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .showcase__palette { transition: none; }
+.showcase__clouds { z-index: -2; height: 100svh; visibility: hidden; }
+.showcase__clouds.is-rendering { visibility: visible; }
+.showcase__shade {
+  z-index: -1;
+  background: linear-gradient(0deg, #101927cc, transparent 37%, #17223655 64%, #142134c9);
 }
+
 .showcase__masthead, .showcase__controls {
   position: relative;
   z-index: 2;
@@ -104,8 +88,8 @@
   text-transform: uppercase;
   white-space: nowrap;
   padding: .035em .04em .11em;
-  color: #211a20;
-  text-shadow: 0 1px 0 #fff2d640;
+  color: #172231;
+  text-shadow: 0 1px 0 #b8cbd44f;
 }
 
 /* The frame supplies the resting position. Only the frame is animated. */
@@ -125,11 +109,7 @@
   height: 100%;
   object-fit: contain;
   rotate: var(--car-angle);
-  filter: drop-shadow(.65rem 1.15rem 1rem #1018248c);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .scene[aria-hidden="false"] .scene__car { will-change: transform; }
+  filter: drop-shadow(1.35rem 2.1rem 1.65rem #1018249e);
 }
 
 .scene__model, .scene__description {
@@ -162,66 +142,42 @@
 
 .showcase__controls { padding-block: .9rem 1.35rem; }
 .showcase__controls nav {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  width: min(37rem, 54vw);
-  border-top: 1px solid #eff4ed52;
-}
-.has-showcase .showcase__controls nav::after {
-  content: "";
-  position: absolute;
-  inset: -1px auto auto 0;
-  width: 25%;
-  height: 2px;
-  background: #d7f8ac;
-  transform: translateX(calc(var(--active-class, 0) * 100%));
-  transition: transform 490ms cubic-bezier(.22, 1, .36, 1);
-  pointer-events: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem clamp(.8rem, 2.5vw, 2.5rem);
 }
 .showcase__controls a {
-  display: grid;
-  align-content: center;
-  padding: .5rem .35rem .4rem;
-  min-height: 2.55rem;
-  min-width: 0;
-  color: #eff4eddb;
-  text-align: center;
+  color: inherit;
   text-decoration: none;
-  font: 500 clamp(.65rem, 1.05vw, .8rem)/1.15 var(--annotation);
-  transition: color 180ms ease, translate 220ms cubic-bezier(.22, 1, .36, 1);
+  padding-block: .4rem;
+  font-size: .75rem;
+  font-weight: 700;
+  border-bottom: 2px solid transparent;
 }
-.showcase__controls a[aria-current] { color: #d7f8ac; }
-@media (hover: hover) {
-  .showcase__controls a:hover { color: #fff; translate: 0 -.15rem; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .showcase__controls nav::after, .showcase__controls a { transition: none; }
-  .showcase__controls a:hover { translate: none; }
-}
+.showcase__controls a:hover, .showcase__controls a[aria-current] { border-color: #d7f8ac; }
 .showcase a:focus-visible { outline: 2px solid #d7f8ac; outline-offset: 4px; }
 .showcase__instruction { display: none; font-size: .72rem; white-space: nowrap; font-weight: 700; }
 .showcase__instruction span { padding-left: .5rem; }
 
-.has-showcase .showcase { height: 100svh; touch-action: pinch-zoom; }
-html.has-showcase { overflow: hidden; }
-.has-showcase .showcase__stage {
+.showcase.has-motion { height: 100svh; touch-action: pinch-zoom; }
+html:has(.showcase.has-motion) { overflow: hidden; }
+.has-motion .showcase__stage {
   height: 100svh;
   overflow: clip;
 }
-.has-showcase .showcase__masthead, .has-showcase .showcase__controls {
+.has-motion .showcase__masthead, .has-motion .showcase__controls {
   position: absolute;
   inset: 0 0 auto;
 }
-.has-showcase .showcase__controls { inset: auto 0 0; }
-.has-showcase .showcase__instruction { display: block; }
-.has-showcase .scene {
+.has-motion .showcase__controls { inset: auto 0 0; }
+.has-motion .showcase__instruction { display: block; }
+.has-motion .scene {
   position: absolute;
   inset: 0;
   visibility: hidden;
   min-height: 0;
 }
-.has-showcase .scene:first-child { visibility: visible; }
+.has-motion .scene:first-child { visibility: visible; }
 
 @media (max-width: 680px) {
   .scene { min-height: 33rem; }
@@ -235,7 +191,8 @@ html.has-showcase { overflow: hidden; }
   .scene--luxury { --title-width: 13vw; }
   .showcase__masthead h1 { font-size: .58rem; }
   .showcase__controls { align-items: flex-start; flex-direction: column; }
-  .showcase__controls nav { width: 100%; }
+  .showcase__controls nav { width: 100%; justify-content: space-between; }
+  .showcase__controls a { font-size: .66rem; }
   .showcase__instruction { font-size: .63rem; }
 }
 

@@ -1,106 +1,79 @@
-// Ksenia Kondrashova's original trail motion and taper. See CURSOR-LICENSE.txt.
+// Spring trail adapted from Ksenia Kondrashova's curly cursor (see CURSOR-LICENSE.txt).
 export function installCurlCursor(canvas) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
-
   const enabled = matchMedia("(any-pointer: fine) and (prefers-reduced-motion: no-preference)");
-  const pointer = { x: innerWidth / 2, y: innerHeight / 2 };
-  const points = Array.from({ length: 40 }, () => ({ ...pointer, dx: 0, dy: 0 }));
-  const spring = .4;
-  const friction = .5;
-  const widthFactor = .3;
-  let mouseMoved = false;
+  const points = Array.from({ length: 32 }, () => ({ x: 0, y: 0, dx: 0, dy: 0 }));
+  const pointer = { x: 0, y: 0 };
   let frame = 0;
-  let paintedBounds;
+  let ratio = 1;
+  let lastMove = -Infinity;
+  let previousFrame = 0;
 
   function resize() {
-    canvas.width = innerWidth;
-    canvas.height = innerHeight;
+    ratio = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = Math.round(innerWidth * ratio);
+    canvas.height = Math.round(innerHeight * ratio);
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  }
+
+  function draw(now) {
+    ctx.clearRect(0, 0, canvas.width / ratio, canvas.height / ratio);
+    const opacity = Math.min(1, 1 - (now - lastMove) / 420);
+    if (opacity <= 0) {
+      frame = 0;
+      return;
+    }
+
+    const elapsed = Math.min(2, (now - previousFrame) / (1000 / 60));
+    previousFrame = now;
+    for (const [index, point] of points.entries()) {
+      const anchor = points[index - 1] ?? pointer;
+      const spring = index === 0 ? .16 : .4;
+      const friction = .5 ** elapsed;
+      point.dx = (point.dx + (anchor.x - point.x) * spring * elapsed) * friction;
+      point.dy = (point.dy + (anchor.y - point.y) * spring * elapsed) * friction;
+      point.x += point.dx * elapsed;
+      point.y += point.dy * elapsed;
+    }
+
     ctx.lineCap = "round";
-    paintedBounds = undefined;
-  }
-
-  function wake() {
-    if (enabled.matches && !frame) frame = requestAnimationFrame(draw);
-  }
-
-  function draw(time) {
-    frame = 0;
-    if (!mouseMoved) {
-      pointer.x = (.5 + .3 * Math.cos(.002 * time) * Math.sin(.005 * time)) * innerWidth;
-      pointer.y = (.5 + .2 * Math.cos(.005 * time) + .1 * Math.cos(.01 * time)) * innerHeight;
-    }
-
-    if (paintedBounds) {
-      ctx.clearRect(paintedBounds.x, paintedBounds.y, paintedBounds.width, paintedBounds.height);
-      paintedBounds = undefined;
-    }
-
-    let left = pointer.x;
-    let right = pointer.x;
-    let top = pointer.y;
-    let bottom = pointer.y;
-    points.forEach((point, i) => {
-      const anchor = i === 0 ? pointer : points[i - 1];
-      const pull = i === 0 ? .4 * spring : spring;
-      point.dx = (point.dx + (anchor.x - point.x) * pull) * friction;
-      point.dy = (point.dy + (anchor.y - point.y) * pull) * friction;
-      point.x += point.dx;
-      point.y += point.dy;
-      left = Math.min(left, point.x);
-      right = Math.max(right, point.x);
-      top = Math.min(top, point.y);
-      bottom = Math.max(bottom, point.y);
-    });
-
-    if (mouseMoved && right - left < .35 && bottom - top < .35) return;
-
-    // Stroke each tapered segment once, rather than repainting the full path for every point.
-    let x = points[0].x;
-    let y = points[0].y;
     for (let i = 1; i < points.length - 1; i++) {
+      const before = points[i - 1];
       const point = points[i];
-      const next = points[i + 1];
-      const endX = i === points.length - 2 ? next.x : (point.x + next.x) / 2;
-      const endY = i === points.length - 2 ? next.y : (point.y + next.y) / 2;
+      const after = points[i + 1];
+      const x = (before.x + point.x) / 2;
+      const y = (before.y + point.y) / 2;
+      const endX = (point.x + after.x) / 2;
+      const endY = (point.y + after.y) / 2;
+      if (Math.hypot(endX - x, endY - y) < .3) continue;
+      const taper = 1 - i / points.length;
       ctx.beginPath();
       ctx.moveTo(x, y);
       ctx.quadraticCurveTo(point.x, point.y, endX, endY);
-      ctx.lineWidth = widthFactor * (points.length - i);
+      ctx.strokeStyle = `rgba(225, 250, 181, ${opacity * taper * .73})`;
+      ctx.lineWidth = .65 + taper * 4;
       ctx.stroke();
-      x = endX;
-      y = endY;
     }
-    const margin = Math.ceil(widthFactor * points.length / 2) + 2;
-    paintedBounds = {
-      x: Math.floor(left) - margin,
-      y: Math.floor(top) - margin,
-      width: Math.ceil(right) - Math.floor(left) + 2 * margin,
-      height: Math.ceil(bottom) - Math.floor(top) + 2 * margin
-    };
-    wake();
-  }
-  function aim(event) {
-    if (!enabled.matches) return;
-    pointer.x = event.clientX;
-    pointer.y = event.clientY;
-    wake();
+    frame = requestAnimationFrame(draw);
   }
 
   window.addEventListener("pointermove", (event) => {
     if (!enabled.matches || event.pointerType !== "mouse") return;
-    mouseMoved = true;
-    aim(event);
+    pointer.x = event.clientX;
+    pointer.y = event.clientY;
+    lastMove = performance.now();
+    if (frame) return;
+    for (const point of points) Object.assign(point, pointer, { dx: 0, dy: 0 });
+    previousFrame = lastMove;
+    frame = requestAnimationFrame(draw);
   }, { passive: true });
-  window.addEventListener("click", aim, { passive: true });
-  window.addEventListener("resize", resize);
 
-  function syncPreference() {
+  window.addEventListener("resize", resize);
+  enabled.addEventListener("change", () => {
     cancelAnimationFrame(frame);
     frame = 0;
     resize();
-    if (enabled.matches) draw(0);
-  }
-  enabled.addEventListener("change", syncPreference);
-  syncPreference();
+  });
+  resize();
 }

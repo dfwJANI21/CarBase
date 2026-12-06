@@ -7,7 +7,6 @@ import { installCurlCursor } from './curl-cursor.js';
 /* Wheel, swipe, and keys cue transitions on a single stage. */
 (() => {
   const showcase = document.querySelector("[data-showcase]");
-  const stage = showcase.querySelector(".showcase__stage");
   const scenes = Array.from(showcase.querySelectorAll(".scene"), (panel) => ({
     panel,
     car: panel.querySelector(".scene__car-frame"),
@@ -18,27 +17,18 @@ import { installCurlCursor } from './curl-cursor.js';
     copy: panel.querySelectorAll(".scene__model, .scene__description")
   }));
 
-  // Use the observer's resolved widths instead of forcing another layout measurement.
-  const titleWidths = new WeakMap();
-  const titleObserver = new ResizeObserver((entries) => {
-    for (const entry of entries) {
-      titleWidths.set(entry.target, entry.borderBoxSize[0].inlineSize);
-    }
-    for (const { heading } of scenes) {
-      const titleWidth = titleWidths.get(heading);
-      const maskWidth = titleWidths.get(heading.parentElement);
-      if (titleWidth && maskWidth) {
-        heading.style.setProperty("--title-fit", Math.min(1, (maskWidth - 8) / titleWidth));
-      }
-    }
+  // Measure the actual font, including the fallback, before fitting it to the mask.
+  const titleObserver = new ResizeObserver(() => {
+    const available = scenes.map(({ heading }) => (heading.parentElement.clientWidth - 8) / heading.offsetWidth);
+    scenes.forEach(({ heading }, i) => heading.style.setProperty("--title-fit", Math.min(1, available[i])));
   });
   scenes.forEach(({ heading }) => {
-    titleObserver.observe(heading, { box: "border-box" });
-    titleObserver.observe(heading.parentElement, { box: "border-box" });
+    titleObserver.observe(heading);
+    titleObserver.observe(heading.parentElement);
   });
+
   installCurlCursor(document.querySelector(".showcase__cursor"));
-  const classNav = showcase.querySelector(".showcase__controls nav");
-  const links = Array.from(classNav.querySelectorAll("a"));
+  const links = gsap.utils.toArray(".showcase__controls nav a", showcase);
   const brand = showcase.querySelector(".showcase__brand");
   const menuRoot = showcase.querySelector("[data-morph-menu]");
   const menu = installMorphMenu(menuRoot);
@@ -49,7 +39,6 @@ import { installCurlCursor } from './curl-cursor.js';
   let active;
   let swap;
   let drift;
-  let queuedDirection = 0;
 
   // Leave the drop on the frame and the detail zoom on the button.
   const moveCutouts = scenes.map(({ image }) => {
@@ -71,7 +60,7 @@ import { installCurlCursor } from './curl-cursor.js';
   }
 
   window.addEventListener("pointermove", (event) => {
-    if (reduced.matches || swap?.isActive() || event.pointerType !== "mouse") return;
+    if (reduced.matches || event.pointerType !== "mouse") return;
     const x = gsap.utils.clamp(-1, 1, event.clientX / innerWidth * 2 - 1);
     const y = gsap.utils.clamp(-1, 1, event.clientY / innerHeight * 2 - 1);
     moveCutouts[active]?.(x, y);
@@ -80,13 +69,29 @@ import { installCurlCursor } from './curl-cursor.js';
   window.addEventListener("blur", () => resetCutout(active));
 
   let exploring;
+  let unmountAtmosphere;
+  const atmosphere = document.createElement("div");
+  atmosphere.className = "showcase__atmosphere";
+  atmosphere.setAttribute("aria-hidden", "true");
   const instruction = showcase.querySelector(".showcase__instruction");
   const defaultInstruction = instruction.innerHTML;
+
+  async function showAtmosphere(scene) {
+    if (reduced.matches) return;
+    try {
+      const { mountDetailAtmosphere } = await import("./detail-atmosphere.jsx");
+      if (exploring !== scene || reduced.matches || unmountAtmosphere) return;
+      scene.car.before(atmosphere);
+      unmountAtmosphere = mountDetailAtmosphere(atmosphere, scene.details.dataset.accent);
+    } catch {
+      // The HTML panel and car animation are independent of WebGL.
+      atmosphere.remove();
+    }
+  }
 
   function openDetails(scene) {
     if (scene !== scenes[active] || exploring) return;
     exploring = scene;
-    queuedDirection = 0;
     showcase.classList.add("is-exploring");
     scene.panel.classList.add("is-exploring");
     scene.trigger.setAttribute("aria-expanded", "true");
@@ -94,6 +99,7 @@ import { installCurlCursor } from './curl-cursor.js';
     scene.details.scrollTop = 0;
     scene.details.querySelector("h3").focus({ preventScroll: true });
     instruction.textContent = "Choose a class to switch cars";
+    showAtmosphere(scene);
   }
 
   function closeDetails(restoreFocus = false) {
@@ -105,6 +111,9 @@ import { installCurlCursor } from './curl-cursor.js';
     scene.trigger.setAttribute("aria-expanded", "false");
     Lenis.get(scene.details)?.reset();
     scene.details.hidden = true;
+    unmountAtmosphere?.();
+    unmountAtmosphere = undefined;
+    atmosphere.remove();
     instruction.innerHTML = defaultInstruction;
     if (restoreFocus) scene.trigger.focus({ preventScroll: true });
   }
@@ -130,20 +139,12 @@ import { installCurlCursor } from './curl-cursor.js';
 
   function select(index, immediate = false) {
     if (index === active && !immediate) return;
-    const previous = scenes[active];
-    const next = scenes[index];
-    const animate = !immediate && !reduced.matches;
-    const entryY = animate ? offstage(next.car, false) : 0;
-    const exitY = animate && previous ? offstage(previous.car, true) : 0;
-
     closeDetails();
     resetCutout(active, reduced.matches);
+    const previous = scenes[active];
+    const next = scenes[index];
     active = index;
-    showcase.dataset.carClass = next.panel.id;
-    classNav.style.setProperty("--active-class", index);
-    queuedDirection = 0;
     swap?.kill();
-    swap = undefined;
     drift?.kill();
 
     scenes.forEach(({ panel }, i) => {
@@ -166,50 +167,43 @@ import { installCurlCursor } from './curl-cursor.js';
     swap = gsap.timeline({
       defaults: { ease: "power3.inOut" },
       onComplete() {
-        swap = undefined;
         if (previous) gsap.set(previous.panel, { visibility: "hidden" });
-
-        const direction = queuedDirection;
-        queuedDirection = 0;
-        if (direction && !exploring && !menu.isOpen()) step(direction);
-        else float(next.car);
+        float(next.car);
       }
     });
     if (previous) {
       swap
-        .to(previous.car, { y: exitY, rotation: 5, opacity: 0, duration: .47, ease: "power2.in" }, 0)
+        .to(previous.car, { y: () => offstage(previous.car, true), rotation: 5, opacity: 0, duration: .55, ease: "power2.in" }, 0)
         .to(previous.heading, { yPercent: 108, duration: .38 }, 0)
         .to(previous.copy, { y: 22, opacity: 0, duration: .25 }, 0);
     }
 
-    const entrance = previous ? .11 : 0;
+    const entrance = previous ? .16 : 0;
     swap
       .fromTo(next.car,
-        { y: entryY, rotation: -6, opacity: 1 },
-        { y: 0, rotation: 0, duration: .56, ease: "power3.out" }, entrance)
-      .fromTo(next.heading, { yPercent: -115 }, { yPercent: 0, duration: .53 }, entrance + .03)
-      .fromTo(next.copy, { y: -16, opacity: 0 }, { y: 0, opacity: 1, duration: .36, stagger: .06 }, entrance + .14);
+        { y: () => offstage(next.car, false), rotation: -6, opacity: 1 },
+        { y: 0, rotation: 0, duration: .72, ease: "power3.out" }, entrance)
+      .fromTo(next.heading, { yPercent: -115 }, { yPercent: 0, duration: .64 }, entrance + .03)
+      .fromTo(next.copy, { y: -16, opacity: 0 }, { y: 0, opacity: 1, duration: .44, stagger: .07 }, entrance + .18);
   }
 
   let wheelDistance = 0;
   let lastWheelAt = -Infinity;
   let usedWheelGesture = false;
   let touchStart;
+  let acceptingStepAt = 0;
 
   function step(direction) {
-    if (exploring || menu.isOpen()) return;
-    if (swap?.isActive()) {
-      // Keep one pending gesture so rapid input doesn't turn into a long queue.
-      queuedDirection = direction;
-      return;
-    }
+    const now = performance.now();
+    if (now < acceptingStepAt) return;
+    acceptingStepAt = now + (reduced.matches ? 155 : 840);
     select(gsap.utils.wrap(0, scenes.length, active + direction));
   }
 
   function wheel({ event, deltaX, deltaY }) {
     if (event.ctrlKey || exploring) return;
     event.preventDefault();
-    const now = event.timeStamp;
+    const now = performance.now();
     if (now - lastWheelAt > 155) {
       usedWheelGesture = false;
       wheelDistance = 0;
@@ -217,7 +211,7 @@ import { installCurlCursor } from './curl-cursor.js';
     lastWheelAt = now;
     if (usedWheelGesture) return;
     wheelDistance += Math.abs(deltaX) > Math.abs(deltaY) ? deltaX : deltaY;
-    if (Math.abs(wheelDistance) < 16) return;
+    if (Math.abs(wheelDistance) < 32) return;
     usedWheelGesture = true;
     step(Math.sign(wheelDistance));
   }
@@ -266,7 +260,6 @@ import { installCurlCursor } from './curl-cursor.js';
     event.preventDefault();
     closeDetails();
     menu.close(menuRoot.contains(event.currentTarget));
-    queuedDirection = 0;
     select(Math.max(0, scenes.findIndex(({ panel }) => event.currentTarget.hash === "#" + panel.id)));
   }
 
@@ -282,11 +275,6 @@ import { installCurlCursor } from './curl-cursor.js';
   const controls = [...links, homeLink, brand];
   controls.forEach((link) => link.addEventListener("click", navigate));
   new Lenis({
-    // The carousel never scrolls the document. Measure only its fixed stage once.
-    wrapper: stage,
-    content: stage,
-    eventsTarget: window,
-    autoResize: false,
     autoRaf: true,
     allowNestedScroll: "smooth",
     virtualScroll(input) {
@@ -296,17 +284,6 @@ import { installCurlCursor } from './curl-cursor.js';
       return false;
     }
   });
-  const scrollPanelObserver = new ResizeObserver((entries) => {
-    requestAnimationFrame(() => {
-      for (const { target, contentRect } of entries) {
-        if (contentRect.height > 0) Lenis.get(target)?.resize();
-      }
-    });
-  });
-  stage.querySelectorAll(".car-details, .morph-menu__links, .morph-menu__subpanel").forEach((panel) => {
-    scrollPanelObserver.observe(panel);
-  });
-
   window.addEventListener("keydown", onKey);
   window.addEventListener("hashchange", followHash);
   showcase.addEventListener("touchstart", onTouchStart, { passive: true });
