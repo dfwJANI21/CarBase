@@ -3,7 +3,7 @@ export function installCurlCursor(canvas) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   const enabled = matchMedia("(any-pointer: fine) and (prefers-reduced-motion: no-preference)");
-  const points = Array.from({ length: 32 }, () => ({ x: 0, y: 0, dx: 0, dy: 0 }));
+  const points = Array.from({ length: 24 }, () => ({ x: 0, y: 0, dx: 0, dy: 0 }));
   const pointer = { x: 0, y: 0 };
   let frame = 0;
   let ratio = 1;
@@ -11,7 +11,7 @@ export function installCurlCursor(canvas) {
   let previousFrame = 0;
 
   function resize() {
-    ratio = Math.min(devicePixelRatio || 1, 2);
+    ratio = Math.min(devicePixelRatio || 1, 1.5);
     canvas.width = Math.round(innerWidth * ratio);
     canvas.height = Math.round(innerHeight * ratio);
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -25,25 +25,32 @@ export function installCurlCursor(canvas) {
       return;
     }
 
-    const elapsed = Math.min(2, (now - previousFrame) / (1000 / 60));
+    const elapsed = Math.min(3, (now - previousFrame) / (1000 / 60));
     previousFrame = now;
-    for (const [index, point] of points.entries()) {
-      const anchor = points[index - 1] ?? pointer;
-      const spring = index === 0 ? .16 : .4;
-      const friction = .5 ** elapsed;
-      point.dx = (point.dx + (anchor.x - point.x) * spring * elapsed) * friction;
-      point.dy = (point.dy + (anchor.y - point.y) * spring * elapsed) * friction;
-      point.x += point.dx * elapsed;
-      point.y += point.dy * elapsed;
+    // Attach the head to the pointer and let only the tail lag and curl.
+    points[0].x = pointer.x;
+    points[0].y = pointer.y;
+    const steps = Math.max(1, Math.ceil(elapsed));
+    const step = elapsed / steps;
+    const friction = .52 ** step;
+    const spring = .62 * step;
+    for (let tick = 0; tick < steps; tick++) {
+      for (let i = 1; i < points.length; i++) {
+        const point = points[i];
+        const anchor = points[i - 1];
+        point.dx = (point.dx + (anchor.x - point.x) * spring) * friction;
+        point.dy = (point.dy + (anchor.y - point.y) * spring) * friction;
+        point.x += point.dx * step;
+        point.y += point.dy * step;
+      }
     }
-
     ctx.lineCap = "round";
     for (let i = 1; i < points.length - 1; i++) {
       const before = points[i - 1];
       const point = points[i];
       const after = points[i + 1];
-      const x = (before.x + point.x) / 2;
-      const y = (before.y + point.y) / 2;
+      const x = i === 1 ? before.x : (before.x + point.x) / 2;
+      const y = i === 1 ? before.y : (before.y + point.y) / 2;
       const endX = (point.x + after.x) / 2;
       const endY = (point.y + after.y) / 2;
       if (Math.hypot(endX - x, endY - y) < .3) continue;
